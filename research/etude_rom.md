@@ -84,9 +84,9 @@ mêmes commandes qu'IE1 :
 | `0x4020` | boîte de déclenchement | 2 776 |
 | `0x404B` | donner un objet | 2 469 |
 
-`mr_mbld.pkb` et `mrobj.pkb` ne sont pas compressés en LZ10 : `read_pack` est à adapter (lecture brute).
+`mr_mbld.pkb` et `mrobj.pkb` ne sont pas compressés en LZ10 : `ssd.read_raw_pack` les lit (C7).
 
 ## Suite
 
-- Étude de faisabilité (#3) : lieux, objets, objectif, différences Fire / Blizzard, à valider par l'utilisateur.
-- Script d'extraction (#4).
+- Étude de faisabilité (#3) : faite, [faisabilite.md](faisabilite.md).
+- Script d'extraction (#4) : fait, `research/scripts/extract_rom_data.py` → [rom_names.md](rom_names.md).

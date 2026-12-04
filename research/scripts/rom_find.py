@@ -1,5 +1,5 @@
-"""Recherches dans la ROM : textes, scripts d'événements, code ARM. **Repris d'IE1** : les chemins des fichiers
-(dossiers fr/en, paquets) sont à adapter à IE2 avant usage. ROM choisie par IE2_ROM (paths.py).
+"""Recherches dans la ROM : textes, scripts d'événements, code ARM. Reprise d'IE1, chemins d'IE2 (paquets de
+`script/<langue>/`). ROM et langue choisies par IE2_ROM (paths.py).
 
     research/.venv/bin/python research/scripts/rom_find.py text "<texte>"         # fichiers, LZ10 et paquets .pkh
     research/.venv/bin/python research/scripts/rom_find.py event <n°>             # code d'un script eve, avec ses textes
@@ -20,9 +20,9 @@ from functools import cache
 import ndspy.code
 import ndspy.lz10
 import ndspy.rom
-from paths import ROM
+from paths import LANG, ROM
 from rom_text import decode
-from ssd import parse, read_pack, records
+from ssd import parse, read_pack, read_raw_pack, records
 
 
 @cache
@@ -45,10 +45,11 @@ def blobs() -> Iterator[tuple[str, bytes]]:
         except Exception:  # noqa: BLE001, S110 - la plupart des fichiers ne sont pas compressés
             pass
         if name.endswith(".pkh"):
+            body = rom().getFileByName(name[:-1] + "b")
             try:
-                entries = read_pack(data, rom().getFileByName(name[:-1] + "b"))
-            except Exception:  # noqa: BLE001, S112 - paquets d'un autre format (images, modèles)
-                continue
+                entries = read_pack(data, body)
+            except Exception:  # noqa: BLE001 - paquet non compressé (cartes) ou d'un autre format
+                entries = read_raw_pack(data, body) if data.startswith(b"PackNum") else {}
             for number, content in entries.items():
                 yield f"{name}#{number}", content
 
@@ -60,14 +61,14 @@ def code_blobs() -> Iterator[tuple[str, int, bytes]]:
 
 
 def event_texts(number: int) -> dict[int, list[str]]:
-    evet = pack("fr/evet")
+    evet = pack(f"{LANG}/evet")
     if number not in evet:
         return {}
     return {k: [decode(x) for x in v] for k, v in records(evet[number], 4).items()}
 
 
 def show_event(number: int) -> None:
-    code, _ = parse(pack("eve")[number])
+    code, _ = parse(pack(f"{LANG}/eve")[number])
     texts = event_texts(number)
     for ins in code:
         args = " ".join(f"{t}:{v}" for t, v in zip(ins.types, ins.args))
@@ -121,7 +122,7 @@ def main(argv: list[str]) -> None:
                 print(k, text)
     elif command == "opcode" and rest:
         wanted = {int(x, 16) for x in rest}
-        for number, content in pack("eve").items():
+        for number, content in pack(f"{LANG}/eve").items():
             hits = [(i.number, f"{i.opcode:#06x}", i.args) for i in parse(content)[0] if i.opcode in wanted]
             if hits:
                 print(number, hits[:6], len(hits))

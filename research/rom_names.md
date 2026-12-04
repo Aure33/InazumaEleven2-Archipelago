@@ -1,0 +1,1953 @@
+# Noms et nombres tirés des ROM d'Inazuma Eleven 2
+
+**Fichier produit par `research/scripts/extract_rom_data.py` : ne pas le modifier à la main.** Seuls des noms
+et des nombres y sont recopiés, avec leur source ; aucun fichier du jeu.
+
+ROM lues (SHA-1 vérifiés) : `fire_en` `e4fc850fb5e574d5cce7b33ea333a4851eaea061`, `bliz_en` `18f2efd017f9e17779dbbb2c6834fd5e46b7459c`, `fire_fr` `233487cc3526194a40cc0f83e6b69b771c48eb31`. Noms anglais = Firestorm anglais (`BEEP`) ; noms français = Tempête de Feu (`BEEF`).
+
+## Formats
+
+| Fichier | Format (IE2) |
+|---|---|
+| `data_iz/logic/<langue>/item.dat` | fiches de 48 octets, n° = identifiant de l'objet ; nom sur 32 octets, catégorie à l'octet 33 |
+| `data_iz/script/treasurebox.dat` | u32 nombre de cases (1024) + 12 octets, puis cases de 16 octets : 4 × (u16 objet, u16 quantité). Le coffre n° n lit la case n − 1 |
+| `data_iz/script/mrobj.pkh/.pkb` | paquet non compressé, un fichier par carte (n° = code de carte, C7) : u32 nombre + 12 octets, puis fiches de 56 octets ; octet 0 = n° dans la carte, octet 1 = type (3 = coffre), u32 n° de coffre à +0x28 |
+| `data_iz/script/<langue>/mr_mbld.pkh/.pkb` | scripts SSD des cartes, paquet non compressé ; un coffre = boîte `0x4020` puis `0x4021 (4, n° dans la carte, 0, 1)` |
+| `data_iz/script/<langue>/eve.pkh/.pkb`, `evet` | scripts des événements (LZ10) et leurs textes ; texte = u16 n° d'instruction, u16 sorte, u16 taille, u16 rang, texte |
+| `data_iz/logic/games.dat` | fiches de 48 octets ; u16 n° 0 = équipe adverse |
+| `data_iz/logic/<langue>/team.pkh/.pkb` | `.pkh` : u32 n° d'équipe dès `0x30` ; `.pkb` : fiches de 320 octets, nom sur 32 octets |
+| `data_iz/logic/<langue>/command.dat` / `.STR` | fiches de 28 octets, u16 à l'octet 20 = case du nom dans `command.STR` (cases de 32 octets) |
+| `data_iz/logic/<langue>/JinmyakuData.dat` | réseau : nœuds terminés par u16 sorte (0 recrue, 2 fin de chapitre), u16 n°, u16 longueur, titre ; puis consignes u8 n°, u8 longueur, texte |
+| scripts `2504xxxx` (arrivée sur une carte) | `0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel affiché sur la mini-carte |
+
+## Objets
+
+Source : `item.dat`. 610 objets nommés : 273 manuel, 81 crampons, 79 maillot, 51 gants, 34 objet clé, 30 bracelet, 23 formation offensive, 13 pendentif, 10 formation défensive, 5 note, 4 boisson, 4 barre, 2 points, 1 nourriture.
+
+| N° | Catégorie | Nom (EN) | Nom (FR) |
+|---|---|---|---|
+| 1 | boisson | Mineral water | Eau minérale |
+| 2 | boisson | Sports drink | Boisson de sport |
+| 3 | boisson | Super water | Cocktail vitaminé |
+| 9 | boisson | Milk | Lait |
+| 11 | barre | Cookie bar | Barre de céréales |
+| 12 | barre | Stamina bar | Barre énergétique |
+| 13 | barre | Hyper bar | Super tablette |
+| 16 | barre | Rice ball | Boulette de riz |
+| 21 | nourriture | Fine veggies | Brochette |
+| 36 | note | Football magazine | Magazine de foot |
+| 37 | note | Yosemite's notes | Note sur Yosemite |
+| 38 | note | Gladstone's notes | Note sur Gladstone |
+| 39 | note | Builder's notes | Note sur Builder |
+| 41 | note | Stag beetle | Scarabée |
+| 62 | objet clé | Level 1 card key | Carte magnétique n°1 |
+| 63 | objet clé | Level 2 card key | Carte magnétique n°2 |
+| 64 | objet clé | Level 3 card key | Carte magnétique n°3 |
+| 65 | objet clé | Level 4 card key | Carte magnétique n°4 |
+| 66 | objet clé | Mysterious key | Clé mystérieuse |
+| 67 | objet clé | Computer room key | Clé de la salle info. |
+| 68 | objet clé | Baseball club key | Clé du club de base-ball |
+| 69 | objet clé | Tennis club key | Clé du club de tennis |
+| 70 | objet clé | Athletics club key | Clé du club d'athlétisme |
+| 71 | objet clé | Cycling club key | Clé du club de cyclisme |
+| 72 | objet clé | Dojo key | Clé du dojo |
+| 73 | objet clé | Swimming club key | Clé du club de natation |
+| 74 | objet clé | Gym key | Clé du gymnase |
+| 75 | objet clé | Tower hut key | Clé cabane de la tour |
+| 76 | objet clé | Gym storeroom key | Clé remise du gymnase |
+| 77 | objet clé | Secret warehouse key | Clé du hangar secret |
+| 78 | objet clé | Lighthouse room key | Clé du phare |
+| 81 | objet clé | Club notebook | Carnet tactique |
+| 82 | objet clé | Racy comic | Magazine coquin |
+| 83 | objet clé | Strange device | Etrange machine |
+| 84 | objet clé | Scrap of manual | Page déchirée |
+| 85 | objet clé | Hacking records | Archives de piratage |
+| 86 | objet clé | Sonny's note | Note de Sonny |
+| 87 | objet clé | Sonny's documents | Preuves de Sonny |
+| 88 | objet clé | Deer crackers | Délices des daims |
+| 89 | objet clé | Ambrosia | Nectar |
+| 90 | objet clé | Big boots | Grandes chaussures |
+| 91 | objet clé | Shadow lizard | Shadosaurus cimmerii |
+| 92 | objet clé | Cloister Strip | Uniforme Cloître |
+| 93 | objet clé | Memory boots | Crampons fétiches |
+| 94 | objet clé | Secret Scrapbook | Cahier caché |
+| 95 | objet clé | Mystery pendant | Pendentif mystérieux |
+| 96 | objet clé | Old pin badge | Vieux badge |
+| 97 | objet clé | Sunglasses | Lunettes de soleil |
+| 101 | maillot | Raimon kit | Maillot Raimon |
+| 102 | maillot | Royal Academy kit | Maillot Royal Aca. |
+| 103 | maillot | Occult kit | Maillot Occulte |
+| 104 | maillot | Wild kit | Maillot Wild |
+| 105 | maillot | Brainwashing kit | Maillot Cybertech |
+| 106 | maillot | Otaku kit | Maillot Otaku |
+| 107 | maillot | Shuriken kit | Maillot Shuriken |
+| 108 | maillot | Farm kit | Maillot Terria |
+| 109 | maillot | Kirkwood kit | Maillot Kirkwood |
+| 110 | maillot | Zeus kit | Maillot Zeus |
+| 111 | maillot | Kids kit | Maillot Inazuma KFT |
+| 112 | maillot | Umbrella kit | Maillot Umbrella |
+| 113 | maillot | Street Sally's kit | Maillot S. Sally's |
+| 114 | maillot | Classic kit | Maillot de vétéran |
+| 115 | maillot | Chaos kit | Maillot Chaos |
+| 116 | maillot | Rain kit | Maillot de la pluie |
+| 117 | maillot | Battle kit | Maillot de combat |
+| 118 | maillot | Tough kit | Maillot dur à cuire |
+| 119 | maillot | Techno kit | Maillot disco |
+| 120 | maillot | Intense kit | Maillot de fougue |
+| 121 | maillot | Flurry kit | Maillot coup de vent |
+| 122 | maillot | Abyss kit | Maillot des abîmes |
+| 123 | maillot | Fortified kit | Maillot armure |
+| 124 | maillot | Ocean kit | Maillot du large |
+| 125 | maillot | Prestige kit | Maillot de passion |
+| 126 | maillot | Clawed kit | Maillot bestial |
+| 127 | maillot | Graft kit | Maillot de ténacité |
+| 128 | maillot | Sunset kit | Maillot crépuscule |
+| 129 | maillot | Majestic kit | Maillot de champion |
+| 130 | maillot | Victory kit | Maillot de victoire |
+| 131 | maillot | Youth kit | Maillot de jouvence |
+| 132 | maillot | Gentleman's kit | Maillot de gentleman |
+| 133 | maillot | Three star kit | Maillot 3 étoiles |
+| 134 | maillot | Princely kit | Maillot top-modèle |
+| 135 | maillot | V sign kit | Maillot en ”V” |
+| 136 | maillot | Kung fu kit | Maillot de kung-fu |
+| 137 | maillot | Inazuma kit | Maillot Inazuma |
+| 138 | maillot | Quality kit | Maillot de choix |
+| 139 | maillot | Refined kit | Maillot altier |
+| 140 | maillot | Flame kit | Maillot de feu |
+| 141 | maillot | Flash kit | Maillot Inabikari |
+| 142 | maillot | Veteran's kit | Tenue des anciens |
+| 143 | maillot | Meadow kit | Maillot champêtre |
+| 151 | crampons | Raimon boots | Crampons Raimon |
+| 152 | crampons | Royal boots | Cram. Royal Academy |
+| 153 | crampons | Black magic boots | Crampons Occulte |
+| 154 | crampons | Wild boots | Crampons Wild |
+| 155 | crampons | Hypno boots | Crampons Cybertech |
+| 156 | crampons | Otaku boots | Crampons Otaku |
+| 157 | crampons | Ninja boots | Crampons Shuriken |
+| 158 | crampons | Farm boots | Crampons Terria |
+| 159 | crampons | Kirkwood boots | Crampons Kirkwood |
+| 160 | crampons | Divine boots | Crampons Zeus |
+| 161 | crampons | Kids boots | Crampons Inazuma KFT |
+| 162 | crampons | Umbrella boots | Crampons Umbrella |
+| 163 | crampons | Sally's boots | Crampons Street Sally's |
+| 164 | crampons | Classic boots | Crampons de vétéran |
+| 165 | crampons | Prestige boots | Crampons de passion |
+| 166 | crampons | Victory boots | Crampons de victoire |
+| 167 | crampons | Falcon shoes | Crampons de 7 lieues |
+| 168 | crampons | Impact shoes | Crampons de choc |
+| 169 | crampons | Inazuma boots | Crampons d'Inazuma |
+| 170 | crampons | Blue sky boots | Crampons ciel bleu |
+| 171 | crampons | Youth boots | Crampons de jouvence |
+| 172 | crampons | Smart boots | Crampons tendance |
+| 173 | crampons | Regular shoes | Crampons répandus |
+| 174 | crampons | Master shoes | Crampons de spécialiste |
+| 175 | crampons | Winged boots | Crampons ailés |
+| 176 | crampons | Wonder boots | Crampons merveilleux |
+| 177 | crampons | Graft boots | Crampons de ténacité |
+| 178 | crampons | Spirit boots | Cram. de véhémence |
+| 179 | crampons | Flame boots | Crampons de feu |
+| 180 | crampons | Surge boots | Crampons de bravoure |
+| 181 | crampons | Flash boots | Crampons Inabikari |
+| 182 | crampons | Formal shoes | Chaussures noires |
+| 183 | crampons | Layton's shoes | Chaussures Layton |
+| 184 | crampons | F-Alius | Alius Academy |
+| 201 | gants | Raimon gloves | Gants Raimon |
+| 202 | gants | Royal gloves | Gants Royal Academy |
+| 203 | gants | Black magic gloves | Gants Occulte |
+| 204 | gants | Wild gloves | Gants Wild |
+| 205 | gants | Hypno gloves | Gants Cybertech |
+| 206 | gants | Otaku gloves | Gants Otaku |
+| 207 | gants | Ninja gloves | Gants Shuriken |
+| 208 | gants | Farm gloves | Gants Terria |
+| 209 | gants | Kirkwood gloves | Gants Kirkwood |
+| 210 | gants | Divine gloves | Gants Zeus |
+| 211 | gants | Kids gloves | Gants Inazuma KFT |
+| 212 | gants | Umbrella gloves | Gants Umbrella |
+| 213 | gants | Sally's gloves | Gants Street Sally's |
+| 214 | gants | Classic gloves | Gants de vétéran |
+| 215 | gants | Youth gloves | Gants de jouvence |
+| 216 | gants | Memento gloves | Gants du souvenir |
+| 217 | gants | Flame gloves | Gants de feu |
+| 218 | gants | Pretty gloves | Gants mignons |
+| 219 | gants | Inazuma gloves | Gants d'Inazuma |
+| 220 | gants | Victory gloves | Gants de victoire |
+| 221 | gants | Prestige gloves | Gants de passion |
+| 231 | gants | Flash gloves | Gants d'Inabikari |
+| 241 | bracelet | Health bracelet | Bracelet solide |
+| 242 | bracelet | Strength bracelet | Bracelet robuste |
+| 243 | bracelet | Guard bracelet | Bracelet protecteur |
+| 244 | bracelet | Muscle bracelet | Bracelet de force |
+| 245 | bracelet | Courage bracelet | Bracelet de combattant |
+| 246 | bracelet | Dirty bracelet | Bracelet sale |
+| 247 | bracelet | Flame bracelet | Bracelet enflammé |
+| 248 | bracelet | Safety bracelet | Bracelet bienfaiteur |
+| 249 | bracelet | Sacred bracelet | Bracelet sacré |
+| 250 | bracelet | Lucky bracelet | Bracelet du bonheur |
+| 251 | bracelet | Youth bracelet | Bracelet de jouvence |
+| 252 | bracelet | Shield bracelet | Bracelet bouclier |
+| 253 | bracelet | Victory bracelet | Bracelet de victoire |
+| 254 | bracelet | Inazuma bracelet | Bracelet d'Inazuma |
+| 255 | bracelet | Life bracelet | Bracelet de vivacité |
+| 256 | bracelet | Popular bracelet | Bracelet populaire |
+| 257 | bracelet | Wish bracelet | Bracelet d'espoir |
+| 258 | bracelet | Fervour bracelet | Bracelet costaud |
+| 259 | bracelet | Plain bracelet | Bracelet sobre |
+| 260 | bracelet | Flashy bracelet | Bracelet clinquant |
+| 261 | bracelet | Gaudy bracelet | Bracelet voyant |
+| 265 | pendentif | Promise pendant | Pendentif du serment |
+| 266 | pendentif | Bronze FP pendant | Pendentif PE bronze |
+| 267 | pendentif | Silver FP pendant | Pendentif PE argent |
+| 268 | pendentif | Gold FP pendant | Pendentif PE or |
+| 269 | pendentif | Bronze TP pendant | Pendentif PT bronze |
+| 270 | pendentif | Silver TP pendant | Pendentif PT argent |
+| 271 | pendentif | Gold TP pendant | Pendentif PT or |
+| 291 | manuel | Dark Tornado | Tornade noire |
+| 292 | manuel | Clone Faker | Détriplement |
+| 293 | manuel | Flurry Dash | Dribble rafale |
+| 294 | manuel | Whirlwind Twister | Tourbillon |
+| 295 | manuel | Illusion Ball | Ballon illusoire |
+| 296 | manuel | Dash Accelerator | Accélération |
+| 297 | manuel | Rolling Hell | Roue combinée |
+| 298 | manuel | Heat Tackle | Charge enflammée |
+| 299 | manuel | Zigzag Spark | Electrocution |
+| 300 | manuel | Rodeo Clown | Clown acrobate |
+| 301 | manuel | Black Magic | Malédiction |
+| 302 | manuel | Super Armadillo | Tatou géant |
+| 303 | manuel | Poison Fog | Nuage de poison |
+| 304 | manuel | Attack Scan | Scanner attaque |
+| 305 | manuel | Bewildered | Confusion |
+| 306 | manuel | Boost Glider | Tête chercheuse |
+| 307 | manuel | Afterimage | Holo-dribble |
+| 308 | manuel | Mole Fake | Feinte de la taupe |
+| 309 | manuel | Whirlwind Cut | Esprit du vent |
+| 310 | manuel | Monkey Turn | Pirouette du singe |
+| 311 | manuel | Heaven's Time | Instant céleste |
+| 312 | manuel | Breakthrough | Passage en force |
+| 313 | manuel | Dash Storm | Attaque tempête |
+| 314 | manuel | Moonsault | Salto lunaire |
+| 315 | manuel | Magic | Disparition |
+| 316 | manuel | システム予約 | システム予約 |
+| 317 | manuel | システム予約 | システム予約 |
+| 318 | manuel | システム予約 | システム予約 |
+| 319 | manuel | システム予約 | システム予約 |
+| 320 | manuel | システム予約 | システム予約 |
+| 321 | manuel | The Wall | Le mur |
+| 322 | manuel | Baby Dragon | Tir du dragon noir |
+| 323 | manuel | Killer Slide | Tacle de la mort |
+| 324 | manuel | Coil Turn | Spirale de défense |
+| 325 | manuel | Earthquake | Séisme |
+| 326 | manuel | Quick Draw | Subtilisation |
+| 327 | manuel | Spider Web | Toile d'araignée |
+| 328 | manuel | Cyclone | Cyclone |
+| 329 | manuel | Fake Ball | Balle factice |
+| 330 | manuel | Shadow Stitch | Ombre furtive |
+| 331 | manuel | Sumo Stomp | Sumo-secousse |
+| 332 | manuel | Horn Train | Taureau furieux |
+| 333 | manuel | Hurricane Arrows | Flèche ouragan |
+| 334 | manuel | Spinning Cut | Scie circulaire |
+| 335 | manuel | Defence Scan | Scanner défense |
+| 336 | manuel | Ghost Pull | Spectre vengeur |
+| 337 | manuel | Doppelganger | Sosie |
+| 338 | manuel | Bamboo Pattern | Danse du bambou |
+| 339 | manuel | Harvest | Fauchage |
+| 340 | manuel | Divine Stamp | Pied céleste |
+| 341 | manuel | Mega Quake | Méga séisme |
+| 342 | manuel | Blade Attack | Lame sismique |
+| 343 | manuel | About Face | Contournement |
+| 344 | manuel | Blazing Knuckle | Poing explosif |
+| 345 | manuel | Majin The Hand | Main magique |
+| 346 | manuel | Fire Rooster | Oiseau de feu |
+| 347 | manuel | Inazuma Break | Eclair pulvérisant |
+| 348 | manuel | The Galaxy | Tir galactique |
+| 349 | manuel | Emperor Penguin No. 2 | Manchot empereur n°2 |
+| 350 | manuel | The Phoenix | Phénix |
+| 351 | manuel | Inazuma Drop | Trampoline du tonnerre |
+| 352 | manuel | Dragon Crash | Choc du dragon |
+| 353 | manuel | Twin Boost | Tir puissance 2 |
+| 354 | manuel | Fire Tornado | Tornade de feu |
+| 355 | manuel | Wrath Shot | Tir fatal |
+| 356 | manuel | Inazuma-1 | Foudre |
+| 357 | manuel | Grenade Shot | Tir grenade |
+| 358 | manuel | Death Zone | Triangle de la mort |
+| 359 | manuel | Phantom Shot | Tir fantôme |
+| 360 | manuel | Hawk Shot | Tir du faucon |
+| 361 | manuel | Meteor Attack | Tir météore |
+| 362 | manuel | Snake Shot | Souffle du serpent |
+| 363 | manuel | Spinning Shot | Tir hélicoptère |
+| 364 | manuel | Comet Shot | Tir comète |
+| 365 | manuel | Rolling Kick | Frappe rotative |
+| 366 | manuel | Clone Shot | Tir puissance 3 |
+| 367 | manuel | Dynamite Shot | Tir dynamite |
+| 368 | manuel | Patriot Shot | Tir de barrage |
+| 369 | manuel | Spiral Shot | Tir en spirale |
+| 370 | manuel | Freeze Shot | Tir glacial |
+| 371 | manuel | Cross Drive | Shoot en croix |
+| 372 | manuel | Teleport Shot | Portique mystère |
+| 373 | manuel | Psycho Shot | Tir psychique |
+| 374 | manuel | Condor Dive | Attaque du condor |
+| 375 | manuel | Run Ball Run | Super rotation |
+| 376 | manuel | Triangle Z | Triangle Z |
+| 377 | manuel | Utter Gutsiness Bat | Batte toute-puissante |
+| 378 | manuel | Reflect Buster | Tir ricochets |
+| 379 | manuel | Kung Fu Header | Tête kung-fu |
+| 380 | manuel | Shine Drive | Tir aveuglant |
+| 381 | manuel | Divine Arrows | Flèche céleste |
+| 382 | manuel | Back Tornado | Tornade inversée |
+| 383 | manuel | Tarzan Kick | Saut de Tarzan |
+| 384 | manuel | God Knows | Savoir suprême |
+| 385 | manuel | Dragon Tornado | Tornade du dragon |
+| 386 | manuel | Dirt Ball | Balle de terre |
+| 387 | manuel | Tsunami Wall | Muraille tsunami |
+| 388 | manuel | Tornado Catch | Arrêt tourbillon |
+| 389 | manuel | God Hand | Main céleste |
+| 390 | manuel | Power Shield | Bouclier d'énergie |
+| 391 | manuel | Fireball Knuckle | Poing ardent |
+| 392 | manuel | Shot Pocket | Protecto-bulle |
+| 393 | manuel | Warp Space | Distorsion |
+| 394 | manuel | Counter Strike | Contre-attaque |
+| 395 | manuel | Sliding Goal | Cible mouvante |
+| 396 | manuel | Triple Defence | Triple défense |
+| 397 | manuel | Pressure Punch | Sentinelle |
+| 398 | manuel | Toughness Block | Blocage de force |
+| 399 | manuel | Full Power Shield | Bouclier énerg. tot. |
+| 400 | manuel | Wood Chopper | Hache du bûcheron |
+| 401 | manuel | Whirlwind | Tornades |
+| 402 | manuel | Rocket Kobushi | Blocage fusée |
+| 403 | manuel | Wild Claw | Griffes bestiales |
+| 404 | manuel | Gigant Wall | Muraille géante |
+| 405 | manuel | Mistral | Bourrasque |
+| 406 | manuel | Killer Blade | Lame gardienne |
+| 407 | manuel | Infinite Wall | Muraille infinie |
+| 408 | manuel | Inazuma Drop | Trampoline du tonnerre |
+| 409 | manuel | Inazuma Break | Eclair pulvérisant |
+| 450 | formation offensive | F-Basic | Basique |
+| 451 | formation offensive | F-Death Zone | Triangle de la mort |
+| 452 | formation offensive | F-Ghost Dance | Gigue fantôme |
+| 453 | formation offensive | F-Wild Park | Parc animalier |
+| 454 | formation offensive | F-442 Grid | Grille 4-4-2 |
+| 455 | formation offensive | F-Super Star 5 | Superstar n°5 |
+| 456 | formation offensive | F-Crane Wings | Ailes de grue |
+| 457 | formation offensive | F-Infinite Wall | Muraille infinie |
+| 458 | formation offensive | F-Free March | Marche Murdock |
+| 459 | formation offensive | F-Heaven's Gate | Portes d'Eden |
+| 460 | formation offensive | F-Phalanx | Phalange |
+| 463 | formation offensive | F-Butterfly | Papillon |
+| 464 | formation offensive | F-Dot Prison | Pointillé |
+| 466 | formation offensive | F-Bow & Arrow | Arc et flèche |
+| 468 | formation offensive | F-Midfield Block | Bloc central |
+| 469 | formation offensive | F-Phoenix | Phénix |
+| 474 | formation défensive | B-Basic | Basique |
+| 475 | formation défensive | B-Flat Back | Fond plat |
+| 476 | formation défensive | B-Attack | Attaque |
+| 477 | formation défensive | B-Breakthrough | Percée |
+| 478 | formation défensive | B-Pressure | Pressing |
+| 479 | formation défensive | B-Slash | Diagonale |
+| 480 | formation défensive | B-Right wing | Aile droite |
+| 481 | formation défensive | B-Train | Train |
+| 482 | formation défensive | B-Triangle | Triangle |
+| 483 | formation défensive | B-Lance | Pointe |
+| 490 | formation offensive | F-Gemini | Tempête des Gémeaux |
+| 491 | formation offensive | F-Epsilon | Epsilon |
+| 492 | formation offensive | F-Genesis | Genesis |
+| 493 | formation offensive | F-Dark Emperors | Empereurs noirs |
+| 494 | formation offensive | F-Basic 2 | Basique 2 |
+| 495 | formation offensive | F-Aegis | Egide |
+| 496 | formation offensive | F-Double Dog | Double gardiens |
+| 511 | crampons | Test shoes | Chaussures prototypes |
+| 512 | points | Friendship points | Points d'amitié |
+| 513 | points | Prestige points | Points de motivation |
+| 521 | maillot | Gemini kit | Maillot Tempête |
+| 522 | maillot | Epsilon kit | Maillot Epsilon |
+| 523 | maillot | Genesis kit | Maillot Genesis |
+| 524 | maillot | Epsilon Plus kit | Maillot Epsilon + |
+| 525 | maillot | Secret Service kit | M. Services secrets |
+| 526 | maillot | Alpine kit | Maillot Alpin |
+| 527 | maillot | Cloister kit | Maillot Cloître |
+| 528 | maillot | Redux kit | M. Nouv. Roy. Ac. |
+| 529 | maillot | Fauxshore kit | Maillot Fauxshore |
+| 530 | maillot | Mary Times kit | Maillot Mary Times |
+| 531 | maillot | Dark Emperors kit | Maillot Emp. noirs |
+| 532 | maillot | Triple C kit | Maillot Triple C |
+| 533 | maillot | Robot Guards kit | Combinaison robot |
+| 534 | maillot | Retro kit | Maillot rétro |
+| 535 | maillot | Skull kit | Maillot squelette |
+| 536 | maillot | Frog kit | Maillot grenouille |
+| 537 | maillot | First star kit | Maillot étoile |
+| 538 | maillot | Sailor kit | Maillot marin |
+| 539 | maillot | Devotion kit | Maillot jeune fille |
+| 540 | maillot | Military kit | Maillot camouflage |
+| 541 | maillot | Terror kit | Maillot mal absolu |
+| 542 | maillot | Martial kit | Maillot de pugilat |
+| 543 | maillot | Bikers kit | Maillot de motard |
+| 544 | maillot | Space kit | Maillot spatial |
+| 545 | maillot | Moonlight kit | Maillot clair de lune |
+| 546 | maillot | Stripe kit | Maillot rayé |
+| 547 | maillot | Primary kit | Maillot coloré |
+| 548 | maillot | Slash kit | Maillot tranché |
+| 549 | maillot | Thunder kit | Maillot éclair |
+| 550 | maillot | Mettle kit | Maillot de battant |
+| 551 | maillot | Soldier kit | Maillot de guerrier |
+| 552 | maillot | Future kit | Maillot futuriste |
+| 553 | maillot | Prominence kit | Maillot Prominence |
+| 554 | maillot | Diamond Dust kit | Maillot Diamond Dust |
+| 555 | maillot | Legendary kit | Maillot légendaire |
+| 556 | maillot | Agent kit | Maillot des agents |
+| 570 | crampons | Stardust boots | Chaussures stellaires |
+| 571 | crampons | Stardust boots | Chaussures stellaires |
+| 572 | crampons | Planet boots | Chaussures planétaires |
+| 573 | crampons | Planet boots | Chaussures planétaires |
+| 574 | crampons | Space boots | Chaussures spatiales |
+| 575 | crampons | Space boots | Chaussures spatiales |
+| 576 | crampons | Security boots | Chaussures de sécurité |
+| 577 | crampons | Security boots | Chaussures de sécurité |
+| 578 | crampons | Snow boots | Crampons de neige |
+| 579 | crampons | Snow boots | Crampons de neige |
+| 580 | crampons | Discipline boots | Crampons de méditation |
+| 581 | crampons | Discipline boots | Crampons de méditation |
+| 582 | crampons | Jet black boots | Crampons de jais |
+| 583 | crampons | Jet black boots | Crampons de jais |
+| 584 | crampons | Twilight boots | Chaussures du soir |
+| 585 | crampons | Twilight boots | Chaussures du soir |
+| 586 | crampons | Marine boots | Crampons marins |
+| 587 | crampons | Marine boots | Crampons marins |
+| 588 | crampons | Shadow boots | Chaussures obscures |
+| 589 | crampons | Shadow boots | Crampons obscurs |
+| 590 | crampons | Naniwa boots | Crampons de fille |
+| 591 | crampons | Naniwa boots | Crampons de fille |
+| 592 | crampons | Guard boots （PK） | Robot-grolles |
+| 593 | crampons | Guard boots （GK） | Robot-grolles |
+| 594 | crampons | Maize boots | Crampons du dédale |
+| 595 | crampons | Maize boots | Crampons du dédale |
+| 596 | crampons | Legendary boots | Crampons légendaires |
+| 597 | crampons | Luxury boots | Chaussures bling-bling |
+| 598 | crampons | Bikers boots | Chaussures de motard |
+| 599 | crampons | Bikers boots | Chaussures de motard |
+| 600 | crampons | Martial boots | Chaussures de pugilat |
+| 601 | crampons | Martial boots | Chaussures de pugilat |
+| 602 | crampons | White boots | Crampons immaculés |
+| 603 | crampons | Vacuum boots | Crampons de vide |
+| 604 | crampons | Wrath boots | Crampons déchaînés |
+| 605 | crampons | Chequered boots | Chaussures à damier |
+| 606 | crampons | Fresh boots | Crampons de fraîcheur |
+| 607 | crampons | Thermo boots | Crampons thermoformés |
+| 608 | crampons | Scorched boots | Crampons incendiaires |
+| 609 | crampons | Scorched boots | Crampons incendiaires |
+| 610 | crampons | Frozen boots | Crampons glaciaux |
+| 611 | crampons | Frozen boots | Crampons glaciaux |
+| 612 | crampons | New generation boots | Chaussures next gen. |
+| 613 | crampons | Chaos boots | Crampons d'amalgame |
+| 614 | crampons | Chaos boots | Crampons d'amalgame |
+| 615 | crampons | New generation boots | Chaussures next gen. |
+| 630 | gants | Micro gloves | Gants micro-force |
+| 631 | gants | Macro gloves | Gants macro-force |
+| 632 | gants | Big Bang gloves | Gants du Big Bang |
+| 633 | gants | Macro gloves plus | Gants macro-force + |
+| 634 | gants | Iron wall gloves | Gants de protection |
+| 635 | gants | Northern gloves | Gants du Grand Nord |
+| 636 | gants | Kung fu gloves | Gants de kung-fu |
+| 637 | gants | Strong man gloves | Gants de puissance |
+| 638 | gants | Sunset gloves | Gants du crépuscule |
+| 639 | gants | Resort gloves | Gants de plage |
+| 640 | gants | Betrayal gloves | Gants de traîtrise |
+| 641 | gants | Maiden gloves | Gants de demoiselle |
+| 642 | gants | Guard gloves | Gants de robot |
+| 643 | gants | Forest gloves | Gants forestiers |
+| 644 | gants | Legendary gloves | Gants légendaires |
+| 645 | gants | Agent gloves | Gants des agents |
+| 646 | gants | Corona gloves | Gants couronne solaire |
+| 647 | gants | Aurora gloves | Gants de l'aube |
+| 648 | gants | New generation gloves | Gants next gen. |
+| 649 | gants | Practice gloves | Gants d'entraînement |
+| 650 | gants | Air gloves | Gants aériens |
+| 651 | gants | Nature gloves | Gants au naturel |
+| 652 | gants | Steel gloves | Gants d'acier |
+| 653 | gants | Passion gloves | Gants de fougue |
+| 654 | gants | Pretty gloves 2 | Gants mignons 2 |
+| 655 | gants | Surefire win gloves | Gants de triomphe |
+| 656 | gants | Fresh gloves | Gants de fraîcheur |
+| 657 | gants | Destruction gloves | Gants de destruction |
+| 658 | gants | Space-time gloves | Gants spatio-temporels |
+| 660 | bracelet | Titanium bracelet | Bracelet en titane |
+| 661 | bracelet | Friendship bracelet | Bracelet de l'amitié |
+| 662 | bracelet | Passion bracelet | Bracelet de fougue |
+| 663 | bracelet | Land bracelet | Bracelet des plaines |
+| 664 | bracelet | Peach bracelet | Bracelet rose |
+| 665 | bracelet | Stylish bracelet | Bracelet stylé |
+| 666 | bracelet | Strongest bracelet | Bracelet ultime |
+| 667 | bracelet | Exotic bracelet | Bracelet exotique |
+| 668 | bracelet | Cosmos bracelet | Bracelet cosmique |
+| 680 | pendentif | Bronze power pendant | Pendentif End. bronze |
+| 681 | pendentif | Silver power pendant | Pendentif End. argent |
+| 682 | pendentif | Gold power pendant | Pendentif End. or |
+| 683 | pendentif | Bronze shield pendant | Pendentif Puiss. bronze |
+| 684 | pendentif | Silver shield pendant | Pendentif Puiss. argent |
+| 685 | pendentif | Gold shield pendant | Pendentif Puiss. or |
+| 700 | manuel | エターナルブリザード | エターナルブリザード |
+| 701 | manuel | Fireball Storm | Tempête de feu |
+| 702 | manuel | Tsunami Boost | Tir tsunami |
+| 703 | manuel | Death Zone 2 | Triangle de la mort 2 |
+| 704 | manuel | The Earth | La terre |
+| 705 | manuel | Rainbow Arc | Tir arc-en-ciel |
+| 706 | manuel | Astro Break | Tir astral |
+| 707 | manuel | Acrobat Bomber | Artilleur acrobatique |
+| 708 | manuel | Kung Fu Fighting | Attaque kung-fu |
+| 709 | manuel | Double Grenade | Double grenade |
+| 710 | manuel | Gyro Head | Tête giratoire |
+| 711 | manuel | Revolution V | Révolution V |
+| 712 | manuel | Heel Kick | Pied en marteau |
+| 713 | manuel | Dragon Cannon | Canon du dragon |
+| 714 | manuel | Dual Strike | Attaque en duo |
+| 715 | manuel | Legendary Wolf | Loup légendaire |
+| 716 | manuel | Emperor Penguin No. 1 | Manchot empereur n°1 |
+| 717 | manuel | Bed Of Roses | Tir de la rose |
+| 718 | manuel | Utter Gutsiness Club | Club tout-puissant |
+| 719 | manuel | Double Wrath Shot | Double tir fatal |
+| 720 | manuel | Land Dragon | Eveil du dragon |
+| 721 | manuel | Tri-Pegasus | Tri-Pégase |
+| 722 | manuel | Inazuma-1 Drop | Sup. tr. tonnerre |
+| 723 | manuel | Ganymede Ray | Rayon Ganymède |
+| 724 | manuel | Leaping Thunder | Eclair bondissant |
+| 725 | manuel | Eagle Buster | Attaque de l'aigle |
+| 726 | manuel | Butterfly Trance | Danse des papillons |
+| 727 | manuel | Cosmic Blast | Frappe cosmique |
+| 728 | manuel | Gaia Break | Frappe de Gaïa |
+| 729 | manuel | Spectacle Crash | Brise-lunettes |
+| 730 | manuel | Twin Boost F | Tornade puissance 2 |
+| 731 | manuel | Double Tornado | Tornade double |
+| 732 | manuel | Security Shot | Tir de sécurité |
+| 733 | manuel | Supernova | Supernova |
+| 734 | manuel | Space Penguin | Manchot spatial |
+| 735 | manuel | Wyvern Crash | Choc de la vouivre |
+| 736 | manuel | Wyvern Blizzard | Blizzard de la vouivre |
+| 737 | manuel | Cross Fire | Feu glacé |
+| 738 | manuel | Dark Phoenix | Phénix noir |
+| 739 | manuel | Triple Boost | Triple tir |
+| 740 | manuel | Neo Galaxy | Nouvelle galaxie |
+| 741 | manuel | Assault Shot | Frappe d'assaut |
+| 742 | manuel | God Break | Tir solaire |
+| 743 | manuel | Megaton Head | Tête explosive |
+| 744 | manuel | Steeple Shot | Tour de la comète |
+| 745 | manuel | Meteor Blade | Météore géant |
+| 746 | manuel | Gungnir | Gungnir |
+| 747 | manuel | Atomic Flare | Eruption solaire |
+| 748 | manuel | Northern Impact | Impact nordique |
+| 749 | manuel | Fire Blizzard | Blizzard enflammé |
+| 750 | manuel | Cross Fire | Feu glacé |
+| 751 | manuel | Fire Blizzard | Blizzard enflammé |
+| 760 | manuel | Deceptor Dribble | Dribble spectral |
+| 761 | manuel | Invisible Fake | Camouflage |
+| 762 | manuel | Gale Dash | Course tempête |
+| 763 | manuel | Three-Legged Rush | Trépied turbo |
+| 764 | manuel | Aurora Dribble | Dribble boréal |
+| 765 | manuel | Double Touch | Une-deux solitaire |
+| 766 | manuel | Dual Pass | Passe en duo |
+| 767 | manuel | Bubble Gum | Chewing-gum |
+| 768 | manuel | Prima Donna | Prima donna |
+| 769 | manuel | Armadillo Circus | Tatou de cirque |
+| 770 | manuel | Breakthrough 2 | Passage en force 2 |
+| 771 | manuel | Triple Dash | Course triple |
+| 772 | manuel | Lightning Sprint | Sprint éclair |
+| 773 | manuel | Aikido | Danse charmante |
+| 774 | manuel | Mole Shuffle | Taupe factice |
+| 775 | manuel | Dark Whirlwind | Tourbillon de poison |
+| 776 | manuel | Warp Drive | Tunnel alternatif |
+| 777 | manuel | Meteor Shower | Pluie de météores |
+| 778 | manuel | Southern Cross | Croix du Sud |
+| 779 | manuel | Ribbon Shower | Danse du ruban |
+| 780 | manuel | Big Fan | Coup d'éventail |
+| 781 | manuel | Flame Veil | Voile de feu |
+| 782 | manuel | Water Veil | Voile d'eau |
+| 793 | manuel | Shooting Star | Etoile filante |
+| 794 | manuel | Land Of Ice | Patinoire |
+| 795 | manuel | Clone Defence | Tacle puissance 3 |
+| 796 | manuel | Circus Block | Tacle périlleux |
+| 797 | manuel | Heavy Mettle | Ballon de plomb |
+| 798 | manuel | The Tower | La tour |
+| 799 | manuel | Photon Crash | Flash photonique |
+| 800 | manuel | Gravitation | Gravité |
+| 801 | manuel | Dual Storm | Flammes en duo |
+| 802 | manuel | Supreme Spin | Toupie géante |
+| 803 | manuel | Fake Bomber | Feinte de la bombe |
+| 804 | manuel | Volcano Cut | Volcan circulaire |
+| 805 | manuel | Super Sumo Stomp | Sumo-écrasement |
+| 806 | manuel | Planet Shield | Lancer de planète |
+| 807 | manuel | Sigma Zone | Zone sigma |
+| 808 | manuel | Double Cyclone | Double cyclone |
+| 809 | manuel | No Escape | Sans issue |
+| 810 | manuel | Flame Dance | Danse ardente |
+| 811 | manuel | Asteroid Belt | Astéroïdes |
+| 812 | manuel | Body Shield | File indienne |
+| 813 | manuel | Perimeter Zone | Zone analytique |
+| 814 | manuel | Mega Wall | Méga mur |
+| 815 | manuel | Road Roller | Tacle compacteur |
+| 816 | manuel | Sleeping Dust | Parfum enivrant |
+| 817 | manuel | Ignite Steal | Tacle incendiaire |
+| 818 | manuel | Whale Guard | Baleine furieuse |
+| 819 | manuel | Whirlwind Force | Tourbillon vivant |
+| 820 | manuel | Mad Express | Train fou |
+| 821 | manuel | Frozen Steal | Tacle glacial |
+| 822 | manuel | Stone Wall | Mur de roches |
+| 823 | manuel | Perfect Tower | Tour parfaite |
+| 832 | manuel | Mugen The Hand | Mains de l'infini |
+| 833 | manuel | Utter Gutsiness Catch | Arrêt tout-puissant |
+| 834 | manuel | Fireball Head | Tête ardente |
+| 835 | manuel | Aurora Curtain | Rideau boréal |
+| 836 | manuel | Table-Turner | Excavation |
+| 837 | manuel | Flame Breath | Cracheur de feu |
+| 838 | manuel | Beast Fang | Morsure sauvage |
+| 839 | manuel | Drill Smasher | Perceuse |
+| 840 | manuel | Clone Block | Arrêt puissance 3 |
+| 842 | manuel | Claw Slash | Ongles acérés |
+| 843 | manuel | Dual Smash | Double pression |
+| 844 | manuel | Double Rocket | Double fusée |
+| 845 | manuel | Flower Power | Trombe de pétales |
+| 846 | manuel | Swan Dive | Saut de l'ange |
+| 847 | manuel | Triple God Hand | Triple main céleste |
+| 848 | manuel | Black Hole | Trou noir |
+| 849 | manuel | Safety First | Arrêt de sécurité |
+| 850 | manuel | Wormhole | Trou de ver |
+| 851 | manuel | Temporal Wall | Mur temporel |
+| 852 | manuel | Procyon Net | Filet stellaire |
+| 853 | manuel | Fist Of Justice | Poing de la justice |
+| 854 | manuel | Burnout | Carbonisation |
+| 855 | manuel | Ice Block | Bloc de glace |
+| 901 | manuel | Keeper Plus | Gardien + |
+| 902 | manuel | Speed Plus | Vitesse + |
+| 903 | manuel | Shoot Plus | Tir + |
+| 904 | manuel | Defence Plus | Défense + |
+| 905 | manuel | Offence Plus | Attaque + |
+| 906 | manuel | Recovery | Rétablissement |
+| 907 | manuel | Trickery! | Simulation |
+| 908 | manuel | Charm Up! | Séductrice |
+| 909 | manuel | Cool Up! | Séducteur |
+| 910 | manuel | Economy! | Economies |
+| 911 | manuel | Big Moves! | Super techniques |
+| 912 | manuel | Power Element | Super éléments |
+| 913 | manuel | Study | Travailleur |
+| 914 | manuel | Slack Off | Fainéant |
+| 915 | manuel | Critical! | Critique |
+| 916 | manuel | No Element | Sans élément |
+| 917 | manuel | Lucky! | Super chance |
+| 918 | manuel | Jinx | Super poisse |
+| 919 | manuel | Speed Force | Vitesse pour tous |
+| 920 | manuel | Shot Force | Tir pour tous |
+| 921 | manuel | Defence Force | Défense pour tous |
+| 922 | manuel | Offence Force | Attaque pour tous |
+| 923 | manuel | Never Give Up | Rage de vaincre |
+| 924 | manuel | Move It! | En avant! |
+| 925 | manuel | Everyone Move It! | Tous en avant! |
+
+## Coffres
+
+Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **182 coffres non vides**, dont **164 posés sur une carte** ; 18 sans carte connue ; 2 posés mais vides. Le chapitre d'apparition n'est pas dans le script de carte (C8) : il viendra de l'accès à la carte (issue #7).
+
+| Coffre | Contenu | Cartes | Région |
+|---|---|---|---|
+| 1 | Mineral water | `mr07b01` Raimon Gate, `mr07b04` Raimon Gate | Inazuma Town |
+| 2 | Cookie bar | `mr07b01` Raimon Gate, `mr07b04` Raimon Gate | Inazuma Town |
+| 3 | Rice ball | `mr07b01` Raimon Gate, `mr07b04` Raimon Gate | Inazuma Town |
+| 4 | Milk | `mr07b01` Raimon Gate, `mr07b04` Raimon Gate | Inazuma Town |
+| 5 | Prestige points ×25 | `mr07b01` Raimon Gate, `mr07b04` Raimon Gate | Inazuma Town |
+| 11 | Cookie bar | `mr07b02` Raimon Club Room, `mr07b05` Raimon Club Room | Inazuma Town |
+| 12 | Milk | `mr07b02` Raimon Club Room, `mr07b05` Raimon Club Room | Inazuma Town |
+| 13 | Fresh boots | `mr07b02` Raimon Club Room, `mr07b05` Raimon Club Room | Inazuma Town |
+| 14 | Rice ball | `mr07b02` Raimon Club Room, `mr07b05` Raimon Club Room | Inazuma Town |
+| 21 | Super water | `mr07b03` New Raimon | Inazuma Town |
+| 22 | Hyper bar | `mr07b03` New Raimon | Inazuma Town |
+| 23 | Fine veggies | `mr07b03` New Raimon | Inazuma Town |
+| 24 | Fine veggies | `mr07b03` New Raimon | Inazuma Town |
+| 31 | Milk | `mr01b07` Inazuma Hospital | Inazuma Town |
+| 32 | Rice ball | `mr01b07` Inazuma Hospital | Inazuma Town |
+| 33 | Prestige points ×15 | `mr01b07` Inazuma Hospital | Inazuma Town |
+| 41 | Fresh boots | `mr07i01` Governor's Bunker | Inazuma Town |
+| 61 | Rice ball | `mr07i03` Hospital 1F | Inazuma Town |
+| 62 | Friendship points ×10 | `mr07i03` Hospital 1F | Inazuma Town |
+| 71 | (vide) | `mr01i01` | Inazuma Town |
+| 72 | (vide) | `mr01i01` | Inazuma Town |
+| 91 | Dirty bracelet | `mr01i29` Hospital Reception | Inazuma Town |
+| 101 | Thermo boots, Titanium bracelet | `mr02b02` Tower | Inazuma Town |
+| 102 | Prestige points ×150, Prestige points ×150 | `mr02b02` Tower | Inazuma Town |
+| 103 | Cookie bar, Cookie bar | `mr02b02` Tower | Inazuma Town |
+| 111 | Rice ball | `mr02b03` River Bank Pitch | Inazuma Town |
+| 112 | Milk | `mr02b03` River Bank Pitch | Inazuma Town |
+| 113 | Cookie bar | `mr02b03` River Bank Pitch | Inazuma Town |
+| 121 | Rice ball | `mr02b04` River Bank | Inazuma Town |
+| 122 | Fresh boots | `mr02b04` River Bank | Inazuma Town |
+| 123 | Mineral water | `mr02b04` River Bank | Inazuma Town |
+| 131 | Milk | `mr02b05` Mark's Street | Inazuma Town |
+| 132 | Rice ball | `mr02b05` Mark's Street | Inazuma Town |
+| 141 | Sports drink | `mr02b07` Inazuma Station | Inazuma Town |
+| 142 | Cookie bar | `mr02b07` Inazuma Station | Inazuma Town |
+| 143 | Friendship points ×5 | `mr02b07` Inazuma Station | Inazuma Town |
+| 151 | Stamina bar | `mr02b08` Shopping Area | Inazuma Town |
+| 152 | Prestige points ×300 | `mr02b08` Shopping Area | Inazuma Town |
+| 153 | White boots | `mr02b08` Shopping Area | Inazuma Town |
+| 181 | Friendship points ×80 | `mr02b11` Entertainment Alley | Inazuma Town |
+| 221 | Memento gloves | `mr02i05` Rai Rai Noodles | Inazuma Town |
+| 241 | Defence Plus | `mr02i08` Maid Café | Inazuma Town |
+| 251 | Legendary boots | `mr02i10` Secret Warehouse | Inazuma Town |
+| 252 | Cross Fire, Cross Fire | `mr02i10` Secret Warehouse | Inazuma Town |
+| 261 | B-Right wing | `mr02i11` Tower Hut | Inazuma Town |
+| 262 | Prestige points ×50 | `mr02i11` Tower Hut | Inazuma Town |
+| 271 | Dark Whirlwind, Double Touch | `mr03b01` Royal Academy | Inazuma Town |
+| 291 | Mineral water | `mr08b01` Umbrella Junior High, `mr08b02` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town |
+| 292 | Prestige points ×30 | `mr08b01` Umbrella Junior High, `mr08b02` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town |
+| 293 | Cookie bar | `mr08b01` Umbrella Junior High, `mr08b02` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town |
+| 294 | Practice gloves | `mr08b01` Umbrella Junior High | Inazuma Town |
+| 301 | Sports drink | `mr09b01` Deer Park | Nara |
+| 302 | Cookie bar | `mr09b01` Deer Park | Nara |
+| 303 | Prestige points ×120 | `mr09b01` Deer Park | Nara |
+| 311 | Stamina bar | `mr09b02` Deer Park - Statue | Nara |
+| 312 | Chequered boots | `mr09b02` Deer Park - Statue | Nara |
+| 321 | Comet Shot | `mr09b03` Nara - East | Nara |
+| 322 | Mineral water | `mr09b03` Nara - East | Nara |
+| 331 | Friendship points ×25 | `mr09b04` Nara - West | Nara |
+| 341 | Prestige points ×160 | `mr01i28`, `mr09b05` Deer TV Entrance | Inazuma Town |
+| 342 | Sports drink | `mr09b05` Deer TV Entrance | Nara |
+| 343 | Youth bracelet | `mr09b05` Deer TV Entrance | Nara |
+| 351 | Friendship points ×15 | `mr09i04` Deer TV Roof | Nara |
+| 361 | Cookie bar | `mr09i05` Deer TV Lobby | Nara |
+| 371 | Fresh gloves | `mr10b01` Alpine - School | Hokkaido |
+| 372 | Stamina bar | `mr10b01` Alpine - School | Hokkaido |
+| 373 | Sports drink | `mr10b01` Alpine - School | Hokkaido |
+| 381 | Youth boots | `mr10b02` Alpine - Pitch | Hokkaido |
+| 382 | Sports drink | `mr10b02` Alpine - Pitch | Hokkaido |
+| 391 | Sports drink | `mr10b03` Snowy Street - East | Hokkaido |
+| 392 | Stamina bar | `mr10b03` Snowy Street - East | Hokkaido |
+| 393 | Prestige points ×380 | `mr10b03` Snowy Street - East | Hokkaido |
+| 394 | B-Breakthrough | `mr10b03` Snowy Street - East | Hokkaido |
+| 401 | Sports drink | `mr10b05` Northern Ridge | Hokkaido |
+| 402 | Friendship points ×40 | `mr10b05` Northern Ridge | Hokkaido |
+| 403 | Cookie bar | `mr10b05` Northern Ridge | Hokkaido |
+| 411 | Stamina bar | `mr11b01` Cloister Entrance | Kyoto |
+| 421 | Sports drink | `mr11b02` Cloister | Kyoto |
+| 422 | Gyro Head | `mr11b02` Cloister | Kyoto |
+| 423 | Stamina bar | `mr11b02` Cloister | Kyoto |
+| 424 | Prestige points ×415 | `mr11b02` Cloister | Kyoto |
+| 431 | Sports drink | `mr11b03` Kyoto - Main Street | Kyoto |
+| 432 | Graft boots | `mr11b03` Kyoto - Main Street | Kyoto |
+| 441 | Stamina bar | `mr11b04` Kyoto - East Street | Kyoto |
+| 442 | Friendship points ×60 | `mr11b04` Kyoto - East Street | Kyoto |
+| 451 | Afterimage | `mr11b05` Kyoto - West Street | Kyoto |
+| 461 | Stylish bracelet | `mr12b02` Docks, `mr12b06` Docks | Ehime |
+| 462 | Stamina bar | `mr12b02` Docks, `mr12b06` Docks | Ehime |
+| 463 | B-Slash | `mr12b02` Docks, `mr12b06` Docks | Ehime |
+| 471 | Prestige points ×555 | `mr12b03` Ehime - West Street | Ehime |
+| 472 | Martial boots | `mr12b03` Ehime - West Street | Ehime |
+| 481 | Pretty gloves 2 | `mr12b04` Ehime - East Street | Ehime |
+| 482 | Friendship points ×35 | `mr12b04` Ehime - East Street | Ehime |
+| 491 | Hyper bar | `mr12b05` Royal Academy Rdx. | Ehime |
+| 501 | Super water | `mr13b01` Entrance | Osaka |
+| 511 | Prestige points ×700 | `mr13b02` Naniwa Land Plaza | Osaka |
+| 512 | Peach bracelet | `mr13b02` Naniwa Land Plaza | Osaka |
+| 521 | Hyper bar | `mr13b03` Naniwa Land Ride | Osaka |
+| 522 | Spinning Cut, Earthquake | `mr13b03` Naniwa Land Ride | Osaka |
+| 523 | Smart boots | `mr13b03` Naniwa Land Ride | Osaka |
+| 531 | Friendship points ×100 | `mr13b04` Osaka | Osaka |
+| 532 | Offence Plus | `mr13b04` Osaka | Osaka |
+| 541 | Fake Ball | `mr13b05` Shopping Area | Osaka |
+| 542 | Hyper bar | `mr13b05` Shopping Area | Osaka |
+| 551 | Smart boots | `mr13i05` Haunted House Rear | Osaka |
+| 561 | Winged boots | `mr14b01` Fauxshore | Fukuoka |
+| 562 | Surefire win gloves | `mr14b01` Fauxshore | Fukuoka |
+| 571 | Prestige points ×780 | `mr14b02` Downtown Fukuoka | Fukuoka |
+| 572 | Super water | `mr14b02` Downtown Fukuoka | Fukuoka |
+| 581 | Flower Power | `mr14b03` Old Park | Fukuoka |
+| 582 | Hyper bar | `mr14b03` Old Park | Fukuoka |
+| 583 | Fine veggies | `mr14b03` Old Park | Fukuoka |
+| 591 | Fine veggies | `mr15b01` Mary Times | Okinawa |
+| 592 | Defence Plus | `mr15b01` Mary Times | Okinawa |
+| 593 | Dragon Cannon | `mr15b01` Mary Times | Okinawa |
+| 601 | Hyper bar | `mr15b03` Okinawa | Okinawa |
+| 602 | Prestige points ×970 | `mr15b03` Okinawa | Okinawa |
+| 603 | Super water | `mr15b03` Okinawa | Okinawa |
+| 604 | Flame Breath, Tsunami Wall | `mr15b03` Okinawa | Okinawa |
+| 611 | Destruction gloves | `mr15b04` Lighthouse Top | Okinawa |
+| 621 | Hyper bar | `mr16b01` Forest Entrance | Fuji Forest |
+| 622 | Super water | `mr16b01` Forest Entrance | Fuji Forest |
+| 631 | Military kit | `mr16b05` Road To Lab | Fuji Forest |
+| 641 | Fine veggies | `mr16b07` Road To Lab | Fuji Forest |
+| 651 | Prestige points ×1020 | `mr16b10` Road To Lab | Fuji Forest |
+| 661 | Dash Storm | `mr16b13` Road To Lab | Fuji Forest |
+| 671 | Wrath boots | `mr16b17` Road To Lab | Fuji Forest |
+| 672 | Friendship points ×150 | `mr16b17` Road To Lab | Fuji Forest |
+| 681 | Lucky! | `mr16b22` Forest Maze | Fuji Forest |
+| 691 | Triple Dash | `mr06b01`, `mr16b24` Forest Maze | Inazuma Town |
+| 692 | Fine veggies ×3 | `mr06b01`, `mr16b24` Forest Maze | Inazuma Town |
+| 701 | Prestige points ×2800 | `mr16b28` Forest Maze | Fuji Forest |
+| 711 | Flashy bracelet | `mr16b30` Forest Maze | Fuji Forest |
+| 721 | Friendship points ×500 | `mr16b32` Forest Maze | Fuji Forest |
+| 722 | Gold power pendant | `mr16b32` Forest Maze | Fuji Forest |
+| 731 | Hurricane Arrows, Bamboo Pattern | `mr16b36` Forest Maze | Fuji Forest |
+| 741 | Dark Phoenix | `mr16b40` Deep Forest Cave | Fuji Forest |
+| 742 | Gold shield pendant | `mr16b40` Deep Forest Cave | Fuji Forest |
+| 743 | Plain bracelet | `mr16b40` Deep Forest Cave | Fuji Forest |
+| 751 | Silver shield pendant | `mr16i05` Alius Crystal Room | Fuji Forest |
+| 761 | Super water | `mr16i07` Laboratory Car Park | Fuji Forest |
+| 762 | Hyper bar | `mr16i07` Laboratory Car Park | Fuji Forest |
+| 771 | Silver power pendant | `mr16i09` Alius Crystal Room | Fuji Forest |
+| 772 | B-Triangle | `mr16i09` Alius Crystal Room | Fuji Forest |
+| 781 | Fervour bracelet | `mr16i10` Laboratory GF | Fuji Forest |
+| 791 | Level 1 card key | `mr16i12` Laboratory GF | Fuji Forest |
+| 801 | Prestige points ×750 | `mr16i13` Laboratory 1F | Fuji Forest |
+| 811 | Bronze shield pendant | `mr16i17` Laboratory 1F | Fuji Forest |
+| 821 | B-Lance | `mr16i18` Laboratory 1F | Fuji Forest |
+| 831 | Level 2 card key | `mr16i19` Laboratory 1F | Fuji Forest |
+| 841 | Wrath boots | `mr16i20` Laboratory 2F | Fuji Forest |
+| 851 | Dual Smash, Clone Block | `mr16i27` Laboratory 2F | Fuji Forest |
+| 861 | Double Cyclone | `mr16i28` Laboratory 2F | Fuji Forest |
+| 871 | Super water | `mr16i29` Laboratory 2F | Fuji Forest |
+| 881 | Hyper bar | `mr16i30` Laboratory 3F | Fuji Forest |
+| 891 | Exotic bracelet | `mr16i38` Laboratory 3F | Fuji Forest |
+| 901 | Level 4 card key | `mr16i39` Laboratory 3F | Fuji Forest |
+| 911 | Keeper Plus | `mr16i40` Laboratory 3F | Fuji Forest |
+| 921 | Mineral water | aucune carte connue |  |
+| 922 | Prestige points ×30 | aucune carte connue |  |
+| 923 | Cookie bar | aucune carte connue |  |
+| 931 | Mineral water | aucune carte connue |  |
+| 932 | Prestige points ×30 | aucune carte connue |  |
+| 933 | Cookie bar | aucune carte connue |  |
+| 941 | Mineral water | aucune carte connue |  |
+| 942 | Cookie bar | aucune carte connue |  |
+| 943 | Rice ball | aucune carte connue |  |
+| 944 | Milk | aucune carte connue |  |
+| 945 | Prestige points | aucune carte connue |  |
+| 951 | Cookie bar | aucune carte connue |  |
+| 952 | Milk | aucune carte connue |  |
+| 953 | Practice gloves | aucune carte connue |  |
+| 954 | Rice ball | aucune carte connue |  |
+| 961 | Mad Express, Sigma Zone | `mr15i06` Lighthouse Hut | Okinawa |
+| 962 | Legendary gloves | `mr15i06` Lighthouse Hut | Okinawa |
+| 963 | Legendary boots | `mr15i06` Lighthouse Hut | Okinawa |
+| 964 | Strongest bracelet | `mr15i06` Lighthouse Hut | Okinawa |
+| 971 | Sports drink | `mr10b04` Snowy Street - West | Hokkaido |
+| 972 | Magic, Super Armadillo | `mr10b04` Snowy Street - West | Hokkaido |
+| 981 | Wood Chopper, Tornado Catch | `mr10b07` Northern Ridge | Hokkaido |
+| 982 | Prestige points ×300 | `mr10b07` Northern Ridge | Hokkaido |
+| 991 | Stylish bracelet | aucune carte connue |  |
+| 992 | Stamina bar | aucune carte connue |  |
+| 993 | B-Slash | aucune carte connue |  |
+
+## Cartes
+
+Noms officiels de la mini-carte (scripts d'arrivée `2504xxxx`, `0x4037`). 182 cartes nommées. Cartes à coffres sans nom : `mr01i28`, `mr06b01`.
+
+| Carte | Région | Nom (EN) | Nom (FR) | Coffres |
+|---|---|---|---|---|
+| `mr01b07` | Inazuma Town | Inazuma Hospital | Hôpital Inazuma | 3 |
+| `mr01i27` | Inazuma Town | Hospital 2F | Hôpital 2e étage |  |
+| `mr01i29` | Inazuma Town | Hospital Reception | Hall de l'hôpital | 1 |
+| `mr02b02` | Inazuma Town | Tower | Tour | 3 |
+| `mr02b03` | Inazuma Town | River Bank Pitch | Terrain de la rivière | 3 |
+| `mr02b04` | Inazuma Town | River Bank | Rivière | 3 |
+| `mr02b05` | Inazuma Town | Mark's Street | Résidences | 2 |
+| `mr02b07` | Inazuma Town | Inazuma Station | Place de la gare | 3 |
+| `mr02b08` | Inazuma Town | Shopping Area | Rue commerçante | 3 |
+| `mr02b09` | Inazuma Town | Shopping Arcade | Arcades |  |
+| `mr02b10` | Inazuma Town | Warehouse | Hangar |  |
+| `mr02b11` | Inazuma Town | Entertainment Alley | Ruelle com. | 1 |
+| `mr02b12` | Inazuma Town | Shopping Area Pitch | Terrain rue com. |  |
+| `mr02b13` | Inazuma Town | Tower Top | Etage de la tour |  |
+| `mr02i01` | Inazuma Town | G-Mart | Goal-Marché |  |
+| `mr02i02` | Inazuma Town | Kool Kit | L'Etoffe des héros |  |
+| `mr02i03` | Inazuma Town | Chemist | Pharmacie rue com. |  |
+| `mr02i04` | Inazuma Town | Model Shop | Modélisme |  |
+| `mr02i05` | Inazuma Town | Rai Rai Noodles | Nouilles Rai Rai | 1 |
+| `mr02i06` | Inazuma Town | Game Shop | Magasin de jeux |  |
+| `mr02i07` | Inazuma Town | Kool Kit | L'Etoffe des héros |  |
+| `mr02i08` | Inazuma Town | Maid Café | RAI@CAFE | 1 |
+| `mr02i09` | Inazuma Town | Computer Room | Salle d'info. |  |
+| `mr02i10` | Inazuma Town | Secret Warehouse | Hangar secret | 2 |
+| `mr02i11` | Inazuma Town | Tower Hut | Cabane de la tour | 2 |
+| `mr02i12` | Inazuma Town | Mark's House | Maison de Mark |  |
+| `mr02i13` | Inazuma Town | G-Mart | Goal-Marché |  |
+| `mr02i14` | Inazuma Town | Chemist | Pharmacie de la gare |  |
+| `mr02i99` | Inazuma Town | Magic Moves | Footech |  |
+| `mr03b01` | Inazuma Town | Royal Academy | Couloir Roy. Ac. | 1 |
+| `mr03i01` | Inazuma Town | Royal Academy Gate | Royal Academy |  |
+| `mr07b01` | Inazuma Town | Raimon Gate | Cour du collège | 5 |
+| `mr07b02` | Inazuma Town | Raimon Club Room | Club de foot | 4 |
+| `mr07b03` | Inazuma Town | New Raimon | Cour du collège | 4 |
+| `mr07b04` | Inazuma Town | Raimon Gate | Cour du collège | 5 |
+| `mr07b05` | Inazuma Town | Raimon Club Room | Club de foot | 4 |
+| `mr07i01` | Inazuma Town | Governor's Bunker | Abri du directeur | 1 |
+| `mr07i02` | Inazuma Town | Mark's Room | Chambre de Mark |  |
+| `mr07i03` | Inazuma Town | Hospital 1F | Hôpital 1er étage | 2 |
+| `mr07i06` | Inazuma Town | Outside Bunker | Entrée abri |  |
+| `mr08b01` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 4 |
+| `mr08b02` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 3 |
+| `mr08b03` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 3 |
+| `mr09b01` | Nara | Deer Park | Parc Deerfield | 3 |
+| `mr09b02` | Nara | Deer Park - Statue | Statue du daim | 2 |
+| `mr09b03` | Nara | Nara - East | Nara - Est | 2 |
+| `mr09b04` | Nara | Nara - West | Nara - Ouest | 1 |
+| `mr09b05` | Nara | Deer TV Entrance | Entrée Deer TV | 3 |
+| `mr09i01` | Nara | Magic Moves | Footech |  |
+| `mr09i02` | Nara | G-Mart | Goal-Marché |  |
+| `mr09i03` | Nara | Kool Kit | L'Etoffe des héros |  |
+| `mr09i04` | Nara | Deer TV Roof | Toit de Deer TV | 1 |
+| `mr09i05` | Nara | Deer TV Lobby | Hall de Deer TV | 1 |
+| `mr10b01` | Hokkaido | Alpine - School | Collège Alpin | 3 |
+| `mr10b02` | Hokkaido | Alpine - Pitch | Terrain Alpin | 2 |
+| `mr10b03` | Hokkaido | Snowy Street - East | Hokkaïdo - Est | 4 |
+| `mr10b04` | Hokkaido | Snowy Street - West | Hokkaïdo - Ouest | 2 |
+| `mr10b05` | Hokkaido | Northern Ridge | Pic du Nord | 3 |
+| `mr10b06` | Hokkaido | Northern Ridge | Pic du Nord |  |
+| `mr10b07` | Hokkaido | Northern Ridge | Pic du Nord | 2 |
+| `mr10b08` | Hokkaido | Northern Ridge | Pic du Nord |  |
+| `mr10i01` | Hokkaido | Magic Moves | Footech |  |
+| `mr10i02` | Hokkaido | G-Mart | Goal-Marché |  |
+| `mr10i03` | Hokkaido | Kool Kit | L'Etoffe des héros |  |
+| `mr11b01` | Kyoto | Cloister Entrance | Entrée Cloître | 1 |
+| `mr11b02` | Kyoto | Cloister | Collège Cloître | 4 |
+| `mr11b03` | Kyoto | Kyoto - Main Street | Kyoto - Grand-rue | 2 |
+| `mr11b04` | Kyoto | Kyoto - East Street | Kyoto - Rue est | 2 |
+| `mr11b05` | Kyoto | Kyoto - West Street | Kyoto - Rue ouest | 1 |
+| `mr11i01` | Kyoto | Magic Moves | Footech |  |
+| `mr11i02` | Kyoto | G-Mart | Goal-Marché |  |
+| `mr11i03` | Kyoto | Kool Kit | L'Etoffe des héros |  |
+| `mr12b02` | Ehime | Docks | Quais | 3 |
+| `mr12b03` | Ehime | Ehime - West Street | Ehime - Rue ouest | 2 |
+| `mr12b04` | Ehime | Ehime - East Street | Ehime - Rue est | 2 |
+| `mr12b05` | Ehime | Royal Academy Rdx. | Nouvelle Royal Ac. | 1 |
+| `mr12b06` | Ehime | Docks | Quais | 3 |
+| `mr12i01` | Ehime | Magic Moves | Footech |  |
+| `mr12i02` | Ehime | G-Mart | Goal-Marché |  |
+| `mr12i03` | Ehime | Kool Kit | L'Etoffe des héros |  |
+| `mr13b01` | Osaka | Entrance | Entrée du parc | 1 |
+| `mr13b02` | Osaka | Naniwa Land Plaza | Place d'Osaka Land | 2 |
+| `mr13b03` | Osaka | Naniwa Land Ride | Attractions | 3 |
+| `mr13b04` | Osaka | Osaka | Osaka | 2 |
+| `mr13b05` | Osaka | Shopping Area | Rue commerçante | 2 |
+| `mr13i01` | Osaka | Magic Moves | Footech |  |
+| `mr13i02` | Osaka | G-Mart | Goal-Marché |  |
+| `mr13i03` | Osaka | Kool Kit | L'Etoffe des héros |  |
+| `mr13i04` | Osaka | Pancake Café | Crêperie Hartland |  |
+| `mr13i05` | Osaka | Haunted House Rear | Maison hantée | 1 |
+| `mr14b01` | Fukuoka | Fauxshore | Collège Fauxshore | 2 |
+| `mr14b02` | Fukuoka | Downtown Fukuoka | Fukuoka - Centre | 2 |
+| `mr14b03` | Fukuoka | Old Park | Vieux parc | 3 |
+| `mr14i01` | Fukuoka | Magic Moves | Footech |  |
+| `mr14i02` | Fukuoka | G-Mart | Goal-Marché |  |
+| `mr14i03` | Fukuoka | Kool Kit | L'Etoffe des héros |  |
+| `mr15b01` | Okinawa | Mary Times | Mary Times Memorial | 3 |
+| `mr15b03` | Okinawa | Okinawa | Okinawa | 4 |
+| `mr15b04` | Okinawa | Lighthouse Top | Etage du phare | 1 |
+| `mr15i01` | Okinawa | Magic Moves | Footech |  |
+| `mr15i02` | Okinawa | G-Mart | Goal-Marché |  |
+| `mr15i03` | Okinawa | Kool Kit | L'Etoffe des héros |  |
+| `mr15i05` | Okinawa | Lighthouse GF | Phare rdc |  |
+| `mr15i06` | Okinawa | Lighthouse Hut | Cabane du phare | 4 |
+| `mr16b01` | Fuji Forest | Forest Entrance | Entrée de la forêt | 2 |
+| `mr16b02` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b03` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b04` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b05` | Fuji Forest | Road To Lab | Route du complexe | 1 |
+| `mr16b06` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b07` | Fuji Forest | Road To Lab | Route du complexe | 1 |
+| `mr16b08` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b09` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b10` | Fuji Forest | Road To Lab | Route du complexe | 1 |
+| `mr16b11` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b12` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b13` | Fuji Forest | Road To Lab | Route du complexe | 1 |
+| `mr16b14` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b15` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b16` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b17` | Fuji Forest | Road To Lab | Route du complexe | 2 |
+| `mr16b18` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b19` | Fuji Forest | Road To Lab | Route du complexe |  |
+| `mr16b20` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b21` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b22` | Fuji Forest | Forest Maze | Sentier perdu | 1 |
+| `mr16b23` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b24` | Fuji Forest | Forest Maze | Sentier perdu | 2 |
+| `mr16b25` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b26` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b27` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b28` | Fuji Forest | Forest Maze | Sentier perdu | 1 |
+| `mr16b29` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b30` | Fuji Forest | Forest Maze | Sentier perdu | 1 |
+| `mr16b31` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b32` | Fuji Forest | Forest Maze | Sentier perdu | 2 |
+| `mr16b33` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b34` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b35` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b36` | Fuji Forest | Forest Maze | Sentier perdu | 1 |
+| `mr16b37` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b38` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b39` | Fuji Forest | Forest Maze | Sentier perdu |  |
+| `mr16b40` | Fuji Forest | Deep Forest Cave | Grotte de la forêt | 3 |
+| `mr16b99` | Fuji Forest | Forest Entrance | Entrée de la forêt |  |
+| `mr16i05` | Fuji Forest | Alius Crystal Room | Pièce de la pierre | 1 |
+| `mr16i06` | Fuji Forest | Alius Academy Pitch | Terrain du complexe |  |
+| `mr16i07` | Fuji Forest | Laboratory Car Park | Parking du complexe | 2 |
+| `mr16i09` | Fuji Forest | Alius Crystal Room | Pièce de la pierre | 2 |
+| `mr16i10` | Fuji Forest | Laboratory GF | Complexe rdc | 1 |
+| `mr16i11` | Fuji Forest | Laboratory GF | Complexe rdc |  |
+| `mr16i12` | Fuji Forest | Laboratory GF | Complexe rdc | 1 |
+| `mr16i13` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 1 |
+| `mr16i14` | Fuji Forest | Laboratory 1F | Complexe 1er étage |  |
+| `mr16i15` | Fuji Forest | Laboratory 1F | Complexe 1er étage |  |
+| `mr16i16` | Fuji Forest | Laboratory 1F | Complexe 1er étage |  |
+| `mr16i17` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 1 |
+| `mr16i18` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 1 |
+| `mr16i19` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 1 |
+| `mr16i20` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 1 |
+| `mr16i21` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i22` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i23` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i24` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i25` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i26` | Fuji Forest | Laboratory 2F | Complexe 2e étage |  |
+| `mr16i27` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 1 |
+| `mr16i28` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 1 |
+| `mr16i29` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 1 |
+| `mr16i30` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 1 |
+| `mr16i31` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i32` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i33` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i34` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i35` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i36` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i37` | Fuji Forest | Laboratory 3F | Complexe 3e étage |  |
+| `mr16i38` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 1 |
+| `mr16i39` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 1 |
+| `mr16i40` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 1 |
+| `mr17d00` | ? | Training Facility | Centre d'entr. Osaka |  |
+| `mr99i03` | Tokyo (Diet) | Inazuma Bus | Caravane Inazuma |  |
+
+## Matchs
+
+Source : `games.dat`, noms dans `team.pkb`. 374 fiches : 15 histoire, match principal, 29 histoire, match secondaire, 38 revanche, 182 rencontre, 26 NNW (?), 84 équipe spéciale. Groupes d'après l'ordre des fiches (C10).
+
+| Fiche | Équipe | Nom (EN) | Nom (FR) | Groupe |
+|---|---|---|---|---|
+| 1 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match principal |
+| 2 | 32 | Epsilon | Epsilon | histoire, match principal |
+| 3 | 33 | Genesis | Genesis | histoire, match principal |
+| 4 | 34 | Advanced Epsilon | Epsilon + | histoire, match principal |
+| 5 | 35 | Secret Service | Services secrets | histoire, match principal |
+| 6 | 36 | Alpine | Alpin | histoire, match principal |
+| 7 | 37 | Cloister | Cloître sacré | histoire, match principal |
+| 8 | 38 | Royal Academy Rdx. | Nouvelle Royal Ac. | histoire, match principal |
+| 9 | 39 | Fauxshore | Fauxshore | histoire, match principal |
+| 10 | 40 | Mary Times | Mary Times | histoire, match principal |
+| 11 | 41 | Dark Emperors | Empereurs noirs | histoire, match principal |
+| 12 | 42 | Triple C | Triple C | histoire, match principal |
+| 13 | 43 | Robot Guards | Robots de garde | histoire, match principal |
+| 14 | 44 | Forest Team | Sous-bois FC | histoire, match principal |
+| 15 | 45 | Young Inazuma | Jeunes Inazuma | histoire, match principal |
+| 16 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match secondaire |
+| 17 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match secondaire |
+| 18 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match secondaire |
+| 19 | 32 | Epsilon | Epsilon | histoire, match secondaire |
+| 20 | 47 | Prominence | Prominence | histoire, match secondaire |
+| 21 | 48 | Diamond Dust | Diamond Dust | histoire, match secondaire |
+| 22 | 32 | Epsilon | Epsilon | histoire, match secondaire |
+| 23 | 33 | Genesis | Genesis | histoire, match secondaire |
+| 24 | 40 | Mary Times | Mary Times | histoire, match secondaire |
+| 25 | 34 | Advanced Epsilon | Epsilon + | histoire, match secondaire |
+| 26 | 34 | Advanced Epsilon | Epsilon + | histoire, match secondaire |
+| 27 | 51 | ??? | ??? | histoire, match secondaire |
+| 28 | 41 | Dark Emperors | Empereurs noirs | histoire, match secondaire |
+| 29 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match secondaire |
+| 30 | 35 | Secret Service | Services secrets | histoire, match secondaire |
+| 31 | 31 | Gemini Storm | Temp. des Gémeaux | histoire, match secondaire |
+| 32 | 38 | Royal Academy Rdx. | Nouvelle Royal Ac. | histoire, match secondaire |
+| 33 | 10 | Zeus | Zeus | histoire, match secondaire |
+| 34 | 41 | Dark Emperors | Empereurs noirs | histoire, match secondaire |
+| 35 | 70 | ??? | ??? | histoire, match secondaire |
+| 36 | 71 | Enemies | Adversaires | histoire, match secondaire |
+| 37 | 72 | Agents | Agents | histoire, match secondaire |
+| 38 | 73 | Delinquents | Repris de justesse | histoire, match secondaire |
+| 39 | 74 | Agents | Agents | histoire, match secondaire |
+| 40 | 75 | Agents | Agents | histoire, match secondaire |
+| 41 | 76 | Dora & Friends | Dora et sa troupe | histoire, match secondaire |
+| 42 | 77 | Agents | Agents | histoire, match secondaire |
+| 43 | 49 | Chaos | Chaos | histoire, match secondaire |
+| 44 | 81 | The Nakata Allstars | Légendes de Nakata | histoire, match secondaire |
+| 51 | 2 | Royal Academy | Royal Academy | revanche |
+| 52 | 3 | Occult | Occulte | revanche |
+| 53 | 4 | Wild | Wild | revanche |
+| 54 | 5 | Brainwashing | Cybertech | revanche |
+| 55 | 6 | Otaku | Otaku | revanche |
+| 56 | 7 | Shuriken | Shuriken | revanche |
+| 57 | 8 | Farm | Terria | revanche |
+| 58 | 9 | Kirkwood | Kirkwood | revanche |
+| 59 | 10 | Zeus | Zeus | revanche |
+| 60 | 11 | Inazuma Kids FC | Inazuma KFT | revanche |
+| 61 | 12 | Umbrella | Umbrella | revanche |
+| 62 | 13 | Street Sally's | Street Sally's | revanche |
+| 63 | 35 | Secret Service | Services secrets | revanche |
+| 64 | 80 | Alpine | Alpin | revanche |
+| 65 | 37 | Cloister | Cloître sacré | revanche |
+| 66 | 39 | Fauxshore | Fauxshore | revanche |
+| 67 | 40 | Mary Times | Mary Times | revanche |
+| 68 | 42 | Triple C | Triple C | revanche |
+| 69 | 31 | Gemini Storm | Temp. des Gémeaux | revanche |
+| 70 | 32 | Epsilon | Epsilon | revanche |
+| 71 | 34 | Advanced Epsilon | Epsilon + | revanche |
+| 72 | 33 | Genesis | Genesis | revanche |
+| 73 | 47 | Prominence | Prominence | revanche |
+| 74 | 48 | Diamond Dust | Diamond Dust | revanche |
+| 75 | 38 | Royal Academy Rdx. | Nouvelle Royal Ac. | revanche |
+| 76 | 43 | Robot Guards | Robots de garde | revanche |
+| 77 | 2 | Royal Academy | Royal Academy | revanche |
+| 78 | 3 | Occult | Occulte | revanche |
+| 79 | 4 | Wild | Wild | revanche |
+| 80 | 5 | Brainwashing | Cybertech | revanche |
+| 81 | 6 | Otaku | Otaku | revanche |
+| 82 | 7 | Shuriken | Shuriken | revanche |
+| 83 | 8 | Farm | Terria | revanche |
+| 84 | 9 | Kirkwood | Kirkwood | revanche |
+| 85 | 11 | Inazuma Kids FC | Inazuma KFT | revanche |
+| 86 | 12 | Umbrella | Umbrella | revanche |
+| 87 | 13 | Street Sally's | Street Sally's | revanche |
+| 88 | 49 | Chaos | Chaos | revanche |
+| 101 | 101 | The Sharp Shooters | Tiguidou caribou | rencontre |
+| 102 | 102 | The Goal Poachers | Ti ponts | rencontre |
+| 103 | 103 | The Minnows | Roillés pas rouillés | rencontre |
+| 104 | 104 | The Minnows | Roillés pas rouillés | rencontre |
+| 105 | 105 | The Minnows | Roillés pas rouillés | rencontre |
+| 106 | 106 | The Toe-Pokes | Fous guéris aguerris | rencontre |
+| 107 | 107 | The Midfield Generals | Pinzuti pointus | rencontre |
+| 108 | 108 | The Playmakers | Gros schtarffs | rencontre |
+| 109 | 109 | The Scrappers | Une-deux reuleuleu | rencontre |
+| 110 | 110 | The Sweepers | Ailiers cannés | rencontre |
+| 111 | 111 | The Offside Traps | Rawette d'athlète | rencontre |
+| 112 | 112 | The Goal Hangers | Arapèdes rapides | rencontre |
+| 113 | 113 | The Equalisers | Boulets boucanés | rencontre |
+| 114 | 114 | The Underdogs | Barda de combat | rencontre |
+| 115 | 115 | The Hospital Balls | Merlans plan-plan  | rencontre |
+| 116 | 116 | The One-Twos | Mouligas pugnaces | rencontre |
+| 117 | 117 | The Slick Stepovers | Helvètes à la raclette | rencontre |
+| 118 | 118 | The Cheeky Tricks | Panosses féroces | rencontre |
+| 119 | 119 | The Net Busters | Crampons blinquants | rencontre |
+| 120 | 120 | The Six Yard Boxes | Insolents de l'isula | rencontre |
+| 121 | 121 | The Hat-Tricks | Talents lambineux | rencontre |
+| 122 | 122 | The Comeback Kids | Kenavo les rigolos | rencontre |
+| 123 | 123 | The Onion Bags | Tchots poteaux | rencontre |
+| 124 | 124 | The Antlers | Daims domptés | rencontre |
+| 125 | 125 | The Stag Knights | Dessert & dédain | rencontre |
+| 126 | 126 | The 4-4-2s | Quinquins requinqués | rencontre |
+| 127 | 127 | The Tough Tacklers | Kickers éclairs | rencontre |
+| 128 | 128 | The Keepsie-Uppies | Ndamba rythmé | rencontre |
+| 129 | 129 | The Route Ones | Les polis gones | rencontre |
+| 130 | 130 | The Does and Don'ts | Hères sans but | rencontre |
+| 131 | 131 | The Hart Breakers | Cerfs à rien | rencontre |
+| 132 | 132 | The Corner Flags | Ch'tis ballonnés | rencontre |
+| 133 | 133 | The Local Derbies | Onze des chèvres | rencontre |
+| 134 | 134 | The Chocolate Mooses | Wapitis sans pitié | rencontre |
+| 135 | 135 | The Rain Dears | Rennes du beau jeu | rencontre |
+| 136 | 136 | The Red Noses | Cerfs-volants | rencontre |
+| 137 | 137 | Go On My Venisons | Longs cornus | rencontre |
+| 138 | 138 | The No Eye Deers | Caribous à bout | rencontre |
+| 139 | 139 | Buck 'n' Broncos | Pieds de biche | rencontre |
+| 140 | 140 | The Hind Legs | A la daim glinglin | rencontre |
+| 141 | 141 | The Fawn Boxes | Forbans bizutés | rencontre |
+| 142 | 142 | The Feint Harted | Faons fanfarons | rencontre |
+| 143 | 143 | The Sleighers | Elans de sympathie | rencontre |
+| 144 | 144 | The Hoofers | Yeux de biche | rencontre |
+| 145 | 145 | The Hoofers | Yeux de biche | rencontre |
+| 146 | 146 | The Goalden Hinds | Daguets au taquet | rencontre |
+| 147 | 147 | The Hart and Souls | Brocards sans tares | rencontre |
+| 148 | 148 | The Raindoes | Arcs-en-cerf | rencontre |
+| 149 | 149 | The Snow Jokes | Butors givrés | rencontre |
+| 150 | 150 | The Northern Souls | Frêles frimeurs frileux | rencontre |
+| 151 | 151 | The Ice Caps | Gelée royale | rencontre |
+| 152 | 152 | The Ice Caps | Gelée royale | rencontre |
+| 153 | 153 | The Arctic Foxes | Fourrure sans foulure | rencontre |
+| 154 | 154 | The Ski Masks | Skieurs masqués | rencontre |
+| 155 | 155 | The All Whites | Blancs comme neige | rencontre |
+| 156 | 156 | The Frost Biters | Passe-montagnes | rencontre |
+| 157 | 157 | The Cold Shoulders | Banquise bancale | rencontre |
+| 158 | 158 | The Icy Clearlys | Sales mômes de neige | rencontre |
+| 159 | 159 | The Sleet and Greets | Battus en neige | rencontre |
+| 160 | 160 | The Winter Wonders | Glaçons polissons | rencontre |
+| 161 | 161 | The Polar Scorers | Virtuoses polaires | rencontre |
+| 162 | 162 | The North Goals | Buteurs du Nord | rencontre |
+| 163 | 163 | The Icy Wasters | Pointes de l'iceberg | rencontre |
+| 164 | 164 | Team Tundra | Tiki-taka de la taïga | rencontre |
+| 165 | 165 | The Monk Keys | Moines au carré | rencontre |
+| 166 | 166 | The Fine Shrines | Prophètes en fête | rencontre |
+| 167 | 167 | The Praymakers | Divine confrérie | rencontre |
+| 168 | 168 | The Praymakers | Divine confrérie | rencontre |
+| 169 | 169 | The Kyoto Pokes | Boute-en-train zen | rencontre |
+| 170 | 170 | The Friar Ballers | Zeste de plénitude  | rencontre |
+| 171 | 171 | Divinal Whistles | Force tranquille | rencontre |
+| 172 | 172 | The Temple Tantrums | Pureté étincelante | rencontre |
+| 173 | 173 | The Bad Habits | Prêcheurs pêchus | rencontre |
+| 174 | 174 | The Red Cardinals | Sages intrépides | rencontre |
+| 175 | 175 | The Pastor Bests | Guides clairvoyants | rencontre |
+| 176 | 176 | The Wrap Chores | Champions cloîtrés | rencontre |
+| 177 | 177 | The Holy Rollers | Reclus téméraires | rencontre |
+| 178 | 178 | The Par Sons | Fossé aux moines | rencontre |
+| 179 | 179 | The Show Gunners | Anachorètes poètes | rencontre |
+| 180 | 180 | The Non-Prophets | Illuminés illettrés | rencontre |
+| 181 | 181 | The Zenzitive Zouls | Pieux menteurs | rencontre |
+| 182 | 182 | The Sandal Vandals | Rude solitude | rencontre |
+| 183 | 183 | The Holey Robes | Sacrés sages | rencontre |
+| 184 | 184 | Ehime Zing | Tonnerres de Brest | rencontre |
+| 185 | 185 | The Ship Shapers | Marins d'eau douce | rencontre |
+| 186 | 186 | The Dirty Divers | Plongeurs sans pleurs | rencontre |
+| 187 | 187 | The Dirty Divers | Plongeurs sans pleurs | rencontre |
+| 188 | 188 | The Sailor Souls | Pêcheurs menteurs | rencontre |
+| 189 | 189 | The Quay Players | Prédateurs des mers | rencontre |
+| 190 | 190 | The Mermaids | Sirènes souveraines | rencontre |
+| 191 | 191 | The Back of the Nets | Poissons pas nés | rencontre |
+| 192 | 192 | The Captains | Capitaines mollasses | rencontre |
+| 193 | 193 | The Salty Sea Dogs | Langueur océane | rencontre |
+| 194 | 194 | The Cruisers | Flibustiers chevronnés | rencontre |
+| 195 | 195 | The Jolly Dodgers | Crevettes vedettes | rencontre |
+| 196 | 196 | The Boaters | Frégate scélérate | rencontre |
+| 197 | 197 | The Rusty Stanchions | Plancton planqué | rencontre |
+| 198 | 198 | The Tankers | Rameurs sans peur | rencontre |
+| 199 | 199 | The Sub Maroons | Sombreros de la mer | rencontre |
+| 200 | 200 | The Overboards | Matelots zigotos | rencontre |
+| 201 | 201 | The Goal Lubbers | Cabillauds rigolos | rencontre |
+| 202 | 202 | The Ehime Buoys | Harengs marrants | rencontre |
+| 203 | 203 | The Deep Sea Divers | Gambettes d'attaque | rencontre |
+| 204 | 204 | The Apples & Pears | Francs tireurs | rencontre |
+| 205 | 205 | The Dog & Bones | Libéros réglos | rencontre |
+| 206 | 206 | The China Plates | Frappes à la trappe | rencontre |
+| 207 | 207 | The Half Inches | Catenaccio avec brio | rencontre |
+| 208 | 208 | The Lemon Squeezies | Dribbleurs trompeurs | rencontre |
+| 209 | 209 | The Porkie Pies | Remontée effrontée | rencontre |
+| 210 | 210 | The Rosie Lees | Buteurs embusqués | rencontre |
+| 211 | 211 | The Skyrockets | Triplés appliqués | rencontre |
+| 212 | 212 | The Bread Knives | Choix corneriens | rencontre |
+| 213 | 213 | The Butcher's Hooks | Toque olé | rencontre |
+| 214 | 214 | The Cream Crackers | Terreurs du terrain | rencontre |
+| 215 | 215 | The Tea Leaves | Secret de la lucarne | rencontre |
+| 216 | 216 | The April Fools | Prolongations à fond | rencontre |
+| 217 | 217 | The Toby Jugs | Canonniers musclés | rencontre |
+| 218 | 218 | The Babbling Brooks | Coup de pied pelé | rencontre |
+| 219 | 219 | The Bacon and Eggs | Droit au but | rencontre |
+| 220 | 220 | The Turtle Doves | Pourfendeurs du filet | rencontre |
+| 221 | 221 | The Hit & Misses | Passeurs passables | rencontre |
+| 222 | 222 | The Tin Tacks | Lumières du foot | rencontre |
+| 223 | 223 | The Currant Buns | Foot à lier | rencontre |
+| 224 | 224 | The Jam Jars | Pieds gauches | rencontre |
+| 225 | 225 | The Brown Breads | Tirs obus | rencontre |
+| 226 | 226 | The Off Ciders | Les moissons du cåur | rencontre |
+| 227 | 227 | The Hay Makers | Poulailler bigarré | rencontre |
+| 228 | 228 | The Raging Balls | Rois de la carotte | rencontre |
+| 229 | 229 | The Tractor Beams | Petits pois primeur | rencontre |
+| 230 | 230 | The Heavy Reins | Taupes modèles | rencontre |
+| 231 | 231 | The Heavy Reins | Taupes modèles | rencontre |
+| 232 | 232 | The Cattle Nine Tails | Tracteurs poussifs | rencontre |
+| 233 | 233 | The Donkey Hays | Champs de vision | rencontre |
+| 234 | 234 | The Rooster Rulers | Taureaux retors | rencontre |
+| 235 | 235 | The Shear Skills | Semeurs partis | rencontre |
+| 236 | 236 | The Bumble B Team | Vendange sportive | rencontre |
+| 237 | 237 | The Penalty Foxes | Canards entraînés | rencontre |
+| 238 | 238 | The Hoolig Hens | Phase de poules | rencontre |
+| 239 | 239 | The Free-Range Kicks | Graines de champion | rencontre |
+| 240 | 240 | The Bakers Eleven | Ravageurs rageurs | rencontre |
+| 241 | 241 | The Stone Walls | Coureurs des champs | rencontre |
+| 242 | 242 | The Surfer Dudes | Surfeurs survitaminés | rencontre |
+| 243 | 243 | The Beach Bombers | Héros de la planche | rencontre |
+| 244 | 244 | The Beach Bombers | Héros de la planche | rencontre |
+| 245 | 245 | The Goal-Hang Tens | Danse avec la vague | rencontre |
+| 246 | 246 | The Rip Curlers | Vétérans des plages | rencontre |
+| 247 | 247 | The Mexican Waves | Creux de la vague | rencontre |
+| 248 | 248 | The Whirlpools | Riders du ballon rond | rencontre |
+| 249 | 249 | The Sure Lines | Déferlante du rythme | rencontre |
+| 250 | 250 | Shack Tactics | Des gars houleux | rencontre |
+| 251 | 251 | Beach Volley Ballers | Sables mouvants | rencontre |
+| 252 | 252 | The Sandballers | Surfeurs frimeurs | rencontre |
+| 253 | 253 | The Sunburns | Passeurs de barre | rencontre |
+| 254 | 254 | The Easy Coasters | Beaux rouleaux | rencontre |
+| 255 | 255 | The Sunset Shooters | Flow motion | rencontre |
+| 256 | 256 | The Goal Crabbers | Rebelles relax | rencontre |
+| 257 | 257 | The Shin Barkers | Pouces verts | rencontre |
+| 258 | 258 | The Lichen Its | Vers verts | rencontre |
+| 259 | 259 | The Bootanists | Libéros écolos | rencontre |
+| 260 | 260 | The Firs Eleven | Bouffées d'oxygène | rencontre |
+| 261 | 261 | The Tree Surgeons | Mauvaises herbes | rencontre |
+| 262 | 262 | The Square Roots | Footosynthèse | rencontre |
+| 263 | 263 | The Evergreens | Talents en fleur | rencontre |
+| 264 | 264 | The Hatchet Men | Chlorophylle en péril | rencontre |
+| 265 | 265 | The Vinal Whistles | Onze champêtre | rencontre |
+| 266 | 266 | The Pinecones | Mirifique botanique | rencontre |
+| 267 | 267 | The Pinalists | Mondial végétal | rencontre |
+| 268 | 268 | The Football Nuts | Panique organique | rencontre |
+| 269 | 269 | The Going Fir Goals | Tri au but | rencontre |
+| 270 | 264 | The Hatchet Men | Chlorophylle en péril | rencontre |
+| 271 | 265 | The Vinal Whistles | Onze champêtre | rencontre |
+| 272 | 266 | The Pinecones | Mirifique botanique | rencontre |
+| 273 | 267 | The Pinalists | Mondial végétal | rencontre |
+| 274 | 268 | The Football Nuts | Panique organique | rencontre |
+| 275 | 103 | The Minnows | Roillés pas rouillés | rencontre |
+| 276 | 106 | The Toe-Pokes | Fous guéris aguerris | rencontre |
+| 277 | 111 | The Offside Traps | Rawette d'athlète | rencontre |
+| 278 | 112 | The Goal Hangers | Arapèdes rapides | rencontre |
+| 279 | 126 | The 4-4-2s | Quinquins requinqués | rencontre |
+| 280 | 127 | The Tough Tacklers | Kickers éclairs | rencontre |
+| 281 | 128 | The Keepsie-Uppies | Ndamba rythmé | rencontre |
+| 282 | 270 | The Goal Sharks | Bonnes vibrations | rencontre |
+| 300 | 600 | NNW-B01 | OSK-B01 | NNW (?) |
+| 301 | 601 | NNW-B02 | OSK-B02 | NNW (?) |
+| 302 | 602 | NNW-B03 | OSK-B03 | NNW (?) |
+| 303 | 603 | NNW-B04 | OSK-B04 | NNW (?) |
+| 304 | 604 | NNW-B05 | OSK-B05 | NNW (?) |
+| 305 | 605 | NNW-B06 | OSK-B06 | NNW (?) |
+| 306 | 606 | NNW-B07 | OSK-B07 | NNW (?) |
+| 307 | 607 | NNW-B08 | OSK-B08 | NNW (?) |
+| 308 | 620 | NNW-Z01 | OSK-Z01 | NNW (?) |
+| 309 | 621 | NNW-Z02 | OSK-Z02 | NNW (?) |
+| 310 | 622 | NNW-Z03 | OSK-Z03 | NNW (?) |
+| 311 | 623 | NNW-Z04 | OSK-Z04 | NNW (?) |
+| 312 | 624 | NNW-Z05 | OSK-Z05 | NNW (?) |
+| 313 | 625 | NNW-Z06 | OSK-Z06 | NNW (?) |
+| 314 | 626 | NNW-Z07 | OSK-Z07 | NNW (?) |
+| 315 | 627 | NNW-Z08 | OSK-Z08 | NNW (?) |
+| 316 | 628 | NNW-Z09 | OSK-Z09 | NNW (?) |
+| 317 | 629 | NNW-Z10 | OSK-Z10 | NNW (?) |
+| 318 | 630 | NNW-Z11 | OSK-Z11 | NNW (?) |
+| 319 | 631 | NNW-Z12 | OSK-Z12 | NNW (?) |
+| 320 | 632 | NNW-Z13 | OSK-Z13 | NNW (?) |
+| 321 | 633 | NNW-Z14 | OSK-Z14 | NNW (?) |
+| 322 | 634 | NNW-Z15 | OSK-Z15 | NNW (?) |
+| 323 | 635 | NNW-Z16 | OSK-Z16 | NNW (?) |
+| 324 | 636 | NNW-Z17 | OSK-Z17 | NNW (?) |
+| 325 | 637 | NNW-Z18 | OSK-Z18 | NNW (?) |
+| 350 | 500 | Neo Royal | Royal Ac. unifiée | équipe spéciale |
+| 351 | 501 | Team Canon | Equipe Canon | équipe spéciale |
+| 352 | 502 | Alius A | Alius A | équipe spéciale |
+| 353 | 503 | Grown-Ups | Adultes | équipe spéciale |
+| 354 | 504 | National Team A | Meilleurs A | équipe spéciale |
+| 355 | 505 | Inazuma 08 | Best of Inazuma 1 | équipe spéciale |
+| 356 | 45 | Young Inazuma | Jeunes Inazuma | équipe spéciale |
+| 357 | 507 | Front & Back Kings A | Cloître Academy A | équipe spéciale |
+| 358 | 508 | Little Team | Lilliputiens | équipe spéciale |
+| 359 | 509 | Old Kirkwood | Bon vieux Kirkwood | équipe spéciale |
+| 360 | 510 | FF Regional Pick A | Qualif. FF A | équipe spéciale |
+| 361 | 511 | FF National Pick A | Tournoi FF A | équipe spéciale |
+| 362 | 512 | Gods And Aliens | Ciel et Univers | équipe spéciale |
+| 363 | 513 | Dark's All Stars | Favoris de Dark | équipe spéciale |
+| 364 | 514 | Team Blaze | Equipe S. Blaze | équipe spéciale |
+| 365 | 515 | Alius B | Alius B | équipe spéciale |
+| 366 | 516 | Cutesy A | Mignonnes A | équipe spéciale |
+| 367 | 517 | National Team B | Meilleurs du pays B | équipe spéciale |
+| 368 | 518 | Inazuma 09 | Best of Inazuma 2 | équipe spéciale |
+| 369 | 519 | National Youth A | Jeunes du pays A | équipe spéciale |
+| 370 | 520 | Front & Back Kings B | Cloître Academy B | équipe spéciale |
+| 371 | 521 | Glasses A | Lunettes A | équipe spéciale |
+| 372 | 522 | Foreign Students | Expatriés | équipe spéciale |
+| 373 | 523 | FF Regional Pick B | Qualif. FF B | équipe spéciale |
+| 374 | 524 | FF National Pick B | Tournoi FF B | équipe spéciale |
+| 375 | 525 | ? |  | équipe spéciale |
+| 376 | 526 | Team Inazuma A | Inazuma A | équipe spéciale |
+| 377 | 527 | Raimon Subs A | Ultra Raimon A | équipe spéciale |
+| 378 | 528 | The Card | Cartes | équipe spéciale |
+| 379 | 529 | Super Otaku | Super Otaku | équipe spéciale |
+| 380 | 530 | Advanced Occult | Occulte + | équipe spéciale |
+| 381 | 531 | Super Triple C | Super Triple C | équipe spéciale |
+| 382 | 532 | Advanced Kids | Inazuma KFT + | équipe spéciale |
+| 383 | 533 | Benchers 1 | Chauffeurs de banc 1 | équipe spéciale |
+| 384 | 534 | Benchers 2 | Chauffeurs de banc 2 | équipe spéciale |
+| 385 | 535 | Benchers 3 | Chauffeurs de banc 3 | équipe spéciale |
+| 386 | 536 | Benchers 4 | Chauffeurs de banc 4 | équipe spéciale |
+| 387 | 537 | Benchers 5 | Chauffeurs de banc 5 | équipe spéciale |
+| 388 | 538 | Benchers 6 | Chauffeurs de banc 6 | équipe spéciale |
+| 389 | 539 | Masked Men A | Masques A | équipe spéciale |
+| 390 | 540 | Masked Men B | Masques B | équipe spéciale |
+| 391 | 541 | Strange Guys A | Types suspects A | équipe spéciale |
+| 392 | 542 | Strange Guys B | Types suspects B | équipe spéciale |
+| 393 | 543 | Raimon Subs B | Ultra Raimon B | équipe spéciale |
+| 394 | 544 | National Youth B | Jeunes du pays B | équipe spéciale |
+| 395 | 545 | Glasses B | Lunettes B | équipe spéciale |
+| 396 | 546 | Cutesy B | Mignonnes B | équipe spéciale |
+| 397 | 548 | Team Inazuma B | Inazuma B | équipe spéciale |
+| 398 | 549 | Adv. Secret Service | Serv. secrets + | équipe spéciale |
+| 399 | 550 | New Alpine | Néo Alpin | équipe spéciale |
+| 400 | 551 | New Cloister | Néo Cloître | équipe spéciale |
+| 401 | 552 | New Fauxshore | Néo Fauxshore | équipe spéciale |
+| 402 | 553 | New Mary Times | Néo Mary Times | équipe spéciale |
+| 403 | 554 | New Royal Redux | Néo Nouv. Roy. Ac. | équipe spéciale |
+| 404 | 555 | New Gemini | Néo Tempête | équipe spéciale |
+| 405 | 556 | New Epsilon | Néo Epsilon | équipe spéciale |
+| 406 | 557 | New Genesis | Néo Genesis | équipe spéciale |
+| 407 | 558 | New Wild | Néo Wild | équipe spéciale |
+| 408 | 559 | New Brainwashing | Néo Cybertech | équipe spéciale |
+| 409 | 560 | New Otaku | Néo Otaku | équipe spéciale |
+| 410 | 561 | New Royal Academy | Néo Royal Academy | équipe spéciale |
+| 411 | 562 | New Shuriken | Néo Shuriken | équipe spéciale |
+| 412 | 563 | New Farm | Néo Terria | équipe spéciale |
+| 413 | 564 | New Kirkwood | Néo Kirkwood | équipe spéciale |
+| 414 | 565 | New Zeus | Néo Zeus | équipe spéciale |
+| 415 | 14 | Inazuma Veterans | Ancien Inazuma | équipe spéciale |
+| 494 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 495 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 496 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 497 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 498 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 499 | 101 | The Sharp Shooters | Tiguidou caribou | équipe spéciale |
+| 500 | 1 | Raimon | Raimon | équipe spéciale |
+| 501 | 3 | Occult | Occulte | équipe spéciale |
+| 502 | 80 | Alpine | Alpin | équipe spéciale |
+| 503 | 4 | Wild | Wild | équipe spéciale |
+| 504 | 31 | Gemini Storm | Temp. des Gémeaux | équipe spéciale |
+| 505 | 505 | Inazuma 08 | Best of Inazuma 1 | équipe spéciale |
+| 506 | 505 | Inazuma 08 | Best of Inazuma 1 | équipe spéciale |
+| 507 | 25 | ? |  | équipe spéciale |
+| 508 | 36 | Alpine | Alpin | équipe spéciale |
+| 509 | 36 | Alpine | Alpin | équipe spéciale |
+| 510 | 102 | The Goal Poachers | Ti ponts | équipe spéciale |
+| 511 | 4 | Wild | Wild | équipe spéciale |
+
+## Réseau (`JinmyakuData.dat`)
+
+44 recrues et 9 fins de chapitre ; 62 consignes.
+
+| Sorte | N° | Titre (EN) | Titre (FR) |
+|---|---|---|---|
+| recrue | 301 | Jimmy Mach joined your team! | Jimmy Mach a rejoint votre équipe! |
+| fin de chapitre | 120 | Chapter 2 completed! | Chapitre 2 terminé! |
+| recrue | 209 | Hans Randall joined your team! | Hans Randall a rejoint votre équipe! |
+| recrue | 1009 | Ryan Ferry joined your team! | Ryan Ferry a rejoint votre équipe! |
+| fin de chapitre | 130 | Chapter 3 completed! | Chapitre 3 terminé! |
+| recrue | 51 | Burt Wolf joined your team! | Burt Wolf a rejoint votre équipe! |
+| recrue | 2747 | August Dyers joined your team! | August Dyers a rejoint votre équipe! |
+| recrue | 2151 | Xene joined your team! | Xene a rejoint votre équipe! |
+| recrue | 2535 | Mark Smudge joined your team! | Mark Smudge a rejoint votre équipe! |
+| recrue | 2642 | Elegance Stuckon joined your team! | Elegance Stuckon a rejoint votre équipe! |
+| recrue | 530 | Penfold Pulper joined your team! | Penfold Pulper a rejoint votre équipe! |
+| fin de chapitre | 140 | Chapter 4 completed! | Chapitre 4 terminé! |
+| fin de chapitre | 150 | Chapter 5 completed! | Chapitre 5 terminé! |
+| recrue | 2569 | Ralph Vance joined your team! | Ralph Vance a rejoint votre équipe! |
+| recrue | 2892 | Tailor Wilden joined your team! | Tailor Wilden a rejoint votre équipe! |
+| recrue | 148 | Orville Newman joined your team! | Orville Newman a rejoint votre équipe! |
+| recrue | 2687 | Steve Squander joined your team! | Steve Squander a rejoint votre équipe! |
+| recrue | 2559 | Chloe Glazier joined your team! | Chloe Glazier a rejoint votre équipe! |
+| recrue | 2408 | Dora Delight joined your team! | Dora Delight a rejoint votre équipe! |
+| recrue | 328 | Harry Caine joined your team! | Harry Caine a rejoint votre équipe! |
+| recrue | 2538 | Chase Spoor joined your team! | Chase Spoor a rejoint votre équipe! |
+| recrue | 2867 | Jasmin Trier joined your team! | Jasmin Trier a rejoint votre équipe! |
+| recrue | 2757 | Dom Edarry joined your team! | Dom Edarry a rejoint votre équipe! |
+| recrue | 930 | Jay Pan joined your team! | Jay Pan a rejoint votre équipe! |
+| recrue | 126 | Phil Wingate joined your team! | Phil Wingate a rejoint votre équipe! |
+| recrue | 387 | Vinny O'Gaines joined your team! | Vinny O'Gaines a rejoint votre équipe! |
+| recrue | 2301 | Ken Ironwall joined your team! | Ken Ironwall a rejoint votre équipe! |
+| recrue | 567 | Vince Bull joined your team! | Vince Bull a rejoint votre équipe! |
+| recrue | 2110 | Janus joined your team! | Janus a rejoint votre équipe! |
+| recrue | 2578 | Nancy Polearm joined your team! | Nancy Polearm a rejoint votre équipe! |
+| recrue | 2368 | Sue Sparrow joined your team! | Sue Sparrow a rejoint votre équipe! |
+| fin de chapitre | 160 | Chapter 6 completed! | Chapitre 6 terminé! |
+| fin de chapitre | 190 | Chapter 9 completed! | Chapitre 9 terminé! |
+| recrue | 2674 | Mac Robat joined your team! | Mac Robat a rejoint votre équipe! |
+| recrue | 783 | Will Stonehead joined your team! | Will Stonehead a rejoint votre équipe! |
+| recrue | 835 | Bill Dozer joined your team! | Bill Dozer a rejoint votre équipe! |
+| recrue | 2443 | Hellen Hearth joined your team! | Hellen Hearth a rejoint votre équipe! |
+| recrue | 2584 | Jesse Spiller joined your team! | Jesse Spiller a rejoint votre équipe! |
+| recrue | 2304 | Shirley Stevens joined your team! | Shirley Stevens a rejoint votre équipe! |
+| recrue | 2565 | Clef Bassett joined your team! | Clef Bassett a rejoint votre équipe! |
+| recrue | 2725 | Curtis Rebell joined your team! | Curtis Rebell a rejoint votre équipe! |
+| recrue | 2350 | Tyke Wando joined your team! | Tyke Wando a rejoint votre équipe! |
+| recrue | 2382 | Drancis Fake joined your team! | Drancis Fake a rejoint votre équipe! |
+| recrue | 802 | Jonny Strutt joined your team! | Jonny Strutt a rejoint votre équipe! |
+| fin de chapitre | 200 | Chapter 10 completed! | Chapitre 10 terminé! |
+| fin de chapitre | 170 | Chapter 7 completed! | Chapitre 7 terminé! |
+| fin de chapitre | 180 | Chapter 8 completed! | Chapitre 8 terminé! |
+| recrue | 2550 | Rod Sweeper joined your team! | Rod Sweeper a rejoint votre équipe! |
+| recrue | 310 | Mark Sudor joined your team! | Mark Sudor a rejoint votre équipe! |
+| recrue | 2441 | Daisy Fields joined your team! | Daisy Fields a rejoint votre équipe! |
+| recrue | 61 | Charlie Boardfield joined your team! | Charlie Boardfield a rejoint votre équipe! |
+| recrue | 190 | Byron Love joined your team! | Byron Love a rejoint votre équipe! |
+| recrue | 169 | Marvin Murdock joined your team! | Marvin Murdock a rejoint votre équipe! |
+
+Consignes :
+
+| N° | Consigne (EN) | Consigne (FR) |
+|---|---|---|
+| 1 | You need more Friendship points. | Il faut %s points d'amitié. |
+| 2 | Raise your team level. | L'équipe doit être niveau %s. |
+| 3 | Get more Fire players. | Il faut %s joueurs de type feu. |
+| 4 | You need more Prestige points. | Il faut %s points de motivation. |
+| 5 | Get more Air players. | Il faut %s joueurs de type air. |
+| 6 | Get more Wood players. | Il faut %s joueurs de type bois. |
+| 7 | Get more Earth players. | Il faut %s joueurs de type terre. |
+| 8 | Get scouting! | C'est parti pour le recrutement! |
+| 9 | Play a Connect match XXX times. | Jouer %s matchs en multijoueur. |
+| 50 | Scout Jimmy Mach at Alpine Jr High. | Recruter Jimmy Mach au collège Alpin. |
+| 51 | Scout Bill Dozer at the Riverbank. | Recruter Bill Dozer à la rivière. |
+| 52 | Scout Ryan Ferry at the Riverbank. | Recruter Ryan Ferry à la rivière. |
+| 53 | Scout Jonny Strutt at the Riverbank. | Recruter Jonny Strutt à la rivière. |
+| 54 | Scout August Dyers in Deer Park. | Recruter August Dyers au parc Deerfield. |
+| 55 | Scout Elegance Stuckon in Deer Park. | Recruter Elegance Stuckon au parc Deerfield. |
+| 56 | Scout Penfold Pulper in Kyoto. | Recruter Penfold Pulper à Kyoto. |
+| 57 | Scout Harry Caine at Alpine Jr High. | Recruter Harry Caine au collège Alpin. |
+| 58 | Scout Jasmin Trier at Cloister Academy. | Recruter Jasmin Trier au Cloître sacré. |
+| 59 | Scout Chloe Glazier in Ehime. | Recruter Chloe Glazier à Ehime. |
+| 60 | Scout Chase Spoor in Hokkaido. | Recruter Chase Spoor à Hokkaïdo. |
+| 61 | Scout Mark Smudge at Alpine Jr High. | Recruter Mark Smudge au collège Alpin. |
+| 62 | Scout Dom Edarry in Kyoto. | Recruter Dom Edarry à Kyoto. |
+| 63 | Scout Nancy Polearm in Ehime docks. | Recruter Nancy Polearm sur les quais d'Ehime. |
+| 64 | Scout Jay Pan in Naniwa Land. | Recruter Jay Pan à Osaka Land. |
+| 65 | Scout Clef Bassett in Ehime docks. | Recruter Clef Bassett sur les quais d'Ehime. |
+| 66 | Scout Ralph Vance in Fukuoka. | Recruter Ralph Vance à Fukuoka. |
+| 67 | Scout Vinny O'Gaines in Fukuoka. | Recruter Vinny O'Gaines à Fukuoka. |
+| 68 | Scout Tailor Wilden in Ehime docks. | Recruter Tailor Wilden sur les quais d'Ehime. |
+| 70 | Recruit Sue Sparrow from Redux. | Transférer Sue Sparrow de la Nouv. Roy. Ac. |
+| 71 | Scout Mac Robat in Ehime. | Recruter Mac Robat à Ehime. |
+| 72 | Scout Rod Sweeper in Fuji Forest. | Recruter Rod Sweeper dans la forêt de Fuji. |
+| 73 | Recruit Hellen Hearth from Triple C. | Transférer Hellen Hearth de la Triple C. |
+| 74 | Scout Curtis Rebell in Fukuoka. | Recruter Curtis Rebell à Fukuoka. |
+| 75 | Scout Will Stonehead in Fuji Forest. | Recruter Will Stonehead dans la forêt de Fuji. |
+| 76 | Scout Steve Squander at Mary Times Jr High. | Recruter Steve Squander à Mary Times. |
+| 77 | Recruit Phil Wingate from Shuriken Jr High. | Transférer Phil Wingate du collège Shuriken. |
+| 78 | Scout Mark Sudor in Fuji Forest. | Recruter Mark Sudor dans la forêt de Fuji. |
+| 79 | Scout Jesse Spiller at Mary Times Jr High. | Recruter Jesse Spiller à Mary Times. |
+| 80 | Recruit Tyke Wando from Cloister Academy. | Transférer Tyke Wando du Cloître sacré. |
+| 81 | Scout Vince Bull at Mary Times Jr High. | Recruter Vince Bull à Mary Times. |
+| 82 | Recruit Ken Ironwall from Secret Service. | Transférer Ken Ironwall des Services secrets. |
+| 83 | Recruit Drancis Fake from Fauxshore Jr High. | Transférer Drancis Fake du collège Fauxshore. |
+| 84 | Recruit Shirley Stevens from Secret Service. | Transférer Shirley Stevens des Serv. secrets. |
+| 85 | Recruit Dora Delight from Mary Times Jr High. | Transférer Dora Delight de Mary Times. |
+| 86 | Recruit Hans Randall from Inazuma KFC. | Transférer Hans Randall de l'Inazuma KFT. |
+| 87 | Recruit Burt Wolf from Occult Jr High. | Transférer Burt Wolf de l'institut Occulte. |
+| 88 | Recruit Charlie Boardfield from Wild Jr High. | Transférer Charlie Boardfield du collège Wild. |
+| 89 | Recruit Janus from Gemini. | Transférer Janus de la Tempête des Gémeaux. |
+| 90 | Recruit Daisy Fields from Triple C. | Transférer Daisy Fields de la Triple C. |
+| 91 | Recruit Orville Newman from Farm Jr High. | Transférer Orville Newman du collège Terria. |
+| 92 | Recruit Byron Love from Zeus Jr High. | Transférer Byron Love du collège Zeus. |
+| 93 | Recruit Marvin Murdock from Kirkwood. | Transférer Marvin Murdock de Kirkwood. |
+| 94 | Recruit ??? from ???. | Transférer ??? de ???. |
+| 120 | Complete chapter 2! | Terminez le chapitre 2! |
+| 130 | Complete chapter 3! | Terminez le chapitre 3! |
+| 140 | Complete chapter 4! | Terminez le chapitre 4! |
+| 150 | Complete chapter 5! | Terminez le chapitre 5! |
+| 160 | Complete chapter 6! | Terminez le chapitre 6! |
+| 170 | Complete chapter 7! | Terminez le chapitre 7! |
+| 180 | Complete chapter 8! | Terminez le chapitre 8! |
+| 190 | Complete chapter 9! | Terminez le chapitre 9! |
+| 200 | ??? | ??? |
+
+## Objets dans les scripts d'événements
+
+Commandes `0x404B` (donne), `0x409D` (compte), `0x40A5` (retire), directement ou par une fonction locale (C9). Sans les maillots, gants et formations redonnés à chaque début de chapitre (`21CC0000`) et par les scripts de débogage (`2901xxxx`). Chapitre = celui d'une scène `22CCxxxx`.
+
+| Script | Chapitre | Action | Objet | Nom |
+|---|---|---|---|---|
+| 22011380 | 1 | donne | 314 | Moonsault |
+| 22011390 | 1 | donne | 314 | Moonsault |
+| 22020300 | 2 | donne | 88 | Deer crackers |
+| 22040400 | 4 | donne | 743 | Megaton Head |
+| 22041000 | 4 | donne | 92 | Cloister Strip |
+| 22050400 | 5 | donne | 93 | Memory boots |
+| 22050500 | 5 | retire | 93 | Memory boots |
+| 22050500 | 5 | donne | 95 | Mystery pendant |
+| 22051200 | 5 | retire | 95 | Mystery pendant |
+| 22070500 | 7 | donne | 94 | Secret Scrapbook |
+| 22081300 | 8 | donne | 265 | Promise pendant |
+| 22092000 | 9 | compte | 62 | Level 1 card key |
+| 22092100 | 9 | compte | 63 | Level 2 card key |
+| 22092200 | 9 | compte | 64 | Level 3 card key |
+| 22092250 | 9 | compte | 65 | Level 4 card key |
+| 25021700 |  | compte | 77 | Secret warehouse key |
+| 25031101 |  | donne | 351 | Inazuma Drop |
+| 25041720 |  | compte | 77 | Secret warehouse key |
+| 25041730 |  | compte | 91 | Shadow lizard |
+| 25042140 |  | compte | 91 | Shadow lizard |
+| 25130476 |  | compte | 96 | Old pin badge |
+| 25130476 |  | donne | 322 | Baby Dragon |
+| 25130476 |  | donne | 913 | Study |
+| 25130476 |  | donne | 914 | Slack Off |
+| 25130476 |  | donne | 905 | Offence Plus |
+| 25130476 |  | donne | 915 | Critical! |
+| 25130476 |  | donne | 904 | Defence Plus |
+| 25130476 |  | donne | 912 | Power Element |
+| 25130476 |  | donne | 903 | Shoot Plus |
+| 25130476 |  | donne | 910 | Economy! |
+| 25130476 |  | donne | 917 | Lucky! |
+| 25130476 |  | donne | 911 | Big Moves! |
+| 25140013 |  | donne | 91 | Shadow lizard |
+| 90000001 |  | donne | 450 | F-Basic |
+| 90000001 |  | donne | 463 | F-Butterfly |
+| 90000001 |  | donne | 468 | F-Midfield Block |
+
+## Chapitres
+
+Source : `DEBUG_SCRIPT_LIST.txt` (scènes) et `EVENTINFO.TXT` (début = `21CC0000`).
+
+| Chapitre | Script de début | Scènes |
+|---|---|---|
+| 1 | eve21010000 | 33 |
+| 2 | eve21020000 | 21 |
+| 3 | eve21030000 | 20 |
+| 4 | eve21040000 | 16 |
+| 5 | eve21050000 | 17 |
+| 6 | eve21060000 | 37 |
+| 7 | eve21070000 | 13 |
+| 8 | eve21080000 | 17 |
+| 9 | eve21090000 | 24 |
+| 10 | eve21100000 | 19 |
+| 11 | eve21110000 | 31 |
+
+## Techniques
+
+Source : `command.dat` / `command.STR`. 331 noms.
+
+| N° | Nom (EN) | Nom (FR) |
+|---|---|---|
+| 1 | Feint | Feinte |
+| 2 | Charge | Dribble |
+| 3 | Dodge | Esquive |
+| 10 | Tackle | Contact |
+| 11 | Sliding tackle | Tacle |
+| 12 | Block | Blocage |
+| 20 | Shoot | Tir |
+| 21 | Chip shot | Lob |
+| 22 | Volley | Volée |
+| 23 | Header | Tête |
+| 30 | Catch | Arrêt |
+| 31 | Punch | Coup de poing |
+| 51 | Keeper Plus | Gardien + |
+| 52 | Speed Plus | Vitesse + |
+| 53 | Shoot Plus | Tir + |
+| 54 | Defence Plus | Défense + |
+| 55 | Offence Plus | Attaque + |
+| 56 | Recovery | Rétablissement |
+| 57 | Trickery! | Simulation |
+| 58 | Charm Up! | Séductrice |
+| 59 | Cool Up! | Séducteur |
+| 60 | Economy! | Economies |
+| 61 | Big Moves! | Super techniques |
+| 62 | Power Element | Super éléments |
+| 63 | Study | Travailleur |
+| 64 | Slack Off | Fainéant |
+| 65 | Critical! | Critique |
+| 66 | No Element | Sans élément |
+| 67 | Lucky! | Super chance |
+| 68 | Jinx | Super poisse |
+| 69 | Speed Force | Vitesse pour tous |
+| 70 | Shot Force | Tir pour tous |
+| 71 | Defence Force | Défense pour tous |
+| 72 | Offence Force | Attaque pour tous |
+| 73 | Never Give Up | Rage de vaincre |
+| 74 | Move It! | En avant! |
+| 75 | Everyone Move It! | Tous en avant! |
+| 101 | Clone Faker | Détriplement |
+| 102 | Flurry Dash | Dribble rafale |
+| 103 | Whirlwind Twister | Tourbillon |
+| 104 | Illusion Ball | Ballon illusoire |
+| 105 | Dash Accelerator | Accélération |
+| 106 | Rolling Hell | Roue combinée |
+| 107 | Heat Tackle | Charge enflammée |
+| 108 | Zigzag Spark | Electrocution |
+| 109 | Rodeo Clown | Clown acrobate |
+| 110 | Black Magic | Malédiction |
+| 111 | Super Armadillo | Tatou géant |
+| 112 | Poison Fog | Nuage de poison |
+| 113 | Attack Scan | Scanner attaque |
+| 114 | Bewildered | Confusion |
+| 115 | Boost Glider | Tête chercheuse |
+| 116 | Afterimage | Holo-dribble |
+| 117 | Mole Fake | Feinte de la taupe |
+| 118 | Whirlwind Cut | Esprit du vent |
+| 119 | Monkey Turn | Pirouette du singe |
+| 120 | The Wall | Le mur |
+| 122 | Killer Slide | Tacle de la mort |
+| 123 | Coil Turn | Spirale de défense |
+| 124 | Earthquake | Séisme |
+| 125 | Quick Draw | Subtilisation |
+| 126 | Spider Web | Toile d'araignée |
+| 127 | Cyclone | Cyclone |
+| 128 | Fake Ball | Balle factice |
+| 129 | Shadow Stitch | Ombre furtive |
+| 130 | Sumo Stomp | Sumo-secousse |
+| 131 | Horn Train | Taureau furieux |
+| 132 | Hurricane Arrows | Flèche ouragan |
+| 133 | Spinning Cut | Scie circulaire |
+| 134 | Defence Scan | Scanner défense |
+| 135 | Ghost Pull | Spectre vengeur |
+| 136 | Doppelganger | Sosie |
+| 137 | Bamboo Pattern | Danse du bambou |
+| 138 | Harvest | Fauchage |
+| 139 | Divine Stamp | Pied céleste |
+| 140 | Inazuma Drop | Tramp. du tonnerre |
+| 141 | Dragon Crash | Choc du dragon |
+| 142 | Twin Boost | Tir puissance 2 |
+| 143 | Fire Tornado | Tornade de feu |
+| 144 | Wrath Shot | Tir fatal |
+| 145 | Inazuma-1 | Foudre |
+| 146 | Grenade Shot | Tir grenade |
+| 147 | Death Zone | Triangle de la mort |
+| 148 | Phantom Shot | Tir fantôme |
+| 149 | Hawk Shot | Tir du faucon |
+| 150 | Meteor Attack | Tir météore |
+| 151 | Snake Shot | Souffle du serpent |
+| 152 | Spinning Shot | Tir hélicoptère |
+| 153 | Comet Shot | Tir comète |
+| 154 | Rolling Kick | Frappe rotative |
+| 155 | Clone Shot | Tir puissance 3 |
+| 156 | Dynamite Shot | Tir dynamite |
+| 157 | Patriot Shot | Tir de barrage |
+| 158 | Spiral Shot | Tir en spirale |
+| 159 | Freeze Shot | Tir glacial |
+| 161 | Tornado Catch | Arrêt tourbillon |
+| 162 | God Hand | Main céleste |
+| 163 | Power Shield | Bouclier d'énergie |
+| 164 | Fireball Knuckle | Poing ardent |
+| 165 | Shot Pocket | Protecto-bulle |
+| 166 | Warp Space | Distorsion |
+| 167 | Counter Strike | Contre-attaque |
+| 168 | Sliding Goal | Cible mouvante |
+| 169 | Triple Defence | Triple défense |
+| 170 | Pressure Punch | Sentinelle |
+| 171 | Toughness Block | Blocage de force |
+| 172 | Full Power Shield | Bouclier énerg. tot. |
+| 173 | Wood Chopper | Hache du bûcheron |
+| 174 | Whirlwind | Tornades |
+| 175 | Rocket Kobushi | Blocage fusée |
+| 176 | Wild Claw | Griffes bestiales |
+| 177 | Gigant Wall | Muraille géante |
+| 178 | Mistral | Bourrasque |
+| 179 | Killer Blade | Lame gardienne |
+| 180 | Tsunami Wall | Muraille tsunami |
+| 181 | Blazing Knuckle | Poing explosif |
+| 182 | Majin The Hand | Main magique |
+| 183 | Infinite Wall | Muraille infinie |
+| 186 | マジン・ザ・ハンド | マジン・ザ・ハンド |
+| 187 | ゴッドハンド | ゴッドハンド |
+| 190 | Cross Drive | Shoot en croix |
+| 191 | Teleport Shot | Portique mystère |
+| 192 | Psycho Shot | Tir psychique |
+| 193 | Condor Dive | Attaque du condor |
+| 194 | Run Ball Run | Super rotation |
+| 195 | Triangle Z | Triangle Z |
+| 196 | Utter Gutsiness Bat | Batte toute-puiss. |
+| 197 | Reflect Buster | Tir ricochets |
+| 198 | Kung Fu Header | Tête kung-fu |
+| 199 | Shine Drive | Tir aveuglant |
+| 200 | Divine Arrows | Flèche céleste |
+| 201 | Back Tornado | Tornade inversée |
+| 202 | Tarzan Kick | Saut de Tarzan |
+| 203 | God Knows | Savoir suprême |
+| 204 | Dragon Tornado | Tornade du dragon |
+| 205 | Dirt Ball | Balle de terre |
+| 206 | Fire Rooster | Oiseau de feu |
+| 207 | Inazuma Break | Eclair pulvérisant |
+| 208 | The Galaxy | Tir galactique |
+| 209 | Emperor Penguin No. 2 | Manchot emp. n°2 |
+| 210 | Heaven's Time | Instant céleste |
+| 211 | Breakthrough | Passage en force |
+| 212 | Dash Storm | Attaque tempête |
+| 213 | Moonsault | Salto lunaire |
+| 214 | Magic | Disparition |
+| 215 | The Phoenix | Phénix |
+| 216 | Baby Dragon | Tir du dragon noir |
+| 217 | Dark Tornado | Tornade noire |
+| 218 | Inazuma Drop | Tramp. tonnerre |
+| 219 | Inazuma Break | Eclair pulvérisant |
+| 230 | Mega Quake | Méga séisme |
+| 231 | Blade Attack | Lame sismique |
+| 232 | About Face | Contournement |
+| 242 | Clear | Dégagement |
+| 245 | Open goal shot | Tir dans but vide |
+| 246 | Penalty shot | Tir penalty |
+| 249 | Penalty catch | Arrêt penalty |
+| 250 | Penalty punch | Poing penalty |
+| 261 | Eternal Blizzard | Blizzard éternel |
+| 262 | Fireball Storm | Tempête de feu |
+| 263 | Tsunami Boost | Tir tsunami |
+| 264 | Death Zone 2 | Triangle de la mort 2 |
+| 265 | The Earth | La terre |
+| 266 | Rainbow Arc | Tir arc-en-ciel |
+| 267 | Astro Break | Tir astral |
+| 268 | Acrobat Bomber | Artilleur acrobatique |
+| 269 | Kung Fu Fighting | Attaque kung-fu |
+| 270 | Double Grenade | Double grenade |
+| 271 | Gyro Head | Tête giratoire |
+| 272 | Revolution V | Révolution V |
+| 273 | Heel Kick | Pied en marteau |
+| 274 | Dragon Cannon | Canon du dragon |
+| 275 | Dual Strike | Attaque en duo |
+| 276 | Legendary Wolf | Loup légendaire |
+| 277 | Emperor Penguin No.1 | Manchot emp. n°1 |
+| 278 | Bed Of Roses | Tir de la rose |
+| 279 | Utter Gutsiness Club | Club tout-puissant |
+| 280 | Double Wrath Shot | Double tir fatal |
+| 281 | Land Dragon | Eveil du dragon |
+| 282 | Tri-Pegasus | Tri-Pégase |
+| 283 | Inazuma-1 Drop | Sup. tr. tonnerre |
+| 284 | Ganymede Ray | Rayon Ganymède |
+| 285 | Leaping Thunder | Eclair bondissant |
+| 286 | Eagle Buster | Attaque de l'aigle |
+| 287 | Butterfly Trance | Danse des papillons |
+| 288 | Cosmic Blast | Frappe cosmique |
+| 289 | Gaia Break | Frappe de Gaïa |
+| 290 | Spectacle Crash | Brise-lunettes |
+| 291 | Twin Boost F | Tornade puissance 2 |
+| 292 | Double Tornado | Tornade double |
+| 293 | Security Shot | Tir de sécurité |
+| 294 | Supernova | Supernova |
+| 295 | Space Penguin | Manchot spatial |
+| 296 | Wyvern Crash | Choc de la vouivre |
+| 297 | Wyvern Blizzard | Blizzard de la vouivre |
+| 298 | Cross Fire | Feu glacé |
+| 299 | Dark Phoenix | Phénix noir |
+| 300 | Triple Boost | Triple tir |
+| 301 | Neo Galaxy | Nouvelle galaxie |
+| 302 | Assault Shot | Frappe d'assaut |
+| 303 | God Break | Tir solaire |
+| 304 | Megaton Head | Tête explosive |
+| 305 | Steeple Shot | Tour de la comète |
+| 306 | Meteor Blade | Météore géant |
+| 307 | Gungnir | Gungnir |
+| 308 | Atomic Flare | Eruption solaire |
+| 309 | Northern Impact | Impact nordique |
+| 310 | Fire Blizzard | Blizzard enflammé |
+| 311 | Cross Fire | Feu glacé |
+| 312 | Fire Blizzard | Blizzard enflammé |
+| 313 | Meteor Blade | Météore géant |
+| 321 | Deceptor Dribble | Dribble spectral |
+| 322 | Invisible Fake | Camouflage |
+| 323 | Gale Dash | Course tempête |
+| 324 | Three-Legged Rush | Trépied turbo |
+| 325 | Aurora Dribble | Dribble boréal |
+| 326 | Double Touch | Une-deux solitaire |
+| 327 | Dual Pass | Passe en duo |
+| 328 | Bubble Gum | Chewing-gum |
+| 329 | Prima Donna | Prima donna |
+| 330 | Armadillo Circus | Tatou de cirque |
+| 331 | Breakthrough 2 | Passage en force 2 |
+| 332 | Triple Dash | Course triple |
+| 333 | Lightning Sprint | Sprint éclair |
+| 334 | Aikido | Danse charmante |
+| 335 | Mole Shuffle | Taupe factice |
+| 336 | Dark Whirlwind | Tourbillon de poison |
+| 337 | Warp Drive | Tunnel alternatif |
+| 338 | Meteor Shower | Pluie de météores |
+| 339 | Southern Cross | Croix du Sud |
+| 340 | Ribbon Shower | Danse du ruban |
+| 341 | Big Fan | Coup d'éventail |
+| 342 | Flame Veil | Voile de feu |
+| 343 | Water Veil | Voile d'eau |
+| 361 | Shooting Star | Etoile filante |
+| 362 | Land Of Ice | Patinoire |
+| 363 | Clone Defence | Tacle puissance 3 |
+| 364 | Circus Block | Tacle périlleux |
+| 365 | Heavy Mettle | Ballon de plomb |
+| 366 | The Tower | La tour |
+| 367 | Photon Crash | Flash photonique |
+| 368 | Gravitation | Gravité |
+| 369 | Dual Storm | Flammes en duo |
+| 370 | Supreme Spin | Toupie géante |
+| 371 | Fake Bomber | Feinte de la bombe |
+| 372 | Volcano Cut | Volcan circulaire |
+| 373 | Super Sumo Stomp | Sumo-écrasement |
+| 374 | Planet Shield | Lancer de planète |
+| 375 | Sigma Zone | Zone sigma |
+| 376 | Double Cyclone | Double cyclone |
+| 377 | No Escape | Sans issue |
+| 378 | Flame Dance | Danse ardente |
+| 379 | Asteroid Belt | Astéroïdes |
+| 380 | Body Shield | File indienne |
+| 381 | Perimeter Zone | Zone analytique |
+| 382 | Mega Wall | Méga mur |
+| 383 | Road Roller | Tacle compacteur |
+| 384 | Sleeping Dust | Parfum enivrant |
+| 385 | Ignite Steal | Tacle incendiaire |
+| 386 | Whale Guard | Baleine furieuse |
+| 387 | Whirlwind Force | Tourbillon vivant |
+| 388 | Mad Express | Train fou |
+| 389 | Frozen Steal | Tacle glacial |
+| 390 | Stone Wall | Mur de roches |
+| 391 | Perfect Tower | Tour parfaite |
+| 401 | Mugen The Hand | Mains de l'infini |
+| 402 | Utter Gutsiness Catch | Arrêt tout-puissant |
+| 403 | Fireball Head | Tête ardente |
+| 404 | Aurora Curtain | Rideau boréal |
+| 405 | Table-Turner | Excavation |
+| 406 | Flame Breath | Cracheur de feu |
+| 407 | Beast Fang | Morsure sauvage |
+| 408 | Drill Smasher | Perceuse |
+| 409 | Clone Block | Arrêt puissance 3 |
+| 411 | Claw Slash | Ongles acérés |
+| 412 | Dual Smash | Double pression |
+| 413 | Double Rocket | Double fusée |
+| 414 | Flower Power | Trombe de pétales |
+| 415 | Swan Dive | Saut de l'ange |
+| 416 | Triple God Hand | Triple main céleste |
+| 417 | Black Hole | Trou noir |
+| 418 | Safety First | Arrêt de sécurité |
+| 419 | Wormhole | Trou de ver |
+| 420 | Temporal Wall | Mur temporel |
+| 421 | Procyon Net | Filet stellaire |
+| 422 | Fist of Justice | Poing de la justice |
+| 423 | Burnout | Carbonisation |
+| 424 | Ice Block | Bloc de glace |
+| 450 | The Wall | Le mur |
+| 451 | Horn Train | Taureau furieux |
+| 452 | Spinning Cut | Scie circulaire |
+| 453 | Fire Tornado | Tornade de feu |
+| 454 | Utter Gutsiness Bat | Batte toute-puiss. |
+| 455 | Shooting Star | Etoile filante |
+| 456 | Divine Stamp | Pied céleste |
+| 457 | Heavy Mettle | Ballon de plomb |
+| 458 | The Tower | La tour |
+| 459 | Gravitation | Gravité |
+| 460 | Supreme Spin | Toupie géante |
+| 461 | Volcano Cut | Volcan circulaire |
+| 462 | Super Sumo Stomp | Sumo-écrasement |
+| 463 | Asteroid Belt | Astéroïdes |
+| 465 | Mega Wall | Méga mur |
+| 466 | Road Roller | Tacle compacteur |
+| 467 | Whirlwind Force | Tourbillon vivant |
+| 468 | Stone Wall | Mur de roches |
+| 469 | Inazuma Drop | Tramp. du tonnerre |
+| 470 | Wrath Shot | Tir fatal |
+| 471 | Inazuma-1 | Foudre |
+| 472 | Hawk Shot | Tir du faucon |
+| 473 | Rolling Kick | Frappe rotative |
+| 474 | Condor Dive | Attaque du condor |
+| 475 | Back Tornado | Tornade inversée |
+| 476 | Tarzan Kick | Saut de Tarzan |
+| 477 | Dark Tornado | Tornade noire |
+| 478 | Meteor Blade | Météore géant |
+| 479 | Kung Fu Fighting | Attaque kung-fu |
+| 480 | Double Grenade | Double grenade |
+| 481 | Gyro Head | Tête giratoire |
+| 482 | Dragon Cannon | Canon du dragon |
+| 483 | Double Wrath Shot | Double tir fatal |
+| 484 | Butterfly Trance | Danse des papillons |
+| 485 | Double Tornado | Tornade double |
+| 486 | Atomic Flare | Eruption solaire |
+| 487 | Megaton Head | Tête explosive |
+| 488 | Meteor Blade | Météore géant |
+| 498 | クリア | クリア |
+| 501 | 無人ゴールシュート | 無人ゴールシュート |
+| 502 | ＰＫシュート | ＰＫシュート |
+| 505 | ＰＫキャッチ | ＰＫキャッチ |
+| 506 | ＰＫパンチング | ＰＫパンチング |
+
+## Différences entre Firestorm et Blizzard
+
+Comparaison de Firestorm anglais et Blizzard anglais (C2, C11). 1309 / 1309 fichiers ; 43 diffèrent :
+
+- `data_iz/INAZUMA.INI`
+- `data_iz/ROM_TIME.TXT`
+- `data_iz/movie/en/aNyN.mods` (3 fichiers)
+- `data_iz/movie/en/opN.mods`
+- `data_iz/picNd/ending/en/eddN.pac_` (36 fichiers)
+- `data_iz/picNd/ending/en/eduN.pac_`
+
+Fichiers propres à chaque version (présents dans les deux ROM, choisis par `IZ_TYPE`) :
+
+| Données | F / B | Détail (Firestorm / Blizzard) |
+|---|---|---|
+| BinderData | 11 octets diffèrent | textes : Prominence (F) / Diamond Dust (B) |
+| PracticeData | 2 octets diffèrent | u16 (position : F / B) : 0x492 : 351 / 364, 0x5c4 : 73 / 74 |
+| rpgencount | 29 octets diffèrent | 28 équipes de rencontre changent : The Minnows / The Minnows; The Onion Bags / The Comeback Kids; The Local Derbies / The Corner Flags; The Does and Don'ts / The Hart Breakers; The Does and Don'ts / The Hart Breakers; The Frost Biters / The Arctic Foxes; The All Whites / The Winter Wonders; The Holey Robes / The Sandal Vandals; The Cruisers / The Jolly Dodgers; The China Plates / The Half Inches; The Rosie Lees / The Skyrockets; The Heavy Reins / The Heavy Reins; The Beach Bombers / The Beach Bombers; Shack Tactics / The Sure Lines; The Whirlpools / The Sandballers; The Sunset Shooters / The Goal Crabbers; The Shin Barkers / The Lichen Its; The Square Roots / The Evergreens; The Feint Harted / The Fawn Boxes; The Brown Breads / The Bakers Eleven; The Hoofers / The Hoofers; The Pinalists / The Football Nuts; The Feint Harted / The Fawn Boxes; The Goalden Hinds / The Hart and Souls; The Brown Breads / The Bakers Eleven; The Non-Prophets / The Zenzitive Zouls; The Hoofers / The Hoofers; The Pinalists / The Football Nuts |
+| PracticeGame0 | identiques |  |
+| PracticeGame1 | identiques |  |
+| PracticeGame2 | identiques |  |
+| PracticeGame3 | 33 octets diffèrent | u16 (position : F / B) : 0xe2 : 501 / 514, 0xec : 19075 / 32131, 0xee : 28035 / 21635, 0xf0 : 37763 / 26499, 0x114 : 351 / 364, 0x3b0 : 7 / 8, 0x3b2 : 2470 / 2471, 0x3b4 : 32393 / 35725, 0x3b6 : 45203 / 35465, 0x3b8 : 16513 / 39822, 0x3ba : 19075 / 16513, 0x3bc : 28035 / 24208, 0x3be : 37763 / 27792, 0x5aa : 47 / 48, 0x5ac : 30339 / 24451, 0x5ae : 36227 / 17283, 0x5b0 : 32387 / 33923, 0x5b2 : 27779 / 33411, 0x5b6 : 22659 / 26755, 0x5b8 : 0 / 24451, 0x5ba : 0 / 22659, 0x5bc : 0 / 26499, 0x5dc : 73 / 74 |
+| PracticeGame4 | identiques |  |
+
+Code : les 2 premiers Ko de l'ARM9 (zone sécurisée de la cartouche, chiffrée avec le code du jeu) diffèrent forcément ; après elle, ARM9 décompressé : 10 plages différentes (`0x020055a8` 1 o., `0x02005658` 2 o., `0x020065b4` 1 o., `0x02008440` 1 o., `0x0200f428` 1 o., `0x0201241c` 1 o., `0x02015320` 1 o., `0x0201550c` 1 o., `0x02015570` 1 o., `0x02015860` 1 o.).
+Overlay 14 (`0x020fc820`) : 4 plages (`0x0210fb68` 2 o., `0x0210fc1c` 1 o., `0x0210fca8` 1 o., `0x0210fd58` 1 o.).
+

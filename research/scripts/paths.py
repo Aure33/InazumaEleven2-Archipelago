@@ -19,5 +19,8 @@ ROMS = {
     "bliz_en": RESEARCH_DIR / "ie2_bliz_en.nds",  # Blizzard, BEBP rév. 0
     "bliz_fr": RESEARCH_DIR / "ie2_bliz_fr.nds",  # Tempête de Glace, BEBF rév. 0
 }
-ROM = ROMS[os.environ.get("IE2_ROM", "fire_en")]
+ROM_NAME = os.environ.get("IE2_ROM", "fire_en")
+ROM = ROMS[ROM_NAME]
 """La ROM de travail des scripts."""
+LANG = ROM_NAME.split("_")[1]
+"""Dossier de langue de la ROM de travail dans `data_iz` (« en » ou « fr »)."""

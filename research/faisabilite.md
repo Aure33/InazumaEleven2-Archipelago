@@ -110,13 +110,13 @@ façons de faire :
 Ma recommandation : **B** pour la v1, et une option `version` seulement si une option ajoute du contenu propre à
 une version (équipes de rencontre).
 
-## 7. Proposition pour la v1
+## 7. Proposition pour la v1 (validée le 2026-12-04, D10–D13)
 
 - **Lieux (~215)** : coffres, matchs de l'histoire gagnés, fins de chapitre, dons de l'histoire.
 - **Objets** : les objets d'origine de ces lieux. Soins et points en filler ; équipement, manuels et formations en
   utile ; cartes magnétiques (et objets de quête vérifiés par le jeu) en progression.
 - **Objectif** : fin de l'histoire, ou fin d'un chapitre au choix.
-- **Firestorm / Blizzard** : un world commun, sans option de version (B), sauf avis contraire.
+- **Firestorm / Blizzard** : un world commun, sans option de version (B).
 - **Options après la v1** (jalon M7), à choisir plus tard : recrues du réseau, recrutement en paliers, défis en
   paliers, revanches et équipes spéciales (avec une fin « après-jeu »), techniques bloquées, DeathLink, équipes de
   rencontre.

@@ -13,13 +13,17 @@ tested, not with a date.
 
 ## Scope of v1.0
 
-To be decided from the feasibility study (issue #3), as for the first game. Expected, from Inazuma Eleven:
-- **Locations**: chests, story matches, story milestones.
-- **Items**: consumables are filler; manuals and equipment are useful; key items the game checks in the bag are
-  progression.
-- **Goal**: the end of the story.
+Decided from the feasibility study (issue #3, `research/faisabilite.md`, decisions D10–D13):
+- **Locations** (about 215): chests (164 placed on maps, more to locate), story matches won, the 9 chapter
+  completions, and the dozen items the story gives.
+- **Items**: the original items of those locations. Consumables and points are filler; equipment, manuals and
+  formations are useful; the level 1–4 card keys (and any quest item the game checks in the bag) are progression.
+- **Goal**: the end of the story, or the end of a chosen chapter.
+- **Firestorm and Blizzard**: one world for both, **no version option**. The only location that differs is named
+  after both teams ("Exclusive Match (Prominence / Diamond Dust)"), and the client accepts the four ROMs.
 
-Options later, which can also differ between Firestorm and Blizzard: challenges, recruitment, DeathLink, post-game.
+Options after v1 (milestone M7), to be chosen later: network recruits, recruitment tiers, challenge tiers, post-game,
+locked story techniques, DeathLink, random-encounter teams (the only content that differs between the versions).
 
 ## Milestones
 

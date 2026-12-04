@@ -5,6 +5,9 @@ IE1 (`~/Coding/ArchipelagoRom/InazumaEleven-Archipelago`) a le même moteur qu'I
 coûté du temps, et ce qu'il faut refaire ou éviter. Les numéros « C » et « D » renvoient au journal d'IE1,
 `research/decisions.md` : y aller pour le détail.
 
+Mis à jour le 2026-12-05 (issue #26) avec ce qu'IE1 a appris depuis : sa première vraie partie à plusieurs, la v0.9.1,
+D51–D53, C71 et ses PR #105, #108, #109.
+
 **Les adresses d'IE1 ne valent pas pour IE2.** Elles indiquent seulement *quoi* chercher et *comment*. Toute donnée
 reprise d'IE1 est une **hypothèse** tant qu'elle n'est pas revue dans la ROM ou en jeu d'IE2.
 
@@ -77,10 +80,11 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 | Carte en cours | texte `mrXXyYY` ; vide à l'écran titre, ce qui donne le test « une partie est chargée » | D35 |
 | Version anglaise | **adresses EN = FR − 0x560** : toute la BSS est décalée, trouvé par les paramètres du module ARM9 (`0xDEC00621 0x2106C0DE`) puis vérifié en jeu. Dans IE2, l'ARM9 EN est plus court de 0x620 : chercher un décalage de ce genre | C51, C52 |
 | Matchs | score et chrono en mémoire. Un match d'histoire finit sur un événement, pas au chrono : écrire 21-0 toutes les 100 images et choisir l'action de gauche des duels (`play.py win`) | C33, C38 |
-| Défis (mini-matchs au hasard) | le jeu compte **tous** les mini-matchs gagnés, ceux de l'histoire aussi : le client retire ceux de l'histoire | C61, C67, D47 |
+| Défis (mini-matchs au hasard) | le jeu compte **tous** les mini-matchs gagnés, ceux de l'histoire aussi : le client retire ceux de l'histoire. Compteurs séparés : joués, gagnés, perdus, fuis | C61, C67, D47 |
+| Scène en cours | deux valeurs, « scène occupée » et « étape de scène » (FR `0x020E093C`, `0x020E0950`) : (0, 0) quand on contrôle Mark, (1, 2) pendant un dialogue, un message de coffre, une cinématique ou un match. **Indispensable avant d'écrire le retour à l'écran titre** (§ 4 bis) | C71 |
 | Recrues | 1 bit par joueur dans l'équipe | C43, C62 |
 | Personnages | après la fin, Mark n'est plus le n° 0 du tableau des personnages | C68 |
-| DeathLink | match perdu = Game Over ; mort reçue = match perdu, ou retour à l'écran titre (dernière sauvegarde) | C63, D44 |
+| DeathLink | règles revues après la première partie : voir § 4 bis | C63, D44, D51–D53 |
 
 ## 3. Outils et pièges de la télécommande BizHawk
 
@@ -108,6 +112,12 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 - **BizHawk nomme la SaveRAM d'après le jeu** (base de données), pas d'après le fichier : deux copies de la même ROM
   partagent la même sauvegarde.
 - `winshot.ps1` capture une fenêtre sans la mettre au premier plan.
+- **Jamais deux `remote.py` en même temps** : ils écrivent le même fichier d'ordres.
+- `play.py kickoff` peut tourner très longtemps sur un écran inconnu : le lancer sous `timeout`.
+- Écrire dans le tube d'entrée du client bloque si aucun client ne le lit.
+- **Un état BizHawk contient la SaveRAM** : le charger remplace la sauvegarde du jeu. Copier la SaveRAM de recherche
+  avant un essai réel.
+- De vieux états peuvent faire planter BizHawk : ne pas les parcourir tous à l'aveugle.
 
 ## 4. Archipelago : ce qui a marché
 
@@ -124,7 +134,12 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
   Pour IE2 : 4 codes (`BEEP`, `BEBP`, `BEEF`, `BEBF`).
 - **Fichier `.apie1`** (D50) : un `APProcedurePatch` vide (`procedure = []`) écrit à la génération, plus le
   `patch_suffix` du client. L'ouvrir copie la ROM après avoir vérifié son en-tête, lance BizHawk avec le connecteur
-  et ouvre le BizHawk Client. Le faire **dès le jalon M4** (`.apie2`).
+  et ouvre le BizHawk Client. Le faire **dès le jalon M4** (`.apie2`). Après la première partie :
+  - le joueur veut seulement qu'il ouvre BizHawk, la ROM et le BizHawk Client. Il tape lui-même l'adresse de la
+    room : **pas de connexion automatique** ;
+  - une erreur « No handler for .apie1 » est apparue une fois, sans cause confirmée (sans doute un apworld installé
+    plus vieux que le fichier). Essayer le fichier sur une vraie installation, avec le nouvel apworld en place ;
+  - le double-clic sous Windows n'est pas vérifié : documenter « Open Patch » dans le Launcher.
 - **Logique fine par lieu dès le départ** :
   - chapitre d'apparition de chaque coffre (C65) ;
   - clés ;
@@ -133,6 +148,12 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
   - lieux que seule l'histoire visite : exclus.
   Le world et le pack PopTracker partagent la même logique.
 - **Ne jamais bloquer le départ** : assez de lieux en sphère 1, et les objets indispensables tôt.
+- **Retours de la première partie** :
+  - au début, le pool semblait « que des soins », et les techniques ne sont venues que plus tard : vérifier la part
+    d'objets utiles dans le pool d'IE2 ;
+  - les blocages (soft locks) inquiètent les joueurs : savoir les expliquer, et garder une logique stricte par lieu ;
+  - « Continuer » sur une sauvegarde finie envoie tout d'un coup : dire aux joueurs de commencer une **nouvelle
+    partie**.
 - **Options ajoutées dans IE1**, à prévoir dans l'étude de faisabilité :
   - fins au choix (`chapter`, `royal_academy`, `zeus`, `inazuma_08`) ;
   - matchs amicaux ;
@@ -158,6 +179,30 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
   dans `custom_worlds`, les YAML dans `Players`. On lance Generate, puis le zip va sur archipelago.gg/uploads, puis
   Create New Room. Le site héberge sans problème les jeux « maison ».
 
+## 4 bis. DeathLink (règles choisies par l'utilisateur, pièges trouvés)
+
+Les règles remplacent l'ancienne « match perdu = Game Over ». Elles iront dans `research/decisions.md` quand le travail
+sur le DeathLink d'IE2 commencera.
+
+- **Toute défaite envoie une mort** : matchs avec ou sans Game Over, matchs amicaux et Défis. L'utilisateur veut la
+  tension.
+- **Ne compte pas** : la fuite, et les défaites que l'histoire impose. Les tirs au but perdus ne sont toujours pas
+  vus dans IE1.
+- **Mort reçue pendant un match** : forcer **0-40**, réécrit jusqu'à la fin. Un but d'écart ne suffisait pas : la
+  2e mi-temps avait encore 15–20 s de temps additionnel pour égaliser.
+- **Mort reçue pendant un dialogue : le jeu se figeait.** Demander l'écran titre pendant une scène relance la scène :
+  le texte reste et A ne fait plus rien. Le client attend qu'aucune scène ne tourne, et vérifie les deux valeurs de
+  « scène en cours » (§ 2) avant d'écrire. **Trouver ces valeurs dans IE2 avant d'écrire le retour à l'écran titre.**
+- **Défaites aux Défis** : lues quand le compteur « Défis perdus » monte. Le compteur des fuites est à part.
+- **Certains mini-jeux de tir de l'histoire comptent comme Défis perdus.** On les reconnaît par la paire (étape de
+  l'histoire, adversaire), lue **pendant** le tir, car l'histoire avance juste après.
+- **Défaites imposées** : reconnues par des plages d'étapes. Le jeu peut poser l'étape **avant** le coup d'envoi
+  (Zeus se joue à 10270, pas à 10269) : lire la valeur en jeu, ne pas la déduire des scripts.
+- Mort reçue pendant que le jeu sauvegarde : essayé à plusieurs moments, la sauvegarde était l'ancienne ou la
+  nouvelle, jamais abîmée.
+- États pour les essais : un au milieu d'un dialogue, un avec le contrôle libre, un sur l'écran d'un Défi (Fuir /
+  Commencer).
+
 ## 5. Ce qui a coûté du temps (à ne pas refaire)
 
 1. Essayer le stylet Lua avant d'avoir détaché la souris dans la config du BizHawk de recherche (C34 → C37).
@@ -165,8 +210,12 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 3. Logique par chapitre de zone au lieu du chapitre de chaque coffre (C65) : 111 coffres trop tôt.
 4. Adresses de la version anglaise découvertes tard (C51) : chercher le décalage **dès le jalon M2**, sur les deux
    versions.
-5. Lancer un essai réel sans vérifier qu'un BizHawk Client de l'utilisateur était encore ouvert.
+5. Lancer un essai réel sans vérifier qu'un BizHawk Client ou un Launcher de l'utilisateur était encore ouvert.
+   Vérifier **à chaque essai** : un accord donné plus tôt ne vaut pas pour la suite.
 6. Points du tracker en rangée sous la mini-carte au lieu d'être sur la carte : l'utilisateur voulait comme dans
    AotS (D49). Placer les points **dès la première version du pack**.
 7. Clés « toggle » de PopTracker : on ne pouvait les éteindre qu'au clic droit (D49).
 8. Le `README` disait « rien n'est jouable » bien après la v0.5 : le tenir à jour.
+9. Des tests unitaires passaient alors que les règles du DeathLink étaient fausses : la 1re mi-temps contre Zeus et
+   plusieurs tirs de l'histoire auraient envoyé une mort. Seul le jeu des vrais cas, avec le client et un faux
+   2e joueur (`tools/friend.py`), l'a montré.

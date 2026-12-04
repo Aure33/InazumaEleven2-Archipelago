@@ -44,8 +44,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #4 fait : `research/scripts/extract_rom_data.py` écrit [research/rom_names.md](research/rom_names.md) (objets,
     coffres, cartes avec leurs noms officiels EN/FR, matchs, réseau, objets des scripts, techniques, différences
     Firestorm / Blizzard). `ssd.py` lit les textes et paquets d'IE2 (C13), `rom_find.py` a les chemins d'IE2.
-  - **Suite : jalon M1**, coffres (#5), objets clés (#6), cartes et chapitres (#7), histoire (#8). Point clé :
-    dater chaque coffre par l'accès à sa carte (C8).
+  - #5 fait : 164 coffres posés = les lieux « coffre » (D15). Le contenu dépend de la version (paire `IZ_TYPE`,
+    10 coffres diffèrent, C16). Chapitre de chaque coffre = **hypothèse** tirée des scripts (C17), dont 11 « après la
+    fin ». Les 18 coffres non posés sont inutilisés (C18). Bit « coffre ouvert » trouvé dans le code (C19).
+  - **Suite : jalon M1**, objets clés (#6 ; la Secret warehouse key ferme `mr02i10`, coffres 251–252), cartes et
+    chapitres (#7 : vérifier en jeu C17 et le retour en bus dans une région), histoire (#8).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

@@ -62,6 +62,23 @@ CHEST_LINK = 4
 MAP_CODE = re.compile(r"mr\d\d[a-z]\d\d")
 OP_MINIMAP = 0x4037  # forme longue : (1, texte fichier « mrXXyYY_mn », texte nom du lieu, …)
 MINIMAP_ARGS = 8
+OP_EXIT = 0x4027  # sortie de carte : carte d'arrivée = texte de l'instruction
+DOOR_ARGS = 24  # 0x4021 d'une porte : carte d'arrivée = texte de l'instruction, args[22] = clé exigée (0 = aucune)
+DOOR_KEY = 22
+OP_SCENE = 0x200C  # script de chapitre : lance la scène eveXXXXXXXX
+OP_ON_MAP = 0x7011  # compare la carte courante au texte de l'instruction
+SHOP_LINK = 8  # 0x4021 (8, 400 + n° de boutique, 0, 1) : comptoir d'une boutique
+SHOP_LINK_BASE = 400
+SHOP_LIST = 32  # shop.dat : 32 u16 par boutique (n° = ligne de ShopName.dat) ; 16 objets au plus, puis des zéros
+ITEM_PRICE = 36  # item.dat : u16 à l'octet 36 = prix (hypothèse : Milk 10, clés 6 000, manuels 20 000–30 000)
+KEY_ITEM = 0x0C
+CARD_KEYS = range(62, 66)
+SECURITY_FLAGS = 65591  # variable de drapeaux : bit 256 << (carte − 1) = porte de sécurité ouverte (2209xxxx)
+CARD_BARRIERS = {1: ("mr16i10", "mr16i13"), 2: ("mr16i13", "mr16i20"), 3: ("mr16i20", "mr16i30"),
+                 4: ("mr16i33", "mr16i06")}
+"""Passage fermé par chaque porte de sécurité de l'institut (**hypothèse**, C22) : tant que son bit n'est pas mis, le
+script d'arrivée (`25042666`, `25042669`, `25043150`, `25043280`) pose une barrière près de ce passage."""
+INSTITUTE_ENTRY = "mr16i07"
 
 CATEGORIES = {
     0x00: "points", 0x01: "boisson", 0x02: "barre", 0x03: "nourriture", 0x0B: "note", 0x0C: "objet clé",
@@ -343,6 +360,57 @@ def map_mentions(code: list[Instruction], texts: dict[int, list[bytes]]) -> froz
                      if MAP_CODE.fullmatch(text.decode("latin-1")))
 
 
+def map_links(code: list[Instruction], texts: dict[int, list[bytes]]) -> list[tuple[str, int]]:
+    """(carte d'arrivée, clé exigée ou 0) des sorties (0x4027) et des portes (0x4021 à 24 arguments) d'une carte."""
+    links = []
+    for ins in code:
+        target = texts.get(ins.number, [b""])[0].decode("latin-1")
+        if not MAP_CODE.fullmatch(target):
+            continue
+        if ins.opcode == OP_EXIT:
+            links.append((target, 0))
+        elif ins.opcode == OP_LINK and len(ins.args) == DOOR_ARGS:
+            links.append((target, ins.args[DOOR_KEY]))
+    return links
+
+
+def reachable(start: str, links: dict[str, list[tuple[str, int]]], blocked: Iterable[tuple[str, str]] = (),
+              avoid: Iterable[str] = ()) -> set[str]:
+    """Cartes atteintes depuis start par les sorties et portes sans clé, sans passer par blocked ni avoid."""
+    closed, skip, seen, todo = set(blocked), set(avoid), {start}, [start]
+    while todo:
+        current = todo.pop()
+        for target, key in links.get(current, ()):
+            if not key and (current, target) not in closed and target not in seen | skip:
+                seen.add(target)
+                todo.append(target)
+    return seen
+
+
+def read_shops(data: bytes) -> dict[int, list[int]]:
+    """N° de boutique → objets vendus (listes de shop.dat, dans l'ordre des noms de ShopName.dat)."""
+    shops = {}
+    for number in range(len(data) // (2 * SHOP_LIST)):
+        items = [v for v in struct.unpack_from(f"<{SHOP_LIST}H", data, number * 2 * SHOP_LIST) if v]
+        if items:
+            shops[number] = items
+    return shops
+
+
+def scene_maps(code: list[Instruction], texts: dict[int, list[bytes]]) -> dict[int, str]:
+    """Scène → carte où le script de chapitre la lance (0x7011 « carte » … 0x200C scène, dans une même fonction)."""
+    out: dict[int, str] = {}
+    current = None
+    for ins in code:
+        if ins.opcode == OP_FUNCTION:
+            current = None
+        elif ins.opcode == OP_ON_MAP and texts.get(ins.number):
+            current = texts[ins.number][0].decode("latin-1")
+        elif ins.opcode == OP_SCENE and ins.args and current:
+            out.setdefault(ins.args[0], current)
+    return out
+
+
 def story_chapter(script: int) -> int | None:
     """Chapitre d'une scène de l'histoire 22CCxxxx (liste de DEBUG_SCRIPT_LIST.txt) ; début de chapitre 21CC0000."""
     prefix, chapter = divmod(script // 10000, 100)
@@ -437,6 +505,35 @@ class Rom:
         return date_maps(maps, mentions, after_ending_maps(info))
 
     @cached_property
+    def map_scripts(self) -> dict[str, tuple[list[Instruction], dict[int, list[bytes]]]]:
+        out = {}
+        for number, data in self.raw_pack("{lang}/mr_mbld").items():
+            code, end = parse(data)
+            out[map_code(number)] = (code, records(data, end))
+        return out
+
+    @cached_property
+    def links(self) -> dict[str, list[tuple[str, int]]]:
+        return {code: map_links(*script) for code, script in self.map_scripts.items()}
+
+    @cached_property
+    def shops(self) -> dict[int, tuple[str, list[str], list[int]]]:
+        """N° → (nom, cartes du comptoir, objets vendus)."""
+        names = self.get("data_iz/logic/{lang}/ShopName.dat").decode("cp932").splitlines()
+        counters: dict[int, list[str]] = {}
+        for code, (instructions, _) in sorted(self.map_scripts.items()):
+            for ins in instructions:
+                if ins.opcode == OP_LINK and len(ins.args) == 4 and ins.args[0] == SHOP_LINK:
+                    places = counters.setdefault(ins.args[1] - SHOP_LINK_BASE, [])
+                    if code not in places:
+                        places.append(code)
+        return {n: (names[n] if n < len(names) else "?", counters.get(n, []), items)
+                for n, items in read_shops(self.get("data_iz/logic/{lang}/shop.dat")).items()}
+
+    def price(self, item: int) -> int:
+        return struct.unpack_from("<H", self.get("data_iz/logic/{lang}/item.dat"), item * ITEM_SIZE + ITEM_PRICE)[0]
+
+    @cached_property
     def network(self) -> tuple[list[tuple[int, int, str]], list[tuple[int, str]]]:
         return read_network(self.get("data_iz/logic/{lang}/JinmyakuData.dat"))
 
@@ -498,6 +595,83 @@ def read_chests(rom: Rom) -> dict[int, Chest]:
     return chests
 
 
+def chests_on(maps: set[str], chests: dict[int, Chest]) -> list[int]:
+    return [c.number for c in chests.values() if c.fire and set(c.maps) & maps]
+
+
+@dataclass
+class Door:
+    place: str
+    target: str
+    key: int
+    behind: list[int]
+    """Coffres des cartes atteintes après la porte sans revenir par place."""
+
+
+def read_doors(rom: Rom, chests: dict[int, Chest]) -> list[Door]:
+    return [Door(place, target, key, chests_on(reachable(target, rom.links, avoid=[place]), chests))
+            for place, links in sorted(rom.links.items()) for target, key in links if key]
+
+
+@dataclass
+class SecurityDoor:
+    card: int
+    scene: int
+    place: str
+    behind: list[int]
+
+
+def read_security_doors(rom: Rom, chests: dict[int, Chest]) -> list[SecurityDoor]:
+    """Portes de l'institut : une scène 22CCxxxx compte la carte (0x409D) ; le script du chapitre la lance sur une
+    carte ; coffres ouverts par la carte = ceux qu'on atteint avec les cartes 1 à n, pas avec 1 à n − 1 (C22)."""
+    def reach(cards: int) -> set[str]:
+        blocked = [passage for card, passage in CARD_BARRIERS.items() if card > cards]
+        return reachable(INSTITUTE_ENTRY, rom.links, blocked=blocked)
+    doors = []
+    for number in sorted(rom.eve):
+        chapter = story_chapter(number)
+        if chapter is None or number // 1_000_000 != STORY_SCENE:
+            continue
+        for kind, item in dict.fromkeys(item_operations(parse(rom.eve[number])[0])):
+            if kind == "compte" and item in CARD_KEYS:
+                start = STORY_CHAPTER_START * 1_000_000 + chapter * 10_000
+                places = scene_maps(parse(rom.eve[start])[0], records(rom.evet.get(start, b"\0" * 4), 4))
+                card = item - CARD_KEYS.start + 1
+                doors.append(SecurityDoor(card, number, places.get(number, "?"),
+                                          chests_on(reach(card) - reach(card - 1), chests)))
+    return doors
+
+
+@dataclass
+class KeyItem:
+    number: int
+    sources: list[str] = field(default_factory=list)
+    checks: list[str] = field(default_factory=list)
+    removals: list[str] = field(default_factory=list)
+
+
+def read_key_items(rom: Rom, chests: dict[int, Chest]) -> dict[int, KeyItem]:
+    """Objets clés (catégorie 0x0C) : d'où ils viennent (coffre, don d'un script, boutique) et qui les vérifie."""
+    keys = {n: KeyItem(n) for n, item in rom.items.items() if item.category == KEY_ITEM}
+    for chest in chests.values():
+        for content in dict.fromkeys([chest.fire, chest.bliz]):
+            if content and content[0] in keys and chest.maps:
+                keys[content[0]].sources.append(f"coffre {chest.number} (`{chest.maps[0]}`)")
+    for number in sorted(rom.eve):
+        for kind, item in dict.fromkeys(item_operations(parse(rom.eve[number])[0])):
+            if item in keys:
+                {"donne": keys[item].sources, "compte": keys[item].checks,
+                 "retire": keys[item].removals}[kind].append(f"`{number}`")
+    for name, places, items in rom.shops.values():
+        for item in items:
+            if item in keys:
+                where = ", ".join(f"`{p}`" for p in places)
+                keys[item].sources.append(f"boutique {name} ({where}), {rom.price(item)}")
+    for door in read_doors(rom, chests):
+        keys[door.key].checks.append(f"porte `{door.place}` → `{door.target}`")
+    return keys
+
+
 # --- Écriture de rom_names.md -------------------------------------------------------------------------------------
 
 
@@ -531,6 +705,7 @@ def build_markdown(fire: Rom, bliz: Rom, fr: Rom | None) -> str:
     out += formats_section()
     out += items_section(fire, fr)
     out += chests_section(fire, fr)
+    out += keys_section(fire)
     out += maps_section(fire, fr)
     out += matches_section(fire, fr)
     out += network_section(fire, fr)
@@ -555,6 +730,10 @@ def formats_section() -> list[str]:
          "`0x4020` puis `0x4021 (4, n° dans la carte, 0, 1)`")),
         ("`data_iz/script/<langue>/eve.pkh/.pkb`, `evet`", ("scripts des événements (LZ10) et leurs textes ; texte = u16 "
          "n° d'instruction, u16 sorte, u16 taille, u16 rang, texte")),
+        ("`data_iz/logic/<langue>/shop.dat`", (f"{SHOP_LIST} u16 par boutique (objets vendus, puis des zéros), dans "
+         "l'ordre des lignes de `ShopName.dat` (cp932, ligne 0 = « ダミー »)")),
+        ("porte (`mr_mbld`)", (f"`0x{OP_LINK:04X}` à {DOOR_ARGS} arguments : carte d'arrivée = texte, argument "
+         f"n° {DOOR_KEY} = clé exigée (0 = aucune) ; sortie = `0x{OP_EXIT:04X}`, carte d'arrivée = texte")),
         ("`data_iz/logic/games.dat`", f"fiches de {GAME_SIZE} octets ; u16 n° 0 = équipe adverse"),
         ("`data_iz/logic/<langue>/team.pkh/.pkb`", (f"`.pkh` : u32 n° d'équipe dès `0x30` ; `.pkb` : fiches de "
          f"{TEAM_SIZE} octets, nom sur 32 octets")),
@@ -616,6 +795,56 @@ def chests_section(fire: Rom, fr: Rom | None) -> list[str]:
              "(C18). Les cartes sans script (`mr01i01`, `mr01i28`, `mr06b01`, `mr08b02`) sont des restes : elles "
              "reprennent des coffres posés ailleurs ou vides."), "",
             *table(["Coffre", "Contenu (Firestorm)", "Fiches sans script"], others), ""]
+
+
+def keys_section(fire: Rom) -> list[str]:
+    chests = read_chests(fire)
+    keys = read_key_items(fire, chests)
+
+    def chest_list(numbers: list[int]) -> str:
+        return ", ".join(f"{n} {item_label(fire, *chests[n].fire)}" for n in numbers) or "aucun"
+    used = [k for k in keys.values() if k.sources or k.checks or k.removals]
+    unused = [k for k in keys.values() if k not in used]
+    no_source = [k for k in used if not k.sources]
+    doors = read_doors(fire, chests)
+    security = read_security_doors(fire, chests)
+    shop_rows = [(n, name, ", ".join(f"`{p}`" for p in places), len(items),
+                  ", ".join(fire.items[i].name for i in items if fire.items[i].category == KEY_ITEM))
+                 for n, (name, places, items) in fire.shops.items()]
+    return ["## Objets clés et portes", "",
+            ("Sources : catégorie `0x0C` d'`item.dat`, coffres, commandes d'inventaire des scripts `eve` (C9), "
+             "boutiques (`shop.dat`), portes des scripts de carte. Prix = u16 à l'octet 36 d'`item.dat` "
+             "(**hypothèse**). Aucun objet clé n'est retiré à l'ouverture d'une porte."), "",
+            f"### Objets clés utilisés ({len(used)})", "",
+            *table(["N°", "Nom", "Obtenu", "Vérifié par", "Retiré par"],
+                   [(k.number, fire.items[k.number].name, "<br>".join(k.sources) or "**rien trouvé**",
+                     "<br>".join(k.checks), "<br>".join(k.removals)) for k in used]), "",
+            ("Sans source trouvée dans la ROM : " + ", ".join(f"{k.number} {fire.items[k.number].name}"
+                                                             for k in no_source) + " (C21)."), "",
+            f"### Objets clés jamais utilisés ({len(unused)})", "",
+            ("Ni donnés, ni vérifiés, ni vendus : restes d'IE1. **Ne pas en faire des objets du world.** "
+             + ", ".join(f"{k.number} {fire.items[k.number].name}" for k in unused) + "."), "",
+            f"### Portes fermées à clé ({len(doors)})", "",
+            (f"`0x{OP_LINK:04X}` à {DOOR_ARGS} arguments dont le n° {DOOR_KEY} est un objet ; carte d'arrivée = texte "
+             "de l'instruction. Derrière = coffres des cartes atteintes après la porte sans revenir en arrière."), "",
+            *table(["Carte", "Vers", "Clé", "Derrière"],
+                   [(f"`{d.place}` {fire.map_names.get(d.place, '')}", f"`{d.target}` {fire.map_names.get(d.target, '')}",
+                     f"{d.key} {fire.items[d.key].name}", chest_list(d.behind)) for d in doors]), "",
+            f"### Portes de sécurité de l'institut ({len(security)})", "",
+            ("Une scène compte la carte ; sans elle : « It's not responding. » ; avec : « Security has been "
+             f"deactivated. » et le bit `256 << (carte − 1)` de la variable `{SECURITY_FLAGS}`. Carte = celle où le "
+             "script du chapitre lance la scène. **Derrière = hypothèse** (passages de `CARD_BARRIERS`, C22)."), "",
+            *table(["Carte magnétique", "Scène", "Carte", "Ouvre (hypothèse)", "Derrière (hypothèse)"],
+                   [(f"{s.card} {fire.items[CARD_KEYS.start + s.card - 1].name}", f"`{s.scene}`",
+                     f"`{s.place}` {fire.map_names.get(s.place, '')}",
+                     " → ".join(f"`{m}`" for m in CARD_BARRIERS[s.card]), chest_list(s.behind)) for s in security]),
+            "",
+            f"### Boutiques ({len(shop_rows)})", "",
+            (f"`shop.dat` : {SHOP_LIST} u16 par boutique, dans l'ordre des lignes de `ShopName.dat` ; comptoir = "
+             f"`0x{OP_LINK:04X} ({SHOP_LINK}, {SHOP_LINK_BASE} + n°, 0, 1)` d'un script de carte (le nom de la "
+             "boutique correspond à celui de la carte). Sans comptoir dans les scripts de carte : ouverte autrement, "
+             "pas encore cherché."), "",
+            *table(["N°", "Nom", "Comptoir", "Objets", "Objets clés"], shop_rows), ""]
 
 
 def maps_section(fire: Rom, fr: Rom | None) -> list[str]:

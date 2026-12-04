@@ -47,8 +47,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #5 fait : 164 coffres posés = les lieux « coffre » (D15). Le contenu dépend de la version (paire `IZ_TYPE`,
     10 coffres diffèrent, C16). Chapitre de chaque coffre = **hypothèse** tirée des scripts (C17), dont 11 « après la
     fin ». Les 18 coffres non posés sont inutilisés (C18). Bit « coffre ouvert » trouvé dans le code (C19).
-  - **Suite : jalon M1**, objets clés (#6 ; la Secret warehouse key ferme `mr02i10`, coffres 251–252), cartes et
-    chapitres (#7 : vérifier en jeu C17 et le retour en bus dans une région), histoire (#8).
+  - #6 fait : 2 portes à clé seulement (entrepôt secret, cabane du phare), clés vendues au G-Mart de la gare (C20) ;
+    4 portes de sécurité de l'institut ouvertes par les cartes magnétiques (scènes, barrières : hypothèse, C22).
+    Progression v1 = 4 cartes + 2 clés (D16). **Level 3 card key et Old pin badge sans source dans la ROM** (C21).
+  - **Suite : jalon M1**, cartes et chapitres (#7 : vérifier en jeu C17, C22, le retour en bus dans une région,
+    la source de la carte n° 3), histoire (#8).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

@@ -68,12 +68,13 @@ Total v1 (lignes « Oui ») : **environ 215 lieux** (164 + ~28 + 9 + ~12), autan
 | Soins, points d'amitié et de prestige | Haute (écrire la quantité, IE1 C44) | **Filler** |
 | Équipement, manuels, formations | Haute | **Utile** |
 | **Cartes magnétiques niveaux 1–4** | Haute : les 4 portes de l'institut les comptent dans le sac (`0x409D`) sans les retirer, comme les clés d'IE1 (C27) | **Progression** |
-| Objets de quête (Deer crackers, Cloister Strip, Memory boots, Mystery pendant, Secret Scrapbook, Shadow lizard, Old pin badge, Secret warehouse key) | À étudier un par un (#6) : certains sont retirés par l'histoire (Memory boots, Mystery pendant) | Progression si le jeu les vérifie, sinon laissés à l'histoire |
+| **Secret warehouse key, Lighthouse room key** | Haute : les 2 seules portes à clé (2 et 4 coffres), clés vendues au G-Mart de la gare (C20) ; le client annule l'achat en gardant la quantité reçue | **Progression** (D16) |
+| Objets de quête (Deer crackers, Cloister Strip, Memory boots, Mystery pendant, Secret Scrapbook, Shadow lizard, Old pin badge) | Étudiés au #6 (C23) : aucun ne règle un accès | Laissés à l'histoire (D16) |
 | Techniques de l'histoire bloquées jusqu'à leur réception | Moyenne (IE1 D38, expérimental) | **Option** |
 | Pièges | Moyenne | Plus tard |
 
 **Le problème de la progression reste celui d'IE1** : l'histoire avance seule, et seules 4 cartes magnétiques sont
-de vraies clés dans l'histoire. Le world reste jouable et utile (on reçoit des manuels et de l'équipement des autres
+de vraies clés dans l'histoire (plus 2 clés de porte annexes, C20). Le world reste jouable et utile (on reçoit des manuels et de l'équipement des autres
 mondes), mais les autres joueurs attendront rarement un objet d'IE2. Les pistes pour plus de progression (options,
 après la v1) : techniques bloquées, recrues reçues comme objets, fins plus longues.
 
@@ -130,9 +131,11 @@ Dans la ROM (jalon M1) :
 2. Dater chaque carte : chapitre d'arrivée de chaque région, forêt « histoire » / « après la fin » (#7). Première
    datation tirée des scripts au #5 (C17), à vérifier en jeu.
 3. Matchs de l'histoire dans l'ordre, défaites voulues, fin de l'histoire (#8).
-4. Objets de quête et portes (#6). Corriger les chemins de `rom_find.py` (`script/en/`, paquets non compressés) (#4).
+4. ~~Objets de quête et portes (#6)~~ : fait, C20–C23 ; reste à trouver en jeu la source de la Level 3 card key
+   et de l'Old pin badge (C21).
 
 En jeu (jalon M2) :
 1. **Peut-on revenir dans une région déjà visitée ?** (décide si des coffres peuvent être manqués).
 2. Bit d'un coffre, inventaire, étape d'histoire, compteur libre sauvegardé (comme IE1).
+   Source de la Level 3 card key ; barrières de l'institut (C22) ; clés du G-Mart de la gare (C20).
 3. Mêmes adresses dans Firestorm et Blizzard ? Décalage du français ?

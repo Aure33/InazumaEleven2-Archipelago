@@ -163,3 +163,32 @@ def test_date_maps() -> None:
         "mr07b04": 1, "mr02b02": 1, "mr02b04": 10, "mr01b07": 10, "mr09b02": 2, "mr16i05": 9,
         "mr16b20": ex.AFTER_ENDING,
     }
+
+
+def test_map_links_keep_exits_and_doors() -> None:
+    door = [0] * ex.DOOR_ARGS
+    locked = list(door)
+    locked[ex.DOOR_KEY] = 77
+    code = [ins(1, ex.OP_EXIT, *[(1, 0)] * 25), ins(2, ex.OP_LINK, *[(1, v) for v in locked]),
+            ins(3, ex.OP_LINK, *[(1, v) for v in door]), ins(4, ex.OP_LINK, (1, 4), (1, 1), (1, 0), (1, 1))]
+    texts = {1: [b"mr02b09"], 2: [b"mr02i10"], 3: [b"mr02i11_mn"], 4: [b"mr02i12"]}
+    assert ex.map_links(code, texts) == [("mr02b09", 0), ("mr02i10", 77)]
+
+
+def test_reachable_stops_at_keys_and_blocked_passages() -> None:
+    links = {"a": [("b", 0), ("c", 77)], "b": [("a", 0), ("d", 0)], "c": [("a", 0)], "d": [("b", 0)]}
+    assert ex.reachable("a", links) == {"a", "b", "d"}
+    assert ex.reachable("a", links, blocked=[("b", "d")]) == {"a", "b"}
+    assert ex.reachable("c", links, avoid=["a"]) == {"c"}
+
+
+def test_shops_follow_shop_names() -> None:
+    data = bytes(2 * ex.SHOP_LIST) + struct.pack(f"<{ex.SHOP_LIST}H", 9, 1, 77, 78, *[0] * (ex.SHOP_LIST - 4))
+    assert ex.read_shops(data) == {1: [9, 1, 77, 78]}
+
+
+def test_scene_maps_follow_the_map_test() -> None:
+    code = [ins(1, ex.OP_FUNCTION, (1, 102), (1, 4118)), ins(2, ex.OP_ON_MAP, (4, 3), (1, 111)),
+            ins(3, 0x7003, (4, 4), (1, 304)), ins(4, ex.OP_SCENE, (1, 22092000)),
+            ins(5, ex.OP_FUNCTION, (1, 103), (1, 4118)), ins(6, ex.OP_SCENE, (1, 22092100))]
+    assert ex.scene_maps(code, {2: [b"mr16i10"]}) == {22092000: "mr16i10"}

@@ -28,6 +28,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
 - Étapes découpées selon un **résultat testable**, jamais selon une durée.
 - **La version anglaise est la principale** (il l'a redit plusieurs fois sur IE1). Recherche, noms et essais se font
   d'abord sur l'anglais ; le français vient ensuite.
+- Il vérifie lui-même le Discord d'Archipelago avant chaque nouveau jeu : partir du principe qu'aucun Inazuma n'y
+  existe, ne pas le lui demander (D9).
 - Il joue en multijoueur avec des amis : c'est souvent un ami qui génère et héberge la partie (archipelago.gg).
 
 ## État actuel
@@ -35,6 +37,7 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   Premier regard sur les ROM fait (C1–C4) : Firestorm et Blizzard ont les mêmes fichiers et presque le même code,
   donc on fait **les deux en même temps** (D1, D3).
   - En place : gestion de projet (kanban n° 4, jalons M0–M8, issues), CI, outils de recherche repris d'IE1, skills.
+  - #2 fait : le jeu n'est pas pris (C5, D9). **Aucune action de l'utilisateur n'est attendue pour commencer.**
   - **Suite : jalon M1**, en commençant par l'étude de faisabilité (#3), puis l'extraction des données (#4).
 
 ## Gestion de projet

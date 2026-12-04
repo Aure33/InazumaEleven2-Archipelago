@@ -19,7 +19,7 @@ Jamais sur les sauvegardes de l'utilisateur, et seulement quand il ne joue pas.
    lue dans le code reste une **hypothèse** tant qu'elle n'est pas vue en jeu.
 3. Vérifier que l'utilisateur ne joue pas et qu'aucun de ses BizHawk / BizHawk Client n'est ouvert :
    `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'EmuHawk|Archipelago' } | Select ProcessId,CommandLine"`.
-4. Lancer BizHawk avec la télécommande (et le traçage si besoin, session `.luases` d'IE2, issue #11) :
+4. Lancer BizHawk avec la télécommande (et le traçage si besoin, session `.luases` d'IE2, issue #9) :
    `EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie2_research\remote.lua C:\Users\aurej\archipelago\ie2_research\ie2_fire_en.nds`
 5. Se placer juste avant l'action et sauver dans un emplacement de Claude : `remote.py "save 9"`.
 

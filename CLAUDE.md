@@ -83,7 +83,7 @@ BizHawk et son script Lua tournent sous **Windows**, comme le BizHawk Client : i
 `localhost` côté Windows. Le code, les tests et la génération se font dans WSL.
 
 **Lancer BizHawk pour la recherche** (une session `.luases` télécommande + traçage est à créer comme dans IE1, issue
-#11) :
+#9) :
 ```
 EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie2_research\remote.lua C:\Users\aurej\archipelago\ie2_research\ie2_fire_en.nds
 ```

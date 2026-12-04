@@ -1,0 +1,125 @@
+"""Tests de extract_rom_data.py sur des octets fabriqués (pas de ROM)."""
+import struct
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import extract_rom_data as ex
+from ssd import Instruction
+
+
+def ins(number: int, opcode: int, *args: tuple[int, int]) -> Instruction:
+    """args = (type, valeur)…"""
+    return Instruction(number, opcode, tuple(t for t, _ in args), tuple(v for _, v in args))
+
+
+def test_items_name_and_category() -> None:
+    data = bytearray(ex.ITEM_SIZE * 3)
+    data[ex.ITEM_SIZE:ex.ITEM_SIZE + 13] = b"Mineral water"
+    data[ex.ITEM_SIZE + 33] = 0x01
+    data[2 * ex.ITEM_SIZE:2 * ex.ITEM_SIZE + 12] = b"Eau min\xbarale"
+    data[2 * ex.ITEM_SIZE + 33] = 0x0C
+    items = ex.read_items(bytes(data))
+    assert [(i.id, i.category, i.name) for i in items.values()] == [(1, 1, "Mineral water"), (2, 0x0C, "Eau minérale")]
+
+
+def test_treasure_numbers_start_at_one() -> None:
+    data = struct.pack("<I", 3) + bytes(12)
+    data += struct.pack("<8H", 0, 0, 0, 0, 0, 0, 0, 0)
+    data += struct.pack("<8H", 513, 150, 513, 150, 0, 0, 0, 0)
+    data += struct.pack("<8H", 62, 1, 0, 0, 0, 0, 0, 0)
+    assert ex.read_treasure(data) == {2: [(513, 150), (513, 150)], 3: [(62, 1)]}
+
+
+def test_map_objects_keep_chests_only() -> None:
+    def record(slot: int, kind: int, chest: int) -> bytes:
+        body = bytearray(ex.MAP_OBJECT_SIZE)
+        body[0], body[1] = slot, kind
+        struct.pack_into("<I", body, 0x28, chest)
+        return bytes(body)
+    data = struct.pack("<I", 3) + bytes(12) + record(1, 3, 31) + record(2, 5, 99) + record(3, 3, 32)
+    assert ex.read_map_objects(data) == {1: 31, 3: 32}
+
+
+def test_chest_links_follow_their_box() -> None:
+    code = [ins(1, 0x4020, (1, 7)), ins(2, 0x4021, (1, 4), (1, 1), (1, 0), (1, 1)),
+            ins(3, 0x4020, (1, 7)), ins(4, 0x4021, (1, 2), (1, 496), (1, 0), (1, 1)),
+            ins(5, 0x4021, (1, 4), (1, 2), (1, 0), (1, 1))]
+    assert [(box.number, link.args[1]) for box, link in ex.chest_links(code)] == [(1, 1)]
+
+
+def test_matches_and_groups() -> None:
+    data = bytearray(ex.GAME_SIZE * 102)
+    struct.pack_into("<H", data, ex.GAME_SIZE * 1, 31)
+    struct.pack_into("<H", data, ex.GAME_SIZE * 101, 101)
+    assert ex.read_matches(bytes(data)) == {1: 31, 101: 101}
+    assert ex.match_group(1) == "histoire, match principal"
+    assert ex.match_group(20) == "histoire, match secondaire"
+    assert ex.match_group(101) == "rencontre"
+
+
+def test_command_names_use_their_text_slot() -> None:
+    data = bytearray(ex.COMMAND_SIZE * 3)
+    struct.pack_into("<H", data, ex.COMMAND_SIZE * 2 + 20, 2)
+    text = bytes(64) + b"Feint".ljust(32, b"\0")
+    assert ex.read_command_names(bytes(data), text) == {2: "Feint"}
+
+
+def test_network_titles_and_objectives() -> None:
+    def title(kind: int, number: int, text: bytes) -> bytes:
+        return struct.pack("<HHH", kind, number, len(text)) + text + b"\0"  # longueur = texte seul (ROM)
+
+    def objective(number: int, text: bytes) -> bytes:
+        return bytes([number, len(text)]) + text
+    data = (struct.pack("<I", 0xCB) + bytes(10) + title(0, 301, b"Jimmy Mach joined your team!") + bytes(6)
+            + title(2, 120, b"Chapter 2 completed!") + bytes(4)
+            + objective(1, b"You need more Friendship points.") + objective(2, b"Raise your team level.")
+            + objective(65, b"Scout Jay Pan in Naniwa Land."))
+    titles, objectives = ex.read_network(data)
+    assert titles == [(0, 301, "Jimmy Mach joined your team!"), (2, 120, "Chapter 2 completed!")]
+    assert objectives == [(1, "You need more Friendship points."), (2, "Raise your team level."),
+                          (65, "Scout Jay Pan in Naniwa Land.")]
+
+
+def test_item_operations_go_through_local_functions() -> None:
+    code = [
+        ins(1, 0x3001, (1, 15), (1, 0x200E), (1, 14), (1, 15)),  # fonction 0x200E(objet = var 14, ? = var 15)
+        ins(2, 0x4099, (5, 14)),
+        ins(3, 0x404B, (5, 14)),
+        ins(4, 0x3001, (1, 16), (1, 0x200F)),
+        ins(5, 0x200E, (1, 88), (1, 1)),  # don de l'histoire : Deer crackers
+        ins(6, 0x409D, (1, 62)),  # compte la carte magnétique n° 1
+        ins(7, 0x40A5, (1, 93)),
+        ins(8, 0x200F, (1, 5)),
+    ]
+    assert ex.item_operations(code) == [("donne", 88), ("compte", 62), ("retire", 93)]
+
+
+def test_minimap_names_need_the_long_form() -> None:
+    code = [ins(1, 0x4037, (1, 0)), ins(2, 0x4037, (1, 1), (3, 1), (3, 2), (1, 128), (1, 96), (2, 4096), (2, 4096),
+                                          (1, 0))]
+    texts = {1: [b"mr01b01_mn", b"Ignored"], 2: [b"mr09b01_mn", b"Deer Park"]}
+    assert ex.minimap_names(code, texts) == {"mr09b01": "Deer Park"}
+
+
+def test_story_chapter_of_a_scene() -> None:
+    assert ex.story_chapter(22092000) == 9
+    assert ex.story_chapter(21110000) == 11
+    assert ex.story_chapter(25130476) is None
+
+
+def test_differences() -> None:
+    assert ex.byte_runs(b"abcdefgh", b"aXcdefgY", gap=2) == [(1, 1), (7, 1)]
+    assert ex.byte_runs(b"abcd", b"aXcY", gap=2) == [(1, 3)]
+    assert ex.u16_differences(struct.pack("<3H", 1, 47, 3), struct.pack("<3H", 1, 48, 3)) == [(2, 47, 48)]
+
+
+def test_load_refuses_another_rom(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = tmp_path / "fake.nds"
+    fake.write_bytes(b"not a rom")
+    monkeypatch.setitem(ex.ROMS, "fire_en", fake)
+    with pytest.raises(SystemExit, match="SHA-1"):
+        ex.load("fire_en")

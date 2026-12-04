@@ -41,8 +41,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #3 fait : étude de faisabilité ([research/faisabilite.md](research/faisabilite.md), C6–C12) validée par
     l'utilisateur (D10–D13) : ~215 lieux (coffres, matchs, fins de chapitre, dons), cartes magnétiques en
     progression, objectif fin d'histoire ou chapitre, **un seul world sans option de version** (D11).
-  - **Suite : jalon M1**, extraction des données (#4), puis coffres (#5), objets clés (#6), cartes et chapitres
-    (#7), histoire (#8). Point clé : dater chaque coffre par l'accès à sa carte (C8).
+  - #4 fait : `research/scripts/extract_rom_data.py` écrit [research/rom_names.md](research/rom_names.md) (objets,
+    coffres, cartes avec leurs noms officiels EN/FR, matchs, réseau, objets des scripts, techniques, différences
+    Firestorm / Blizzard). `ssd.py` lit les textes et paquets d'IE2 (C13), `rom_find.py` a les chemins d'IE2.
+  - **Suite : jalon M1**, coffres (#5), objets clés (#6), cartes et chapitres (#7), histoire (#8). Point clé :
+    dater chaque coffre par l'accès à sa carte (C8).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

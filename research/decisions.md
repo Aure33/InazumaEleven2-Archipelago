@@ -19,3 +19,11 @@ Les numéros d'IE1 sont cités « IE1 Cn » (journal `~/Coding/ArchipelagoRom/In
 | D6 | Jalons (voir `ROADMAP.md`) : M0 gestion de projet ; M1 données de la ROM (dont l'étude de faisabilité) ; M2 carte mémoire (dont le décalage EN / FR) ; M3 world minimal ; M4 client minimal + `.apie2` ; M5 toute l'histoire ; M6 pack PopTracker (points sur les mini-cartes dès le départ) ; M7 options ; M8 première partie à plusieurs (1.0.0) | Ordre d'IE1 corrigé par ses leçons ([lecons_ie1.md](lecons_ie1.md) §5) |
 | D7 | Outils de recherche repris d'IE1 tels quels (`remote.lua`, `remote.py`, `ram_diff.py`, `trace.lua`, `trace.py`, `ssd.py`, `rom_find.py`, `rom_text.py`, `restart_research.ps1`, `winshot.ps1`) avec les chemins `ie2_research` ; `paths.py` connaît les 4 ROM (`IE2_ROM`). Les outils propres aux adresses d'IE1 (`where.py`, `play.py`, `open_chests.py`, `crawl.py`…) seront repris quand les adresses d'IE2 seront connues | Ne pas réécrire ce qui marche ; ne pas emporter d'adresses fausses |
 | D8 | Périmètre (lieux, objets, objectif, options) **pas encore décidé** : l'étude de faisabilité (#3) le propose, l'utilisateur le valide, comme pour IE1 | Décision de l'utilisateur |
+
+## 2026-12-04 — Vérification Discord (issue #2)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C5 | **Personne d'autre ne fait Inazuma Eleven 2** pour Archipelago | Vérifié par l'utilisateur |
+| D9 | Partir du principe qu'**aucun jeu Inazuma Eleven n'existe dans Archipelago** ; l'utilisateur vérifie toujours le Discord avant de commencer un jeu : ne plus le lui demander | Consigne de l'utilisateur |
+

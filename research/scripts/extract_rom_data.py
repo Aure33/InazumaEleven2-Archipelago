@@ -79,6 +79,17 @@ CARD_BARRIERS = {1: ("mr16i10", "mr16i13"), 2: ("mr16i13", "mr16i20"), 3: ("mr16
 """Passage fermé par chaque porte de sécurité de l'institut (**hypothèse**, C22) : tant que son bit n'est pas mis, le
 script d'arrivée (`25042666`, `25042669`, `25043150`, `25043280`) pose une barrière près de ce passage."""
 INSTITUTE_ENTRY = "mr16i07"
+AREA_RECORD = 18  # gmapbase_NN.dat : 128 noms japonais (cp932) de 18 octets, n° = case ; 0, 10 et 11 = système
+AREA_FILES = 10  # gmapbase_01 = régions (1 Tokyo … 9 Fuji) ; gmapbase_02 … _10 = zones des régions 1 … 9
+WORLD_MAP_SCRIPT = 25010100  # carte générale : un cas (0x600D) par zone, 0x4019 = carte d'arrivée (texte)
+OP_CASE = 0x600D
+OP_WARP = 0x4019
+OP_ADD_AREA = 0x2019  # (n) avec n < AREA_LIMIT : ajoute la zone n à la carte générale (hypothèse, C25)
+AREA_LIMIT = 200  # au-delà, 0x2019 porte une étape de l'histoire (10100, 80200…)
+OP_FLAGS = 0x4054  # (valeur, premier, dernier) : met des drapeaux ; (1, k, k) avec k = 1 … 9 ouvre la région k
+STORY_STEP = 65541  # variable : étape de l'histoire (chapitre × 10 000 + étape), choisit la carte d'arrivée
+OP_LESS = 0x7005  # (a, b) : a < b
+OP_NOT_LESS = 0x7006  # (a, b) : a ≤ b
 
 CATEGORIES = {
     0x00: "points", 0x01: "boisson", 0x02: "barre", 0x03: "nourriture", 0x0B: "note", 0x0C: "objet clé",
@@ -411,6 +422,49 @@ def scene_maps(code: list[Instruction], texts: dict[int, list[bytes]]) -> dict[i
     return out
 
 
+def read_area_names(data: bytes) -> dict[int, str]:
+    names = {}
+    for number in range(len(data) // AREA_RECORD):
+        raw = data[number * AREA_RECORD:(number + 1) * AREA_RECORD].split(b"\0")[0]
+        if raw:
+            names[number] = raw.decode("cp932")
+    return names
+
+
+def world_map_arrivals(code: list[Instruction], texts: dict[int, list[bytes]]) -> dict[int, list[tuple[str, int]]]:
+    """Zone → (carte d'arrivée, étape de l'histoire à partir de laquelle on y arrive). Étape : la borne « N ≤ étape »
+    (0x7006) qui précède la carte ; sans elle, la plus grande borne « étape < N » (0x7005) déjà vue dans le cas, ou 0
+    pour la 1re carte du cas."""
+    arrivals: dict[int, list[tuple[str, int]]] = {}
+    case = lower = None
+    uppers: list[int] = []
+    for ins in code:
+        bound = dict(zip(ins.types, ins.args))
+        if ins.opcode == OP_CASE and len(ins.args) == 2:
+            case, lower, uppers = ins.args[1], None, []
+            arrivals[case] = []
+        elif ins.opcode in (OP_LESS, OP_NOT_LESS) and bound.get(5) == STORY_STEP and 1 in bound:
+            if ins.opcode == OP_NOT_LESS:
+                lower = bound[1]
+            else:
+                uppers.append(bound[1])
+        elif ins.opcode == OP_WARP and case is not None:
+            step = lower if lower is not None else max(uppers) if uppers and arrivals[case] else 0
+            arrivals[case] += [(m, step) for t in texts.get(ins.number, [])
+                               if MAP_CODE.fullmatch(m := t.decode("latin-1"))]
+            lower = None
+    return arrivals
+
+
+def world_map_openings(code: list[Instruction]) -> tuple[set[int], set[int]]:
+    """(zones ajoutées, régions ouvertes) par un script."""
+    areas = {ins.args[0] for ins in code if ins.opcode == OP_ADD_AREA and len(ins.args) == 1 and ins.types[0] == 1
+             and 0 < ins.args[0] < AREA_LIMIT}
+    regions = {ins.args[1] for ins in code if ins.opcode == OP_FLAGS and len(ins.args) == 3
+               and ins.args[0] == 1 and ins.args[1] == ins.args[2] and 0 < ins.args[1] < AREA_FILES}
+    return areas, regions
+
+
 def story_chapter(script: int) -> int | None:
     """Chapitre d'une scène de l'histoire 22CCxxxx (liste de DEBUG_SCRIPT_LIST.txt) ; début de chapitre 21CC0000."""
     prefix, chapter = divmod(script // 10000, 100)
@@ -517,6 +571,33 @@ class Rom:
         return {code: map_links(*script) for code, script in self.map_scripts.items()}
 
     @cached_property
+    def world_map(self) -> dict[int, list[str]]:
+        return world_map_arrivals(parse(self.eve[WORLD_MAP_SCRIPT])[0], records(self.evet[WORLD_MAP_SCRIPT], 4))
+
+    @cached_property
+    def openings(self) -> tuple[dict[int, list[int]], dict[int, list[int]]]:
+        """(zone → scènes 22CCxxxx qui l'ajoutent, région → scènes qui l'ouvrent)."""
+        areas: dict[int, list[int]] = {}
+        regions: dict[int, list[int]] = {}
+        for number in sorted(self.eve):
+            if number // 1_000_000 == STORY_SCENE:
+                added, opened = world_map_openings(parse(self.eve[number])[0])
+                for area in added:
+                    areas.setdefault(area, []).append(number)
+                for place in opened:
+                    regions.setdefault(place, []).append(number)
+        return areas, regions
+
+    @cached_property
+    def areas(self) -> dict[int, Area]:
+        return read_areas(self)
+
+    @cached_property
+    def chapters(self) -> dict[str, int]:
+        """Chapitre d'accès d'une carte : par le graphe (C25), sinon par les mentions des scènes (C17)."""
+        return {**self.map_chapters, **graph_chapters(self, self.areas)}
+
+    @cached_property
     def shops(self) -> dict[int, tuple[str, list[str], list[int]]]:
         """N° → (nom, cartes du comptoir, objets vendus)."""
         names = self.get("data_iz/logic/{lang}/ShopName.dat").decode("cp932").splitlines()
@@ -571,7 +652,7 @@ class Chest:
 
 def read_chests(rom: Rom) -> dict[int, Chest]:
     """Tous les coffres non vides ou posés. Une carte pose un coffre si sa fiche mrobj est reliée à un 0x4021 de son
-    script ; les fiches des cartes sans script sont des restes (C18). Chapitre = le plus tôt de ses cartes (C17)."""
+    script ; les fiches des cartes sans script sont des restes (C18). Chapitre = le plus tôt de ses cartes (C25)."""
     contents = read_treasure(rom.get("data_iz/script/treasurebox.dat"))
     scripts = rom.raw_pack("{lang}/mr_mbld")
     placed: dict[int, list[str]] = {}
@@ -589,7 +670,7 @@ def read_chests(rom: Rom) -> dict[int, Chest]:
     chests = {}
     for n in sorted(set(contents) | set(placed) | set(leftovers)):
         pairs, maps = contents.get(n, []), placed.get(n, [])
-        dates = [rom.map_chapters[m] for m in maps if m in rom.map_chapters]
+        dates = [rom.chapters[m] for m in maps if m in rom.chapters]
         chests[n] = Chest(n, chest_content(pairs, "fire"), chest_content(pairs, "bliz"), maps, leftovers.get(n, []),
                           min(dates) if dates else None)
     return chests
@@ -611,6 +692,62 @@ class Door:
 def read_doors(rom: Rom, chests: dict[int, Chest]) -> list[Door]:
     return [Door(place, target, key, chests_on(reachable(target, rom.links, avoid=[place]), chests))
             for place, links in sorted(rom.links.items()) for target, key in links if key]
+
+
+@dataclass
+class Area:
+    number: int
+    region: int
+    name: str
+    """Nom japonais de développement (gmapbase) : la ROM n'a pas de nom anglais pour les zones (C24)."""
+    arrivals: list[tuple[str, int]]
+    scenes: list[int]
+    chapter: int
+    maps: dict[str, int]
+    """Carte atteinte sans clé depuis une carte d'arrivée → chapitre (le plus tard de la zone et de l'étape)."""
+
+
+def read_regions(rom: Rom) -> dict[int, tuple[str, list[int]]]:
+    """Région → (nom japonais, scènes qui l'ouvrent sur la carte du Japon)."""
+    names = read_area_names(rom.get("data_iz/logic/{lang}/gmapbase_01.dat"))
+    return {n: (names[n], rom.openings[1].get(n, [])) for n in range(1, AREA_FILES)}
+
+
+def read_areas(rom: Rom) -> dict[int, Area]:
+    """Zones de la carte générale. Chapitre = 1re scène qui ajoute la zone ; sinon celui de sa région (Tokyo : dès le
+    début). **Hypothèse** (C25)."""
+    regions = read_regions(rom)
+    areas = {}
+    for region in regions:
+        opened = [story_chapter(s) or CHAPTERS for s in regions[region][1]]
+        default = 1 if region == 1 else min(opened, default=CHAPTERS)
+        for number, name in read_area_names(rom.get(f"data_iz/logic/{{lang}}/gmapbase_{region + 1:02d}.dat")).items():
+            if number not in rom.world_map:
+                continue
+            scenes = rom.openings[0].get(number, [])
+            chapter = min((story_chapter(s) or CHAPTERS for s in scenes), default=default)
+            maps: dict[str, int] = {}
+            for arrival, step in rom.world_map[number]:
+                for code in reachable(arrival, rom.links) if arrival in rom.links else {arrival}:
+                    maps[code] = min(maps.get(code, AFTER_ENDING), max(chapter, step // 10_000))
+            areas[number] = Area(number, region, name, rom.world_map[number], scenes, chapter, maps)
+    return areas
+
+
+def graph_chapters(rom: Rom, areas: dict[int, Area]) -> dict[str, int]:
+    """Chapitre d'une carte par le graphe : le plus tôt des zones qui l'atteignent ; une carte derrière une porte à clé
+    prend le chapitre de la porte ; « après la fin » pour les cartes クリア後 de SCRIPTINFOMAP.TXT (C25)."""
+    chapters: dict[str, int] = {}
+    for area in areas.values():
+        for code, chapter in area.maps.items():
+            chapters[code] = min(chapters.get(code, AFTER_ENDING), chapter)
+    for place, links in sorted(rom.links.items()):
+        for target, key in links:
+            if key and place in chapters:
+                for code in reachable(target, rom.links, avoid=[place]) - set(chapters):
+                    chapters[code] = chapters[place]
+    after = after_ending_maps(rom.get("data_iz/SCRIPTINFOMAP.TXT").decode("cp932"))
+    return {code: AFTER_ENDING if code in after else chapter for code, chapter in chapters.items()}
 
 
 @dataclass
@@ -743,6 +880,12 @@ def formats_section() -> list[str]:
          "chapitre), u16 n°, u16 longueur, titre ; puis consignes u8 n°, u8 longueur, texte")),
         ("scripts `2504xxxx` (arrivée sur une carte)", ("`0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel "
          "affiché sur la mini-carte")),
+        ("`data_iz/logic/<langue>/gmapbase_01–10.dat`", (f"128 noms japonais (cp932) de {AREA_RECORD} octets, n° = "
+         "case ; `_01` = régions 1–9, `_02` … `_10` = zones de chaque région (n° 13 … 110)")),
+        (f"`eve{WORLD_MAP_SCRIPT}` (carte générale)", (f"un cas `0x{OP_CASE:04X} (2, zone)` par zone, carte d'arrivée "
+         f"= texte de `0x{OP_WARP:04X}`, choisie selon l'étape de l'histoire (variable {STORY_STEP})")),
+        ("ouvertures (scènes `22CCxxxx`)", (f"`0x{OP_ADD_AREA:04X} (zone)` ajoute une zone (n < {AREA_LIMIT}) ; "
+         f"`0x{OP_FLAGS:04X} (1, k, k)` ouvre la région k")),
     ]), ""]
 
 
@@ -785,8 +928,8 @@ def chests_section(fire: Rom, fr: Rom | None) -> list[str]:
              "`mrobj` reliée à un `0x4021` du script de la carte). Contenu : la paire 0 de la case sur Firestorm, la "
              "paire 1 sur Blizzard si elle n'est pas vide (C16) : **" + str(len(differ)) + " coffres diffèrent** "
              "(colonne Blizzard)."), "",
-            ("**Chapitre = hypothèse tirée des scripts** (C17) : le plus tôt des chapitres où ses cartes deviennent "
-             "accessibles (section « Cartes »), à vérifier en jeu (issue #7). Coffres par chapitre : "
+            ("**Chapitre = hypothèse tirée des scripts** (C25) : le plus tôt des chapitres où ses cartes deviennent "
+             "accessibles (section « Cartes »), à vérifier en jeu. Coffres par chapitre : "
              + ", ".join(f"{chapter_label(k)} → {n}" for k, n in sorted(per_chapter.items(), key=lambda x: x[0] or 0))
              + "."), "",
             *table(["Coffre", "Contenu", "Blizzard", "Cartes", "Région", "Chapitre"], rows), "",
@@ -847,20 +990,68 @@ def keys_section(fire: Rom) -> list[str]:
             *table(["N°", "Nom", "Comptoir", "Objets", "Objets clés"], shop_rows), ""]
 
 
+def scene_list(numbers: Iterable[int]) -> str:
+    return ", ".join(f"`{n}`" for n in numbers)
+
+
 def maps_section(fire: Rom, fr: Rom | None) -> list[str]:
     chests = read_chests(fire)
     per_map = Counter(m for c in chests.values() if c.fire for m in c.maps)
-    codes = sorted(set(fire.map_names) | set(per_map))
-    rows = [(f"`{code}`", region(code), fire.map_names.get(code, ""), fr.map_names.get(code, "") if fr else "",
-             chapter_label(fire.map_chapters.get(code)), per_map.get(code, "")) for code in codes]
-    unnamed = sorted(set(per_map) - set(fire.map_names))
-    return ["## Cartes", "", f"Noms officiels de la mini-carte (scripts d'arrivée `2504xxxx`, `0x4037`). "
-            f"{len(fire.map_names)} cartes nommées. Cartes à coffres sans nom : "
-            + (", ".join(f"`{m}`" for m in unnamed) or "aucune") + ".", "",
-            ("Chapitre d'accès (**hypothèse**, C17) : celui de la région (chapitre où les scènes `22CCxxxx` citent le "
-             "plus ses cartes), ou la 1re citation de la carte si toutes sont plus tardives ; « après la fin » pour "
-             "les cartes « クリア後 » de `SCRIPTINFOMAP.TXT`."), "",
-            *table(["Carte", "Région", "Nom (EN)", "Nom (FR)", "Chapitre", "Coffres"], rows), ""]
+    areas, regions, graph = fire.areas, read_regions(fire), graph_chapters(fire, fire.areas)
+    region_names = {a.region: region(a.arrivals[0][0]) for a in areas.values()}
+    region_rows = [(n, name, region_names.get(n, ""), scene_list(opened),
+                    chapter_label(min((story_chapter(s) or CHAPTERS for s in opened), default=None)))
+                   for n, (name, opened) in regions.items()]
+    area_rows = []
+    for area in areas.values():
+        arrivals = ", ".join(f"`{m}`" + (f" (étape ≥ {step})" if step else "") for m, step in area.arrivals)
+        area_rows.append((area.number, area.region, area.name, fire.map_names.get(area.arrivals[0][0], ""), arrivals,
+                          scene_list(area.scenes) or "aucune", chapter_label(area.chapter), len(area.maps),
+                          len(chests_on(set(area.maps), chests)) or ""))
+    zone_of: dict[str, list[int]] = {}
+    for area in areas.values():
+        for code in area.maps:
+            zone_of.setdefault(code, []).append(area.number)
+    codes = sorted(fire.map_scripts)
+    rows = []
+    for code in codes:
+        links = ", ".join(dict.fromkeys(f"`{t}`" + (f" 🔑{k}" if k else "") for t, k in fire.links[code]))
+        rows.append((f"`{code}`", region(code), fire.map_names.get(code, ""),
+                     fr.map_names.get(code, "") if fr else "", ", ".join(map(str, zone_of.get(code, []))),
+                     chapter_label(graph.get(code)), chapter_label(fire.map_chapters.get(code)),
+                     per_map.get(code, ""), links))
+    targets = {t for links in fire.links.values() for t, _ in links}
+    missing = sorted(targets - set(codes))
+    lonely = [c for c in codes if c not in graph]
+    return ["## Cartes", "",
+            ("Sources : `logic/<langue>/gmapbase_01–10.dat` (noms japonais des régions et des zones), script de la "
+             f"carte générale `eve{WORLD_MAP_SCRIPT}` (carte d'arrivée de chaque zone), scènes `22CCxxxx` (ouvertures, "
+             "C24–C25), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les "
+             "zones (images) : nom de région = traduction de Claude (`REGIONS`) ; pour une zone, on donne le nom "
+             "officiel de sa 1re carte d'arrivée."), "",
+            "### Régions (carte du Japon)", "",
+            "Ouverte par `0x4054 (1, k, k)` dans une scène. Tokyo est la région de départ.", "",
+            *table(["N°", "Nom (JP)", "Région", "Ouverte par", "Chapitre"], region_rows), "",
+            "### Zones de la carte générale", "",
+            ("Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui l'ajoute "
+             "(`0x2019`), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de "
+             f"l'histoire (variable {STORY_STEP})."), "",
+            *table(["Zone", "Région", "Nom (JP)", "1re arrivée (EN)", "Cartes d'arrivée", "Ajoutée par", "Chapitre", "Cartes atteintes",
+                    "Coffres"], area_rows), "",
+            "### Graphe des cartes", "",
+            (f"{len(codes)} cartes ont un script. Noms officiels de la mini-carte (scripts d'arrivée `2504xxxx`, "
+             f"`0x4037`) : {sum(c in fire.map_names for c in codes)} cartes nommées. Liens = sorties `0x4027` et portes "
+             "`0x4021` (🔑 = clé exigée). **Chapitre (graphe)** = la plus tôt des zones qui atteignent la carte sans "
+             "clé, ou chapitre de la porte à clé ; « après la fin » pour les cartes « クリア後 » de "
+             "`SCRIPTINFOMAP.TXT`. **Chapitre (C17)** = l'ancienne estimation par les mentions des scènes, gardée pour "
+             "les cartes que le graphe n'atteint pas. Le chapitre des coffres prend le graphe, sinon C17."), "",
+            *table(["Carte", "Région", "Nom (EN)", "Nom (FR)", "Zones", "Chapitre (graphe)", "Chapitre (C17)",
+                    "Coffres", "Liens"], rows), "",
+            (f"**Cartes non atteintes par le graphe ({len(lonely)})** : " + ", ".join(f"`{c}`" for c in lonely)
+             + ". On y entre par l'histoire, par un mécanisme pas encore trouvé (le phare d'Okinawa, le centre "
+             "d'entraînement), ou ce sont des restes."), "",
+            (f"**Liens vers des cartes sans script ({len(missing)})** : " + ", ".join(f"`{c}`" for c in missing)
+             + " (restes d'IE1, ou sortie vers la carte générale pour `mr00b01`)."), ""]
 
 
 def matches_section(fire: Rom, fr: Rom | None) -> list[str]:

@@ -57,7 +57,12 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     des débuts de chapitre `21CC0000`, étape 65541, scènes, matchs, jalons ; C27). Les fonctions locales changent de
     n° d'un script à l'autre : leur rôle se lit dans leur corps (C26), ce qui corrige les ouvertures de zones de #7
     (Académie Royale au ch. 5). **Fin de l'histoire = Dark Emperors (ch. 10), ch. 11 = après-jeu** (D18).
-  - **Suite : fin du jalon M1**, puis M2 : vérifications en jeu (D17, D18, C21, C22), mémoire (étape 65541 d'abord).
+  - M1 terminé. **M2 commencé le 2026-12-05.**
+  - #9 fait : télécommande et traçage marchent sur IE2 (C28), états `fire_…` / `bliz_…` listés dans
+    [research/ram_map.md](research/ram_map.md). **Étape de l'histoire = `0x020DB8B0`, même adresse dans les deux
+    versions** (C29).
+  - **Suite : #10** (carte mémoire : coffres, inventaire, carte, position, octets libres, matchs ; D17, D18, C21,
+    C22), puis #11 (français).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.
@@ -104,16 +109,17 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
 BizHawk et son script Lua tournent sous **Windows**, comme le BizHawk Client : il ne parle au script que par
 `localhost` côté Windows. Le code, les tests et la génération se font dans WSL.
 
-**Lancer BizHawk pour la recherche** (une session `.luases` télécommande + traçage est à créer comme dans IE1, issue
-#9) :
+**Lancer BizHawk pour la recherche** (ne ferme que le BizHawk de Claude ; `-Rom ie2_bliz_en.nds` pour Blizzard ;
+`-Lua C:\Users\aurej\archipelago\ie2_research\trace_session.luases` pour la télécommande + le traçage) :
 ```
-EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie2_research\remote.lua C:\Users\aurej\archipelago\ie2_research\ie2_fire_en.nds
+powershell.exe -ExecutionPolicy Bypass -File C:\Users\aurej\archipelago\ie2_research\restart_research.ps1
 ```
 On le pilote ensuite avec `python3 research/scripts/remote.py "shot ecran" "read <offset hex> <octets>"`.
 - Ordres : `press`, `wait`, `shot`, `dump`, `read`, `write`, `save`, `load`, `touch`, `swipe`, `buttons`, `frame`,
   `speed`, `saveram`, `reboot`.
 - `read` / `write` prennent un **offset « Main RAM »** (sans `02`). `trace.py` prend une **adresse DS** (avec `02`).
-- Les `.lua` de `research/scripts/` sont recopiés dans `ie2_research\` : BizHawk lit ces copies.
+- Les `.lua` et `restart_research.ps1` de `research/scripts/` sont recopiés dans `ie2_research\` : BizHawk et
+  PowerShell lisent ces copies.
 - La ROM de travail des scripts Python se choisit avec `IE2_ROM=fire_en|fire_fr|bliz_en|bliz_fr` (`fire_en` par
   défaut).
 

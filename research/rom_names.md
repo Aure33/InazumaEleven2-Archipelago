@@ -14,6 +14,8 @@ ROM lues (SHA-1 vérifiés) : `fire_en` `e4fc850fb5e574d5cce7b33ea333a4851eaea06
 | `data_iz/script/mrobj.pkh/.pkb` | paquet non compressé, un fichier par carte (n° = code de carte, C7) : u32 nombre + 12 octets, puis fiches de 56 octets ; octet 0 = n° dans la carte, octet 1 = type (3 = coffre), u32 n° de coffre à +0x28 |
 | `data_iz/script/<langue>/mr_mbld.pkh/.pkb` | scripts SSD des cartes, paquet non compressé ; un coffre = boîte `0x4020` puis `0x4021 (4, n° dans la carte, 0, 1)` |
 | `data_iz/script/<langue>/eve.pkh/.pkb`, `evet` | scripts des événements (LZ10) et leurs textes ; texte = u16 n° d'instruction, u16 sorte, u16 taille, u16 rang, texte |
+| `data_iz/logic/<langue>/shop.dat` | 32 u16 par boutique (objets vendus, puis des zéros), dans l'ordre des lignes de `ShopName.dat` (cp932, ligne 0 = « ダミー ») |
+| porte (`mr_mbld`) | `0x4021` à 24 arguments : carte d'arrivée = texte, argument n° 22 = clé exigée (0 = aucune) ; sortie = `0x4027`, carte d'arrivée = texte |
 | `data_iz/logic/games.dat` | fiches de 48 octets ; u16 n° 0 = équipe adverse |
 | `data_iz/logic/<langue>/team.pkh/.pkb` | `.pkh` : u32 n° d'équipe dès `0x30` ; `.pkb` : fiches de 320 octets, nom sur 32 octets |
 | `data_iz/logic/<langue>/command.dat` / `.STR` | fiches de 28 octets, u16 à l'octet 20 = case du nom dans `command.STR` (cases de 32 octets) |
@@ -836,6 +838,96 @@ Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une ca
 | 991 | Stylish bracelet | aucune |
 | 992 | Stamina bar | aucune |
 | 993 | B-Slash | aucune |
+
+## Objets clés et portes
+
+Sources : catégorie `0x0C` d'`item.dat`, coffres, commandes d'inventaire des scripts `eve` (C9), boutiques (`shop.dat`), portes des scripts de carte. Prix = u16 à l'octet 36 d'`item.dat` (**hypothèse**). Aucun objet clé n'est retiré à l'ouverture d'une porte.
+
+### Objets clés utilisés (13)
+
+| N° | Nom | Obtenu | Vérifié par | Retiré par |
+|---|---|---|---|---|
+| 62 | Level 1 card key | coffre 791 (`mr16i12`) | `22092000` |  |
+| 63 | Level 2 card key | coffre 831 (`mr16i19`) | `22092100` |  |
+| 64 | Level 3 card key | **rien trouvé** | `22092200` |  |
+| 65 | Level 4 card key | coffre 901 (`mr16i39`) | `22092250` |  |
+| 77 | Secret warehouse key | boutique G-Mart - Station (`mr02i13`), 6000 | `25021700`<br>`25041720`<br>porte `mr02b10` → `mr02i10` |  |
+| 78 | Lighthouse room key | boutique G-Mart - Station (`mr02i13`), 6000 | porte `mr15i05` → `mr15i06` |  |
+| 88 | Deer crackers | `22020300` |  |  |
+| 91 | Shadow lizard | `25140013` | `25041730`<br>`25042140` |  |
+| 92 | Cloister Strip | `22041000` |  |  |
+| 93 | Memory boots | `22050400` |  | `22050500` |
+| 94 | Secret Scrapbook | `22070500` |  |  |
+| 95 | Mystery pendant | `22050500` |  | `22051200` |
+| 96 | Old pin badge | **rien trouvé** | `25130476` |  |
+
+Sans source trouvée dans la ROM : 64 Level 3 card key, 96 Old pin badge (C21).
+
+### Objets clés jamais utilisés (21)
+
+Ni donnés, ni vérifiés, ni vendus : restes d'IE1. **Ne pas en faire des objets du world.** 66 Mysterious key, 67 Computer room key, 68 Baseball club key, 69 Tennis club key, 70 Athletics club key, 71 Cycling club key, 72 Dojo key, 73 Swimming club key, 74 Gym key, 75 Tower hut key, 76 Gym storeroom key, 81 Club notebook, 82 Racy comic, 83 Strange device, 84 Scrap of manual, 85 Hacking records, 86 Sonny's note, 87 Sonny's documents, 89 Ambrosia, 90 Big boots, 97 Sunglasses.
+
+### Portes fermées à clé (2)
+
+`0x4021` à 24 arguments dont le n° 22 est un objet ; carte d'arrivée = texte de l'instruction. Derrière = coffres des cartes atteintes après la porte sans revenir en arrière.
+
+| Carte | Vers | Clé | Derrière |
+|---|---|---|---|
+| `mr02b10` Warehouse | `mr02i10` Secret Warehouse | 77 Secret warehouse key | 251 Legendary boots, 252 Cross Fire |
+| `mr15i05` Lighthouse GF | `mr15i06` Lighthouse Hut | 78 Lighthouse room key | 961 Mad Express, 962 Legendary gloves, 963 Legendary boots, 964 Strongest bracelet |
+
+### Portes de sécurité de l'institut (4)
+
+Une scène compte la carte ; sans elle : « It's not responding. » ; avec : « Security has been deactivated. » et le bit `256 << (carte − 1)` de la variable `65591`. Carte = celle où le script du chapitre lance la scène. **Derrière = hypothèse** (passages de `CARD_BARRIERS`, C22).
+
+| Carte magnétique | Scène | Carte | Ouvre (hypothèse) | Derrière (hypothèse) |
+|---|---|---|---|---|
+| 1 Level 1 card key | `22092000` | `mr16i10` Laboratory GF | `mr16i10` → `mr16i13` | 801 Prestige points ×750, 811 Bronze shield pendant, 821 B-Lance, 831 Level 2 card key, 861 Double Cyclone |
+| 2 Level 2 card key | `22092100` | `mr16i13` Laboratory 1F | `mr16i13` → `mr16i20` | 841 Wrath boots, 851 Dual Smash, 871 Super water |
+| 3 Level 3 card key | `22092200` | `mr16i20` Laboratory 2F | `mr16i20` → `mr16i30` | 881 Hyper bar, 891 Exotic bracelet, 901 Level 4 card key, 911 Keeper Plus |
+| 4 Level 4 card key | `22092250` | `mr16i33` Laboratory 3F | `mr16i33` → `mr16i06` | aucun |
+
+### Boutiques (35)
+
+`shop.dat` : 32 u16 par boutique, dans l'ordre des lignes de `ShopName.dat` ; comptoir = `0x4021 (8, 400 + n°, 0, 1)` d'un script de carte (le nom de la boutique correspond à celui de la carte). Sans comptoir dans les scripts de carte : ouverte autrement, pas encore cherché.
+
+| N° | Nom | Comptoir | Objets | Objets clés |
+|---|---|---|---|---|
+| 1 | Kool Kit - Inazuma | `mr02i02` | 13 |  |
+| 2 | Kool Kit - Inazuma | `mr02i07` | 13 |  |
+| 3 | G-Mart - Inazuma | `mr02i01` | 6 |  |
+| 4 | G-Mart - Station | `mr02i13` | 16 | Secret warehouse key, Lighthouse room key |
+| 5 | Magic Moves - Nara | `mr09i01` | 21 |  |
+| 6 | G-Mart - Nara | `mr09i02` | 4 |  |
+| 7 | Kool Kit - Nara | `mr09i03` | 7 |  |
+| 8 | Magic Moves - Hokkaido | `mr10i01` | 21 |  |
+| 9 | G-Mart - Hokkaido | `mr10i02` | 6 |  |
+| 10 | Kool Kit - Hokkaido | `mr10i03` | 13 |  |
+| 11 | Magic Moves - Kyoto | `mr11i01` | 19 |  |
+| 12 | G-Mart - Kyoto | `mr11i02` | 6 |  |
+| 13 | Kool Kit - Kyoto | `mr11i03` | 17 |  |
+| 14 | Magic Moves - Ehime | `mr12i01` | 15 |  |
+| 15 | G-Mart - Ehime | `mr12i02` | 8 |  |
+| 16 | Kool Kit - Ehime | `mr12i03` | 16 |  |
+| 17 | Magic Moves - Osaka | `mr13i01` | 16 |  |
+| 18 | G-Mart - Osaka | `mr13i02` | 8 |  |
+| 19 | Kool Kit - Osaka | `mr13i03` | 13 |  |
+| 20 | Magic Moves - Fukuoka | `mr14i01` | 17 |  |
+| 21 | G-Mart - Fukuoka | `mr14i02` | 9 |  |
+| 22 | Kool Kit - Fukuoka | `mr14i03` | 14 |  |
+| 23 | Magic Moves - Okinawa | `mr15i01` | 16 |  |
+| 24 | G-Mart - Okinawa | `mr15i02` | 9 |  |
+| 25 | Kool Kit - Okinawa | `mr15i03` | 15 |  |
+| 26 | Magic Moves - Fuji |  | 17 |  |
+| 27 | G-Mart - Fuji |  | 9 |  |
+| 28 | Kool Kit - Fuji |  | 13 |  |
+| 29 | Super Shop |  | 18 |  |
+| 30 | Kool Kit - Inazuma |  | 13 |  |
+| 31 | Magic Moves - Osaka |  | 16 |  |
+| 32 | G-Mart - Shopping Area |  | 6 |  |
+| 33 | Magic Moves - Station |  | 17 |  |
+| 34 | Magic Moves - Station |  | 17 |  |
+| 35 | G-Mart - Laboratory |  | 9 |  |
 
 ## Cartes
 

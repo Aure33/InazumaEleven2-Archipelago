@@ -41,9 +41,9 @@ et institut de l'Académie Alius, `mr18` caravane, `mr99` Diète.
 4. **Peu d'objets clés servent vraiment** : sur 34, 23 sont des restes d'IE1 (clés des clubs, du dojo, du
    gymnase…) jamais utilisés par les scripts d'IE2.
 
-Ordre d'arrivée des régions, d'après les cartes nommées dans les scènes de chaque chapitre (**hypothèse**, à
-préciser dans #7) : Inazuma (ch. 1), Nara (2), Hokkaido (3), Kyoto et Ehime (4–5), Osaka (6), Fukuoka (7),
-Okinawa (8), retour à Inazuma (9), forêt du Fuji et institut (10), puis un chapitre 11.
+Ordre d'ouverture des régions sur la carte du Japon, d'après les scènes qui les ouvrent (#7, C24) : Tokyo et
+Nara (ch. 2), Hokkaido (3), Kyoto (4), Ehime (5), Osaka (6), Fukuoka (7), Okinawa (8), forêt du Fuji et institut
+(9). Au ch. 1, on circule dans Inazuma par la carte de Tokyo, dont les zones s'ajoutent une à une.
 
 ## 3. Lieux possibles
 
@@ -128,8 +128,8 @@ une version (équipes de rencontre).
 Dans la ROM (jalon M1) :
 1. ~~Situer les 18 coffres n° 921–993 et les 4 cartes à coffres sans script~~ : fait au #5, coffres inutilisés et
    cartes restes (C18) ; `dgntreasure.dat` = butin tiré au hasard du centre d'entraînement.
-2. Dater chaque carte : chapitre d'arrivée de chaque région, forêt « histoire » / « après la fin » (#7). Première
-   datation tirée des scripts au #5 (C17), à vérifier en jeu.
+2. ~~Dater chaque carte~~ : fait au #7 par le graphe des cartes et les ouvertures de zones (C24, C25) ; 38 cartes
+   hors du graphe gardent l'estimation C17. Écarts à vérifier en jeu (D17).
 3. Matchs de l'histoire dans l'ordre, défaites voulues, fin de l'histoire (#8).
 4. ~~Objets de quête et portes (#6)~~ : fait, C20–C23 ; reste à trouver en jeu la source de la Level 3 card key
    et de l'Old pin badge (C21).
@@ -138,4 +138,6 @@ En jeu (jalon M2) :
 1. **Peut-on revenir dans une région déjà visitée ?** (décide si des coffres peuvent être manqués).
 2. Bit d'un coffre, inventaire, étape d'histoire, compteur libre sauvegardé (comme IE1).
    Source de la Level 3 card key ; barrières de l'institut (C22) ; clés du G-Mart de la gare (C20).
+3. Chapitres de C25 qui changent C17 (tour, rivière, hôpital), entrée du phare et du centre d'entraînement,
+   drapeaux de région et de zone en mémoire (D17).
 3. Mêmes adresses dans Firestorm et Blizzard ? Décalage du français ?

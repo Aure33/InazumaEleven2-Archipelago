@@ -93,3 +93,5 @@ mêmes commandes qu'IE1 :
 - Coffres (#5) : faits, C16–C19 de [decisions.md](decisions.md), sections « Coffres » et « Cartes » de [rom_names.md](rom_names.md).
 - Objets clés et portes (#6) : faits, C20–C23 de [decisions.md](decisions.md), section « Objets clés et portes » de
   [rom_names.md](rom_names.md).
+- Cartes, zones et chapitres (#7) : faits, C24–C25 et D17 de [decisions.md](decisions.md), section « Cartes » de
+  [rom_names.md](rom_names.md) (régions, zones, graphe).

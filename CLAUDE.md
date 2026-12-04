@@ -50,8 +50,10 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #6 fait : 2 portes à clé seulement (entrepôt secret, cabane du phare), clés vendues au G-Mart de la gare (C20) ;
     4 portes de sécurité de l'institut ouvertes par les cartes magnétiques (scènes, barrières : hypothèse, C22).
     Progression v1 = 4 cartes + 2 clés (D16). **Level 3 card key et Old pin badge sans source dans la ROM** (C21).
-  - **Suite : jalon M1**, cartes et chapitres (#7 : vérifier en jeu C17, C22, le retour en bus dans une région,
-    la source de la carte n° 3), histoire (#8).
+  - #7 fait : 9 régions et 27 zones de la carte générale, ouvertes par des scènes (C24) ; graphe des 210 cartes et
+    chapitre de chaque carte par le graphe (C25), qui corrige C17 (hôpital et rivière ch. 1, tour ch. 3). Pas de nom
+    anglais de zone dans la ROM. Liste des vérifications en jeu pour M2 : D17.
+  - **Suite : jalon M1**, histoire (#8). Puis M2 : vérifications en jeu (D17, C21, C22), mémoire.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

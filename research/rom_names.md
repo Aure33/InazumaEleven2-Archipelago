@@ -21,6 +21,9 @@ ROM lues (SHA-1 vérifiés) : `fire_en` `e4fc850fb5e574d5cce7b33ea333a4851eaea06
 | `data_iz/logic/<langue>/command.dat` / `.STR` | fiches de 28 octets, u16 à l'octet 20 = case du nom dans `command.STR` (cases de 32 octets) |
 | `data_iz/logic/<langue>/JinmyakuData.dat` | réseau : nœuds terminés par u16 sorte (0 recrue, 2 fin de chapitre), u16 n°, u16 longueur, titre ; puis consignes u8 n°, u8 longueur, texte |
 | scripts `2504xxxx` (arrivée sur une carte) | `0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel affiché sur la mini-carte |
+| `data_iz/logic/<langue>/gmapbase_01–10.dat` | 128 noms japonais (cp932) de 18 octets, n° = case ; `_01` = régions 1–9, `_02` … `_10` = zones de chaque région (n° 13 … 110) |
+| `eve25010100` (carte générale) | un cas `0x600D (2, zone)` par zone, carte d'arrivée = texte de `0x4019`, choisie selon l'étape de l'histoire (variable 65541) |
+| ouvertures (scènes `22CCxxxx`) | `0x2019 (zone)` ajoute une zone (n < 200) ; `0x4054 (1, k, k)` ouvre la région k |
 
 ## Objets
 
@@ -643,7 +646,7 @@ Source : `item.dat`. 610 objets nommés : 273 manuel, 81 crampons, 79 maillot, 5
 
 Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une carte** (fiche `mrobj` reliée à un `0x4021` du script de la carte). Contenu : la paire 0 de la case sur Firestorm, la paire 1 sur Blizzard si elle n'est pas vide (C16) : **10 coffres diffèrent** (colonne Blizzard).
 
-**Chapitre = hypothèse tirée des scripts** (C17) : le plus tôt des chapitres où ses cartes deviennent accessibles (section « Cartes »), à vérifier en jeu (issue #7). Coffres par chapitre : 1 → 38, 2 → 13, 3 → 16, 4 → 10, 5 → 8, 6 → 11, 7 → 7, 8 → 12, 9 → 31, 10 → 7, après la fin → 11.
+**Chapitre = hypothèse tirée des scripts** (C25) : le plus tôt des chapitres où ses cartes deviennent accessibles (section « Cartes »), à vérifier en jeu. Coffres par chapitre : 1 → 40, 2 → 13, 3 → 21, 4 → 10, 5 → 8, 6 → 11, 7 → 7, 8 → 12, 9 → 31, après la fin → 11.
 
 | Coffre | Contenu | Blizzard | Cartes | Région | Chapitre |
 |---|---|---|---|---|---|
@@ -660,22 +663,22 @@ Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une ca
 | 22 | Hyper bar |  | `mr07b03` New Raimon | Inazuma Town | 9 |
 | 23 | Fine veggies |  | `mr07b03` New Raimon | Inazuma Town | 9 |
 | 24 | Fine veggies |  | `mr07b03` New Raimon | Inazuma Town | 9 |
-| 31 | Milk |  | `mr01b07` Inazuma Hospital | Inazuma Town | 10 |
-| 32 | Rice ball |  | `mr01b07` Inazuma Hospital | Inazuma Town | 10 |
-| 33 | Prestige points ×15 |  | `mr01b07` Inazuma Hospital | Inazuma Town | 10 |
+| 31 | Milk |  | `mr01b07` Inazuma Hospital | Inazuma Town | 1 |
+| 32 | Rice ball |  | `mr01b07` Inazuma Hospital | Inazuma Town | 1 |
+| 33 | Prestige points ×15 |  | `mr01b07` Inazuma Hospital | Inazuma Town | 1 |
 | 41 | Fresh boots |  | `mr07i01` Governor's Bunker | Inazuma Town | 1 |
 | 61 | Rice ball |  | `mr07i03` Hospital 1F | Inazuma Town | 1 |
 | 62 | Friendship points ×10 |  | `mr07i03` Hospital 1F | Inazuma Town | 1 |
-| 91 | Dirty bracelet |  | `mr01i29` Hospital Reception | Inazuma Town | 10 |
-| 101 | Thermo boots | Titanium bracelet | `mr02b02` Tower | Inazuma Town | 1 |
-| 102 | Prestige points ×150 |  | `mr02b02` Tower | Inazuma Town | 1 |
-| 103 | Cookie bar |  | `mr02b02` Tower | Inazuma Town | 1 |
+| 91 | Dirty bracelet |  | `mr01i29` Hospital Reception | Inazuma Town | 1 |
+| 101 | Thermo boots | Titanium bracelet | `mr02b02` Tower | Inazuma Town | 3 |
+| 102 | Prestige points ×150 |  | `mr02b02` Tower | Inazuma Town | 3 |
+| 103 | Cookie bar |  | `mr02b02` Tower | Inazuma Town | 3 |
 | 111 | Rice ball |  | `mr02b03` River Bank Pitch | Inazuma Town | 1 |
 | 112 | Milk |  | `mr02b03` River Bank Pitch | Inazuma Town | 1 |
 | 113 | Cookie bar |  | `mr02b03` River Bank Pitch | Inazuma Town | 1 |
-| 121 | Rice ball |  | `mr02b04` River Bank | Inazuma Town | 10 |
-| 122 | Fresh boots |  | `mr02b04` River Bank | Inazuma Town | 10 |
-| 123 | Mineral water |  | `mr02b04` River Bank | Inazuma Town | 10 |
+| 121 | Rice ball |  | `mr02b04` River Bank | Inazuma Town | 1 |
+| 122 | Fresh boots |  | `mr02b04` River Bank | Inazuma Town | 1 |
+| 123 | Mineral water |  | `mr02b04` River Bank | Inazuma Town | 1 |
 | 131 | Milk |  | `mr02b05` Mark's Street | Inazuma Town | 1 |
 | 132 | Rice ball |  | `mr02b05` Mark's Street | Inazuma Town | 1 |
 | 141 | Sports drink |  | `mr02b07` Inazuma Station | Inazuma Town | 1 |
@@ -689,8 +692,8 @@ Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une ca
 | 241 | Defence Plus |  | `mr02i08` Maid Café | Inazuma Town | 1 |
 | 251 | Legendary boots |  | `mr02i10` Secret Warehouse | Inazuma Town | 1 |
 | 252 | Cross Fire | Cross Fire (objet n° 737 ; Firestorm n° 750) | `mr02i10` Secret Warehouse | Inazuma Town | 1 |
-| 261 | B-Right wing |  | `mr02i11` Tower Hut | Inazuma Town | 1 |
-| 262 | Prestige points ×50 |  | `mr02i11` Tower Hut | Inazuma Town | 1 |
+| 261 | B-Right wing |  | `mr02i11` Tower Hut | Inazuma Town | 3 |
+| 262 | Prestige points ×50 |  | `mr02i11` Tower Hut | Inazuma Town | 3 |
 | 271 | Dark Whirlwind | Double Touch | `mr03b01` Royal Academy | Inazuma Town | 1 |
 | 291 | Mineral water |  | `mr08b01` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town | 1 |
 | 292 | Prestige points ×30 |  | `mr08b01` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town | 1 |
@@ -931,194 +934,278 @@ Une scène compte la carte ; sans elle : « It's not responding. » ; avec : « 
 
 ## Cartes
 
-Noms officiels de la mini-carte (scripts d'arrivée `2504xxxx`, `0x4037`). 182 cartes nommées. Cartes à coffres sans nom : aucune.
+Sources : `logic/<langue>/gmapbase_01–10.dat` (noms japonais des régions et des zones), script de la carte générale `eve25010100` (carte d'arrivée de chaque zone), scènes `22CCxxxx` (ouvertures, C24–C25), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les zones (images) : nom de région = traduction de Claude (`REGIONS`) ; pour une zone, on donne le nom officiel de sa 1re carte d'arrivée.
 
-Chapitre d'accès (**hypothèse**, C17) : celui de la région (chapitre où les scènes `22CCxxxx` citent le plus ses cartes), ou la 1re citation de la carte si toutes sont plus tardives ; « après la fin » pour les cartes « クリア後 » de `SCRIPTINFOMAP.TXT`.
+### Régions (carte du Japon)
 
-| Carte | Région | Nom (EN) | Nom (FR) | Chapitre | Coffres |
-|---|---|---|---|---|---|
-| `mr01b07` | Inazuma Town | Inazuma Hospital | Hôpital Inazuma | 10 | 3 |
-| `mr01i27` | Inazuma Town | Hospital 2F | Hôpital 2e étage | 1 |  |
-| `mr01i29` | Inazuma Town | Hospital Reception | Hall de l'hôpital | 10 | 1 |
-| `mr02b02` | Inazuma Town | Tower | Tour | 1 | 3 |
-| `mr02b03` | Inazuma Town | River Bank Pitch | Terrain de la rivière | 1 | 3 |
-| `mr02b04` | Inazuma Town | River Bank | Rivière | 10 | 3 |
-| `mr02b05` | Inazuma Town | Mark's Street | Résidences | 1 | 2 |
-| `mr02b07` | Inazuma Town | Inazuma Station | Place de la gare | 1 | 3 |
-| `mr02b08` | Inazuma Town | Shopping Area | Rue commerçante | 1 | 3 |
-| `mr02b09` | Inazuma Town | Shopping Arcade | Arcades | 1 |  |
-| `mr02b10` | Inazuma Town | Warehouse | Hangar | 1 |  |
-| `mr02b11` | Inazuma Town | Entertainment Alley | Ruelle com. | 1 | 1 |
-| `mr02b12` | Inazuma Town | Shopping Area Pitch | Terrain rue com. | 1 |  |
-| `mr02b13` | Inazuma Town | Tower Top | Etage de la tour | 9 |  |
-| `mr02i01` | Inazuma Town | G-Mart | Goal-Marché | 1 |  |
-| `mr02i02` | Inazuma Town | Kool Kit | L'Etoffe des héros | 1 |  |
-| `mr02i03` | Inazuma Town | Chemist | Pharmacie rue com. | 1 |  |
-| `mr02i04` | Inazuma Town | Model Shop | Modélisme | 1 |  |
-| `mr02i05` | Inazuma Town | Rai Rai Noodles | Nouilles Rai Rai | 1 | 1 |
-| `mr02i06` | Inazuma Town | Game Shop | Magasin de jeux | 1 |  |
-| `mr02i07` | Inazuma Town | Kool Kit | L'Etoffe des héros | 1 |  |
-| `mr02i08` | Inazuma Town | Maid Café | RAI@CAFE | 1 | 1 |
-| `mr02i09` | Inazuma Town | Computer Room | Salle d'info. |  |  |
-| `mr02i10` | Inazuma Town | Secret Warehouse | Hangar secret | 1 | 2 |
-| `mr02i11` | Inazuma Town | Tower Hut | Cabane de la tour | 1 | 2 |
-| `mr02i12` | Inazuma Town | Mark's House | Maison de Mark | 1 |  |
-| `mr02i13` | Inazuma Town | G-Mart | Goal-Marché | 1 |  |
-| `mr02i14` | Inazuma Town | Chemist | Pharmacie de la gare | 1 |  |
-| `mr02i99` | Inazuma Town | Magic Moves | Footech |  |  |
-| `mr03b01` | Inazuma Town | Royal Academy | Couloir Roy. Ac. | 1 | 1 |
-| `mr03i01` | Inazuma Town | Royal Academy Gate | Royal Academy | 5 |  |
-| `mr07b01` | Inazuma Town | Raimon Gate | Cour du collège | 1 | 5 |
-| `mr07b02` | Inazuma Town | Raimon Club Room | Club de foot | 1 | 4 |
-| `mr07b03` | Inazuma Town | New Raimon | Cour du collège | 9 | 4 |
-| `mr07b04` | Inazuma Town | Raimon Gate | Cour du collège | 1 | 5 |
-| `mr07b05` | Inazuma Town | Raimon Club Room | Club de foot | 1 | 4 |
-| `mr07i01` | Inazuma Town | Governor's Bunker | Abri du directeur | 1 | 1 |
-| `mr07i02` | Inazuma Town | Mark's Room | Chambre de Mark | 1 |  |
-| `mr07i03` | Inazuma Town | Hospital 1F | Hôpital 1er étage | 1 | 2 |
-| `mr07i06` | Inazuma Town | Outside Bunker | Entrée abri | 1 |  |
-| `mr08b01` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 1 | 4 |
-| `mr08b02` | Inazuma Town | Umbrella Junior High | Collège Umbrella |  |  |
-| `mr08b03` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 1 | 3 |
-| `mr09b01` | Nara | Deer Park | Parc Deerfield | 2 | 3 |
-| `mr09b02` | Nara | Deer Park - Statue | Statue du daim | 2 | 2 |
-| `mr09b03` | Nara | Nara - East | Nara - Est | 2 | 2 |
-| `mr09b04` | Nara | Nara - West | Nara - Ouest | 2 | 1 |
-| `mr09b05` | Nara | Deer TV Entrance | Entrée Deer TV | 2 | 3 |
-| `mr09i01` | Nara | Magic Moves | Footech | 2 |  |
-| `mr09i02` | Nara | G-Mart | Goal-Marché | 2 |  |
-| `mr09i03` | Nara | Kool Kit | L'Etoffe des héros | 2 |  |
-| `mr09i04` | Nara | Deer TV Roof | Toit de Deer TV | 2 | 1 |
-| `mr09i05` | Nara | Deer TV Lobby | Hall de Deer TV | 2 | 1 |
-| `mr10b01` | Hokkaido | Alpine - School | Collège Alpin | 3 | 3 |
-| `mr10b02` | Hokkaido | Alpine - Pitch | Terrain Alpin | 3 | 2 |
-| `mr10b03` | Hokkaido | Snowy Street - East | Hokkaïdo - Est | 3 | 4 |
-| `mr10b04` | Hokkaido | Snowy Street - West | Hokkaïdo - Ouest | 3 | 2 |
-| `mr10b05` | Hokkaido | Northern Ridge | Pic du Nord | 3 | 3 |
-| `mr10b06` | Hokkaido | Northern Ridge | Pic du Nord | 3 |  |
-| `mr10b07` | Hokkaido | Northern Ridge | Pic du Nord | 3 | 2 |
-| `mr10b08` | Hokkaido | Northern Ridge | Pic du Nord | 3 |  |
-| `mr10i01` | Hokkaido | Magic Moves | Footech | 3 |  |
-| `mr10i02` | Hokkaido | G-Mart | Goal-Marché | 3 |  |
-| `mr10i03` | Hokkaido | Kool Kit | L'Etoffe des héros | 3 |  |
-| `mr11b01` | Kyoto | Cloister Entrance | Entrée Cloître | 4 | 1 |
-| `mr11b02` | Kyoto | Cloister | Collège Cloître | 4 | 4 |
-| `mr11b03` | Kyoto | Kyoto - Main Street | Kyoto - Grand-rue | 4 | 2 |
-| `mr11b04` | Kyoto | Kyoto - East Street | Kyoto - Rue est | 4 | 2 |
-| `mr11b05` | Kyoto | Kyoto - West Street | Kyoto - Rue ouest | 4 | 1 |
-| `mr11i01` | Kyoto | Magic Moves | Footech | 4 |  |
-| `mr11i02` | Kyoto | G-Mart | Goal-Marché | 4 |  |
-| `mr11i03` | Kyoto | Kool Kit | L'Etoffe des héros | 4 |  |
-| `mr12b02` | Ehime | Docks | Quais | 5 | 3 |
-| `mr12b03` | Ehime | Ehime - West Street | Ehime - Rue ouest | 5 | 2 |
-| `mr12b04` | Ehime | Ehime - East Street | Ehime - Rue est | 5 | 2 |
-| `mr12b05` | Ehime | Royal Academy Rdx. | Nouvelle Royal Ac. | 5 | 1 |
-| `mr12b06` | Ehime | Docks | Quais | 5 | 3 |
-| `mr12i01` | Ehime | Magic Moves | Footech | 5 |  |
-| `mr12i02` | Ehime | G-Mart | Goal-Marché | 5 |  |
-| `mr12i03` | Ehime | Kool Kit | L'Etoffe des héros | 5 |  |
-| `mr13b01` | Osaka | Entrance | Entrée du parc | 6 | 1 |
-| `mr13b02` | Osaka | Naniwa Land Plaza | Place d'Osaka Land | 6 | 2 |
-| `mr13b03` | Osaka | Naniwa Land Ride | Attractions | 6 | 3 |
-| `mr13b04` | Osaka | Osaka | Osaka | 6 | 2 |
-| `mr13b05` | Osaka | Shopping Area | Rue commerçante | 6 | 2 |
-| `mr13i01` | Osaka | Magic Moves | Footech | 6 |  |
-| `mr13i02` | Osaka | G-Mart | Goal-Marché | 6 |  |
-| `mr13i03` | Osaka | Kool Kit | L'Etoffe des héros | 6 |  |
-| `mr13i04` | Osaka | Pancake Café | Crêperie Hartland | 6 |  |
-| `mr13i05` | Osaka | Haunted House Rear | Maison hantée | 6 | 1 |
-| `mr14b01` | Fukuoka | Fauxshore | Collège Fauxshore | 7 | 2 |
-| `mr14b02` | Fukuoka | Downtown Fukuoka | Fukuoka - Centre | 7 | 2 |
-| `mr14b03` | Fukuoka | Old Park | Vieux parc | 7 | 3 |
-| `mr14i01` | Fukuoka | Magic Moves | Footech | 7 |  |
-| `mr14i02` | Fukuoka | G-Mart | Goal-Marché | 7 |  |
-| `mr14i03` | Fukuoka | Kool Kit | L'Etoffe des héros | 7 |  |
-| `mr15b01` | Okinawa | Mary Times | Mary Times Memorial | 8 | 3 |
-| `mr15b03` | Okinawa | Okinawa | Okinawa | 8 | 4 |
-| `mr15b04` | Okinawa | Lighthouse Top | Etage du phare | 8 | 1 |
-| `mr15i01` | Okinawa | Magic Moves | Footech | 8 |  |
-| `mr15i02` | Okinawa | G-Mart | Goal-Marché | 8 |  |
-| `mr15i03` | Okinawa | Kool Kit | L'Etoffe des héros | 8 |  |
-| `mr15i05` | Okinawa | Lighthouse GF | Phare rdc | 8 |  |
-| `mr15i06` | Okinawa | Lighthouse Hut | Cabane du phare | 8 | 4 |
-| `mr16b01` | Fuji Forest | Forest Entrance | Entrée de la forêt | 9 | 2 |
-| `mr16b02` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b03` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b04` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b05` | Fuji Forest | Road To Lab | Route du complexe | 9 | 1 |
-| `mr16b06` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b07` | Fuji Forest | Road To Lab | Route du complexe | 9 | 1 |
-| `mr16b08` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b09` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b10` | Fuji Forest | Road To Lab | Route du complexe | 9 | 1 |
-| `mr16b11` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b12` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b13` | Fuji Forest | Road To Lab | Route du complexe | 9 | 1 |
-| `mr16b14` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b15` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b16` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b17` | Fuji Forest | Road To Lab | Route du complexe | 9 | 2 |
-| `mr16b18` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b19` | Fuji Forest | Road To Lab | Route du complexe | 9 |  |
-| `mr16b20` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b21` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b22` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 1 |
-| `mr16b23` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b24` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 2 |
-| `mr16b25` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b26` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b27` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b28` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 1 |
-| `mr16b29` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b30` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 1 |
-| `mr16b31` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b32` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 2 |
-| `mr16b33` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b34` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b35` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b36` | Fuji Forest | Forest Maze | Sentier perdu | après la fin | 1 |
-| `mr16b37` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b38` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b39` | Fuji Forest | Forest Maze | Sentier perdu | après la fin |  |
-| `mr16b40` | Fuji Forest | Deep Forest Cave | Grotte de la forêt | après la fin | 3 |
-| `mr16b99` | Fuji Forest | Forest Entrance | Entrée de la forêt |  |  |
-| `mr16i05` | Fuji Forest | Alius Crystal Room | Pièce de la pierre | 9 | 1 |
-| `mr16i06` | Fuji Forest | Alius Academy Pitch | Terrain du complexe | 9 |  |
-| `mr16i07` | Fuji Forest | Laboratory Car Park | Parking du complexe | 9 | 2 |
-| `mr16i09` | Fuji Forest | Alius Crystal Room | Pièce de la pierre | 9 | 2 |
-| `mr16i10` | Fuji Forest | Laboratory GF | Complexe rdc | 9 | 1 |
-| `mr16i11` | Fuji Forest | Laboratory GF | Complexe rdc | 9 |  |
-| `mr16i12` | Fuji Forest | Laboratory GF | Complexe rdc | 9 | 1 |
-| `mr16i13` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 | 1 |
-| `mr16i14` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 |  |
-| `mr16i15` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 |  |
-| `mr16i16` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 |  |
-| `mr16i17` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 | 1 |
-| `mr16i18` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 | 1 |
-| `mr16i19` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 9 | 1 |
-| `mr16i20` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 | 1 |
-| `mr16i21` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i22` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i23` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i24` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i25` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i26` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 |  |
-| `mr16i27` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 | 1 |
-| `mr16i28` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 | 1 |
-| `mr16i29` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 9 | 1 |
-| `mr16i30` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 | 1 |
-| `mr16i31` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i32` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i33` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i34` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i35` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i36` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i37` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 |  |
-| `mr16i38` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 | 1 |
-| `mr16i39` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 | 1 |
-| `mr16i40` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 9 | 1 |
-| `mr17d00` | ? | Training Facility | Centre d'entr. Osaka | 6 |  |
-| `mr99i03` | Tokyo (Diet) | Inazuma Bus | Caravane Inazuma | 9 |  |
+Ouverte par `0x4054 (1, k, k)` dans une scène. Tokyo est la région de départ.
+
+| N° | Nom (JP) | Région | Ouverte par | Chapitre |
+|---|---|---|---|---|
+| 1 | 東京 | Inazuma Town | `22020100` | 2 |
+| 2 | 奈良 | Nara | `22020130` | 2 |
+| 3 | 北海道 | Hokkaido | `22030150`, `22030170` | 3 |
+| 4 | 京都 | Kyoto | `22040150`, `22040170` | 4 |
+| 5 | 愛媛 | Ehime | `22050110` | 5 |
+| 6 | 大阪 | Osaka | `22060200` | 6 |
+| 7 | 福岡 | Fukuoka | `22070150` | 7 |
+| 8 | 沖縄 | Okinawa | `22080150` | 8 |
+| 9 | 富士 | Fuji Forest | `22091100` | 9 |
+
+### Zones de la carte générale
+
+Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui l'ajoute (`0x2019`), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de l'histoire (variable 65541).
+
+| Zone | Région | Nom (JP) | 1re arrivée (EN) | Cartes d'arrivée | Ajoutée par | Chapitre | Cartes atteintes | Coffres |
+|---|---|---|---|---|---|---|---|---|
+| 13 | 1 | 雷門中学 | Raimon Gate | `mr07b01`, `mr07b04` (étape ≥ 11300), `mr07b03` (étape ≥ 90300) | aucune | 1 | 11 | 20 |
+| 14 | 1 | 鉄塔 | Tower | `mr02b02` | `22031100` | 3 | 4 | 5 |
+| 15 | 1 | 河川敷 | River Bank | `mr02b04` | aucune | 1 | 2 | 6 |
+| 16 | 1 | 商店街 | Shopping Area | `mr02b08` | aucune | 1 | 18 | 9 |
+| 17 | 1 | 住宅街 | Mark's Street | `mr02b05` | aucune | 1 | 3 | 2 |
+| 18 | 1 | 駅前 | Inazuma Station | `mr02b07` | `22011300` | 1 | 5 | 3 |
+| 19 | 1 | 帝国学園 | Royal Academy | `mr03b01` | aucune | 1 | 2 | 1 |
+| 20 | 1 | 傘美野 | Umbrella Junior High | `mr08b01`, `mr08b03` (étape ≥ 11300) | `22010900` | 1 | 3 | 4 |
+| 21 | 1 | ダミーＢ | Inazuma Hospital | `mr01b07` | `22011200` | 1 | 4 | 6 |
+| 25 | 2 | シカ公園 | Deer Park | `mr09b01` | `22020400` | 2 | 7 | 8 |
+| 26 | 2 | 奈良市街地 | Nara - East | `mr09b03` | `22020130` | 2 | 7 | 8 |
+| 27 | 2 | ＴＶ局 | Deer TV Entrance | `mr09b05` | `22020550` | 2 | 3 | 5 |
+| 37 | 3 | 白恋中 | Alpine - School | `mr10b01` | `22030700` | 3 | 6 | 10 |
+| 38 | 3 | 大雪原 | Northern Ridge | `mr10b05` | `22030300` | 3 | 6 | 10 |
+| 39 | 3 | 北海道市街地 | Snowy Street - East | `mr10b03` | `22030150`, `22030170` | 3 | 5 | 6 |
+| 49 | 4 | 漫遊寺中 | Cloister Entrance | `mr11b01` | `22040200` | 4 | 2 | 5 |
+| 50 | 4 | 京都市街地 | Kyoto - Main Street | `mr11b03` | aucune | 4 | 6 | 5 |
+| 61 | 5 | 埠頭 | Docks | `mr12b02` (étape ≥ 51100), `mr12b06` (étape ≥ 60000) | `22050500` | 5 | 3 | 4 |
+| 62 | 5 | 愛媛市街地 | Ehime - West Street | `mr12b03` | aucune | 5 | 5 | 4 |
+| 73 | 6 | ナニワランド | Entrance | `mr13b01` | `22060350` | 6 | 4 | 7 |
+| 74 | 6 | 大阪市街地 | Osaka | `mr13b04` | aucune | 6 | 6 | 4 |
+| 85 | 7 | 陽花戸中 | Fauxshore | `mr14b01` | `22070310` | 7 | 1 | 2 |
+| 86 | 7 | 福岡市街地 | Downtown Fukuoka | `mr14b02` | aucune | 7 | 5 | 5 |
+| 97 | 8 | 大海原中 | Mary Times | `mr15b01` | aucune | 8 | 1 | 3 |
+| 98 | 8 | 沖縄市街地 | Okinawa | `mr15b03` | aucune | 8 | 4 | 4 |
+| 109 | 9 | 星の使徒研究施設 | Laboratory Car Park | `mr16i07` | `22091700` | 9 | 33 | 16 |
+| 110 | 9 | 富士樹海 | Forest Entrance | `mr16b01`, `mr99i03` | `22091100` | 9 | 42 | 19 |
+
+### Graphe des cartes
+
+210 cartes ont un script. Noms officiels de la mini-carte (scripts d'arrivée `2504xxxx`, `0x4037`) : 178 cartes nommées. Liens = sorties `0x4027` et portes `0x4021` (🔑 = clé exigée). **Chapitre (graphe)** = la plus tôt des zones qui atteignent la carte sans clé, ou chapitre de la porte à clé ; « après la fin » pour les cartes « クリア後 » de `SCRIPTINFOMAP.TXT`. **Chapitre (C17)** = l'ancienne estimation par les mentions des scènes, gardée pour les cartes que le graphe n'atteint pas. Le chapitre des coffres prend le graphe, sinon C17.
+
+| Carte | Région | Nom (EN) | Nom (FR) | Zones | Chapitre (graphe) | Chapitre (C17) | Coffres | Liens |
+|---|---|---|---|---|---|---|---|---|
+| `mr01b07` | Inazuma Town | Inazuma Hospital | Hôpital Inazuma | 13, 21 | 1 | 10 | 3 | `mr01i29` |
+| `mr01b52` | Inazuma Town |  |  |  |  | 1 |  | `mr01i01`, `mr02b02`, `mr01b04`, `mr01i11`, `mr01b06`, `mr01i02`, `mr01b91`, `mr01i08`, `mr05d00` |
+| `mr01i27` | Inazuma Town | Hospital 2F | Hôpital 2e étage | 13, 21 | 1 | 1 |  | `mr07i03` |
+| `mr01i29` | Inazuma Town | Hospital Reception | Hall de l'hôpital | 13, 21 | 1 | 10 | 1 | `mr01b07`, `mr07i03` |
+| `mr02b02` | Inazuma Town | Tower | Tour | 14 | 3 | 1 | 3 | `mr01i02`, `mr02b13`, `mr02i11` |
+| `mr02b03` | Inazuma Town | River Bank Pitch | Terrain de la rivière | 15 | 1 | 1 | 3 | `mr02b04` |
+| `mr02b04` | Inazuma Town | River Bank | Rivière | 15 | 1 | 10 | 3 | `mr02b03` |
+| `mr02b05` | Inazuma Town | Mark's Street | Résidences | 17 | 1 | 1 | 2 | `mr02i12` |
+| `mr02b07` | Inazuma Town | Inazuma Station | Place de la gare | 16, 18 | 1 | 1 | 3 | `mr06b01`, `mr02i14`, `mr04b01`, `mr02i13` |
+| `mr02b08` | Inazuma Town | Shopping Area | Rue commerçante | 16 | 1 | 1 | 3 | `mr02b09`, `mr02b11`, `mr02i03`, `mr02i01`, `mr02i04`, `mr02i02`, `mr02i08` |
+| `mr02b09` | Inazuma Town | Shopping Arcade | Arcades | 16 | 1 | 1 |  | `mr02b08`, `mr02b07`, `mr02b10`, `mr02i05`, `mr02i06`, `mr02i07` |
+| `mr02b10` | Inazuma Town | Warehouse | Hangar | 16 | 1 | 1 |  | `mr02b09`, `mr02i10` 🔑77 |
+| `mr02b11` | Inazuma Town | Entertainment Alley | Ruelle com. | 16 | 1 | 1 | 1 | `mr02b08`, `mr02b12` |
+| `mr02b12` | Inazuma Town | Shopping Area Pitch | Terrain rue com. | 16 | 1 | 1 |  | `mr02b11` |
+| `mr02b13` | Inazuma Town | Tower Top | Etage de la tour | 14 | 3 | 9 |  | `mr02b02` |
+| `mr02b91` | Inazuma Town |  |  |  |  | 1 |  | `mr01i02`, `mr02b92`, `mr02i11` |
+| `mr02b92` | Inazuma Town |  |  |  |  | 1 |  | `mr02b91` |
+| `mr02i01` | Inazuma Town | G-Mart | Goal-Marché | 16 | 1 | 1 |  | `mr02b08` |
+| `mr02i02` | Inazuma Town | Kool Kit | L'Etoffe des héros | 16 | 1 | 1 |  | `mr02b08` |
+| `mr02i03` | Inazuma Town | Chemist | Pharmacie rue com. | 16 | 1 | 1 |  | `mr02b08` |
+| `mr02i04` | Inazuma Town | Model Shop | Modélisme | 16 | 1 | 1 |  | `mr02b08` |
+| `mr02i05` | Inazuma Town | Rai Rai Noodles | Nouilles Rai Rai | 16 | 1 | 1 | 1 | `mr02b09` |
+| `mr02i06` | Inazuma Town | Game Shop | Magasin de jeux | 16 | 1 | 1 |  | `mr02b09` |
+| `mr02i07` | Inazuma Town | Kool Kit | L'Etoffe des héros | 16 | 1 | 1 |  | `mr02b09` |
+| `mr02i08` | Inazuma Town | Maid Café | RAI@CAFE | 16 | 1 | 1 | 1 | `mr02b08` |
+| `mr02i10` | Inazuma Town | Secret Warehouse | Hangar secret |  | 1 | 1 | 2 | `mr02b10` |
+| `mr02i11` | Inazuma Town | Tower Hut | Cabane de la tour | 14 | 3 | 1 | 2 | `mr02b02` |
+| `mr02i12` | Inazuma Town | Mark's House | Maison de Mark | 17 | 1 | 1 |  | `mr02b05`, `mr07i02` |
+| `mr02i13` | Inazuma Town | G-Mart | Goal-Marché | 16, 18 | 1 | 1 |  | `mr02b07` |
+| `mr02i14` | Inazuma Town | Chemist | Pharmacie de la gare | 16, 18 | 1 | 1 |  | `mr02b07` |
+| `mr03b01` | Inazuma Town | Royal Academy | Couloir Roy. Ac. | 19 | 1 | 1 | 1 | `mr03i01` |
+| `mr03i01` | Inazuma Town | Royal Academy Gate | Royal Academy | 19 | 1 | 5 |  | `mr03b01` |
+| `mr07b01` | Inazuma Town | Raimon Gate | Cour du collège | 13 | 1 | 1 | 5 | `mr07b02` |
+| `mr07b02` | Inazuma Town | Raimon Club Room | Club de foot | 13 | 1 | 1 | 4 | `mr07b01`, `mr07i06`, `mr01b07` |
+| `mr07b03` | Inazuma Town | New Raimon | Cour du collège | 13 | 9 | 9 | 4 |  |
+| `mr07b04` | Inazuma Town | Raimon Gate | Cour du collège | 13 | 1 | 1 | 5 | `mr07b05` |
+| `mr07b05` | Inazuma Town | Raimon Club Room | Club de foot | 13 | 1 | 1 | 4 | `mr07b04`, `mr07i06` |
+| `mr07i01` | Inazuma Town | Governor's Bunker | Abri du directeur | 13 | 1 | 1 | 1 | `mr07i06` |
+| `mr07i02` | Inazuma Town | Mark's Room | Chambre de Mark | 17 | 1 | 1 |  | `mr02i12` |
+| `mr07i03` | Inazuma Town | Hospital 1F | Hôpital 1er étage | 13, 21 | 1 | 1 | 2 | `mr01i29`, `mr01i27` |
+| `mr07i06` | Inazuma Town | Outside Bunker | Entrée abri | 13 | 1 | 1 |  | `mr07i01` |
+| `mr08b01` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 20 | 1 | 1 | 4 | `mr00b01` |
+| `mr08b03` | Inazuma Town | Umbrella Junior High | Collège Umbrella | 20 | 1 | 1 | 3 |  |
+| `mr09b01` | Nara | Deer Park | Parc Deerfield | 25, 26 | 2 | 2 | 3 | `mr09b02`, `mr09b04` |
+| `mr09b02` | Nara | Deer Park - Statue | Statue du daim | 25, 26 | 2 | 2 | 2 | `mr09b01` |
+| `mr09b03` | Nara | Nara - East | Nara - Est | 25, 26 | 2 | 2 | 2 | `mr09b04`, `mr09i01`, `mr09i03` |
+| `mr09b04` | Nara | Nara - West | Nara - Ouest | 25, 26 | 2 | 2 | 1 | `mr09b03`, `mr09b01`, `mr09i02` |
+| `mr09b05` | Nara | Deer TV Entrance | Entrée Deer TV | 27 | 2 | 2 | 3 | `mr09i05` |
+| `mr09b06` | Nara |  |  |  |  | 2 |  |  |
+| `mr09i01` | Nara | Magic Moves | Footech | 25, 26 | 2 | 2 |  | `mr09b03` |
+| `mr09i02` | Nara | G-Mart | Goal-Marché | 25, 26 | 2 | 2 |  | `mr09b04` |
+| `mr09i03` | Nara | Kool Kit | L'Etoffe des héros | 25, 26 | 2 | 2 |  | `mr09b03` |
+| `mr09i04` | Nara | Deer TV Roof | Toit de Deer TV | 27 | 2 | 2 | 1 | `mr09i05` |
+| `mr09i05` | Nara | Deer TV Lobby | Hall de Deer TV | 27 | 2 | 2 | 1 | `mr09b05`, `mr09i04` |
+| `mr10b01` | Hokkaido | Alpine - School | Collège Alpin | 37, 38 | 3 | 3 | 3 | `mr10b02` |
+| `mr10b02` | Hokkaido | Alpine - Pitch | Terrain Alpin | 37, 38 | 3 | 3 | 2 | `mr10b01`, `mr10b08` |
+| `mr10b03` | Hokkaido | Snowy Street - East | Hokkaïdo - Est | 39 | 3 | 3 | 4 | `mr10b04`, `mr10i01`, `mr10i02`, `mr10i03` |
+| `mr10b04` | Hokkaido | Snowy Street - West | Hokkaïdo - Ouest | 39 | 3 | 3 | 2 | `mr10b03` |
+| `mr10b05` | Hokkaido | Northern Ridge | Pic du Nord | 37, 38 | 3 | 3 | 3 | `mr10b06` |
+| `mr10b06` | Hokkaido | Northern Ridge | Pic du Nord | 37, 38 | 3 | 3 |  | `mr10b05`, `mr10b07` |
+| `mr10b07` | Hokkaido | Northern Ridge | Pic du Nord | 37, 38 | 3 | 3 | 2 | `mr10b06`, `mr10b08` |
+| `mr10b08` | Hokkaido | Northern Ridge | Pic du Nord | 37, 38 | 3 | 3 |  | `mr10b02`, `mr10b07` |
+| `mr10i01` | Hokkaido | Magic Moves | Footech | 39 | 3 | 3 |  | `mr10b03` |
+| `mr10i02` | Hokkaido | G-Mart | Goal-Marché | 39 | 3 | 3 |  | `mr10b03` |
+| `mr10i03` | Hokkaido | Kool Kit | L'Etoffe des héros | 39 | 3 | 3 |  | `mr10b03` |
+| `mr11b01` | Kyoto | Cloister Entrance | Entrée Cloître | 49 | 4 | 4 | 1 | `mr11b02` |
+| `mr11b02` | Kyoto | Cloister | Collège Cloître | 49 | 4 | 4 | 4 | `mr11b01` |
+| `mr11b03` | Kyoto | Kyoto - Main Street | Kyoto - Grand-rue | 50 | 4 | 4 | 2 | `mr11b04`, `mr11i03`, `mr11b05`, `mr11i02` |
+| `mr11b04` | Kyoto | Kyoto - East Street | Kyoto - Rue est | 50 | 4 | 4 | 2 | `mr11b03`, `mr11i01` |
+| `mr11b05` | Kyoto | Kyoto - West Street | Kyoto - Rue ouest | 50 | 4 | 4 | 1 | `mr11b03` |
+| `mr11i01` | Kyoto | Magic Moves | Footech | 50 | 4 | 4 |  | `mr11b04` |
+| `mr11i02` | Kyoto | G-Mart | Goal-Marché | 50 | 4 | 4 |  | `mr11b03` |
+| `mr11i03` | Kyoto | Kool Kit | L'Etoffe des héros | 50 | 4 | 4 |  | `mr11b03` |
+| `mr12b02` | Ehime | Docks | Quais | 61 | 5 | 5 | 3 | `mr12b05` |
+| `mr12b03` | Ehime | Ehime - West Street | Ehime - Rue ouest | 62 | 5 | 5 | 2 | `mr12b04`, `mr12i01`, `mr12i02` |
+| `mr12b04` | Ehime | Ehime - East Street | Ehime - Rue est | 62 | 5 | 5 | 2 | `mr12b03`, `mr12i03` |
+| `mr12b05` | Ehime | Royal Academy Rdx. | Nouvelle Royal Ac. | 61 | 5 | 5 | 1 | `mr12b02` |
+| `mr12b06` | Ehime | Docks | Quais | 61 | 6 | 5 | 3 |  |
+| `mr12i01` | Ehime | Magic Moves | Footech | 62 | 5 | 5 |  | `mr12b03` |
+| `mr12i02` | Ehime | G-Mart | Goal-Marché | 62 | 5 | 5 |  | `mr12b03` |
+| `mr12i03` | Ehime | Kool Kit | L'Etoffe des héros | 62 | 5 | 5 |  | `mr12b04` |
+| `mr13b01` | Osaka | Entrance | Entrée du parc | 73 | 6 | 6 | 1 | `mr13b02` |
+| `mr13b02` | Osaka | Naniwa Land Plaza | Place d'Osaka Land | 73 | 6 | 6 | 2 | `mr13b01`, `mr13b03` |
+| `mr13b03` | Osaka | Naniwa Land Ride | Attractions | 73 | 6 | 6 | 3 | `mr13b02`, `mr13i05` |
+| `mr13b04` | Osaka | Osaka | Osaka | 74 | 6 | 6 | 2 | `mr13b05`, `mr13i02` |
+| `mr13b05` | Osaka | Shopping Area | Rue commerçante | 74 | 6 | 6 | 2 | `mr13b04`, `mr13i01`, `mr13i03`, `mr13i04` |
+| `mr13i01` | Osaka | Magic Moves | Footech | 74 | 6 | 6 |  | `mr13b05` |
+| `mr13i02` | Osaka | G-Mart | Goal-Marché | 74 | 6 | 6 |  | `mr13b04` |
+| `mr13i03` | Osaka | Kool Kit | L'Etoffe des héros | 74 | 6 | 6 |  | `mr13b05` |
+| `mr13i04` | Osaka | Pancake Café | Crêperie Hartland | 74 | 6 | 6 |  | `mr13b05` |
+| `mr13i05` | Osaka | Haunted House Rear | Maison hantée | 73 | 6 | 6 | 1 |  |
+| `mr14b01` | Fukuoka | Fauxshore | Collège Fauxshore | 85 | 7 | 7 | 2 |  |
+| `mr14b02` | Fukuoka | Downtown Fukuoka | Fukuoka - Centre | 86 | 7 | 7 | 2 | `mr14b03`, `mr14i01`, `mr14i03` |
+| `mr14b03` | Fukuoka | Old Park | Vieux parc | 86 | 7 | 7 | 3 | `mr14b02`, `mr14i02` |
+| `mr14i01` | Fukuoka | Magic Moves | Footech | 86 | 7 | 7 |  | `mr14b02` |
+| `mr14i02` | Fukuoka | G-Mart | Goal-Marché | 86 | 7 | 7 |  | `mr14b03` |
+| `mr14i03` | Fukuoka | Kool Kit | L'Etoffe des héros | 86 | 7 | 7 |  | `mr14b02` |
+| `mr15b01` | Okinawa | Mary Times | Mary Times Memorial | 97 | 8 | 8 | 3 |  |
+| `mr15b03` | Okinawa | Okinawa | Okinawa | 98 | 8 | 8 | 4 | `mr15i01`, `mr15i02`, `mr15i03` |
+| `mr15b04` | Okinawa | Lighthouse Top | Etage du phare |  |  | 8 | 1 | `mr15i05` |
+| `mr15i01` | Okinawa | Magic Moves | Footech | 98 | 8 | 8 |  | `mr15b03` |
+| `mr15i02` | Okinawa | G-Mart | Goal-Marché | 98 | 8 | 8 |  | `mr15b03` |
+| `mr15i03` | Okinawa | Kool Kit | L'Etoffe des héros | 98 | 8 | 8 |  | `mr15b03` |
+| `mr15i05` | Okinawa | Lighthouse GF | Phare rdc |  |  | 8 |  | `mr15b03`, `mr15b04`, `mr15i06` 🔑78 |
+| `mr15i06` | Okinawa | Lighthouse Hut | Cabane du phare |  |  | 8 | 4 | `mr15i05` |
+| `mr16b01` | Fuji Forest | Forest Entrance | Entrée de la forêt | 110 | 9 | 9 | 2 | `mr16b02`, `mr16b19`, `mr16b20` |
+| `mr16b02` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b01`, `mr16b03`, `mr16b04` |
+| `mr16b03` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b02`, `mr16b04` |
+| `mr16b04` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b02`, `mr16b03`, `mr16b05`, `mr16b07`, `mr16b12` |
+| `mr16b05` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 | 1 | `mr16b04`, `mr16b06`, `mr16b08` |
+| `mr16b06` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b05` |
+| `mr16b07` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 | 1 | `mr16b04` |
+| `mr16b08` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b05`, `mr16b09` |
+| `mr16b09` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b08`, `mr16b10`, `mr16b11` |
+| `mr16b10` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 | 1 | `mr16b09` |
+| `mr16b11` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b09`, `mr16b12`, `mr16b14`, `mr16b15` |
+| `mr16b12` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b04`, `mr16b11`, `mr16b13` |
+| `mr16b13` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 | 1 | `mr16b12` |
+| `mr16b14` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b11` |
+| `mr16b15` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b11`, `mr16b16` |
+| `mr16b16` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b15`, `mr16b17`, `mr16b18`, `mr16b19` |
+| `mr16b17` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 | 2 | `mr16b16` |
+| `mr16b18` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b16` |
+| `mr16b19` | Fuji Forest | Road To Lab | Route du complexe | 110 | 9 | 9 |  | `mr16b01`, `mr16b16` |
+| `mr16b20` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b01`, `mr16b21`, `mr16b23` |
+| `mr16b21` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b20`, `mr16b22` |
+| `mr16b22` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 1 | `mr16b21` |
+| `mr16b23` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b20`, `mr16b23`, `mr16b25` |
+| `mr16b24` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 2 | `mr16b25` |
+| `mr16b25` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b23`, `mr16b24`, `mr16b26` |
+| `mr16b26` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b25`, `mr16b26`, `mr16b27` |
+| `mr16b27` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b26`, `mr16b29` |
+| `mr16b28` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 1 | `mr16b29` |
+| `mr16b29` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b27`, `mr16b28`, `mr16b30`, `mr16b31` |
+| `mr16b30` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 1 | `mr16b29`, `mr16b30` |
+| `mr16b31` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b29`, `mr16b32`, `mr16b33` |
+| `mr16b32` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 2 | `mr16b31` |
+| `mr16b33` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b31`, `mr16b33`, `mr16b34` |
+| `mr16b34` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b33`, `mr16b35` |
+| `mr16b35` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b34`, `mr16b35`, `mr16b36`, `mr16b37` |
+| `mr16b36` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin | 1 | `mr16b35` |
+| `mr16b37` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b35`, `mr16b37`, `mr16b38` |
+| `mr16b38` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b37`, `mr16b38`, `mr16b39` |
+| `mr16b39` | Fuji Forest | Forest Maze | Sentier perdu | 110 | après la fin | après la fin |  | `mr16b38`, `mr16b40` |
+| `mr16b40` | Fuji Forest | Deep Forest Cave | Grotte de la forêt | 110 | après la fin | après la fin | 3 | `mr16b39` |
+| `mr16i05` | Fuji Forest | Alius Crystal Room | Pièce de la pierre |  |  | 9 | 1 | `mr16i09`, `mr16i20` |
+| `mr16i06` | Fuji Forest | Alius Academy Pitch | Terrain du complexe | 109 | 9 | 9 |  | `mr16i33` |
+| `mr16i07` | Fuji Forest | Laboratory Car Park | Parking du complexe | 109 | 9 | 9 | 2 | `mr16i10` |
+| `mr16i08` | Fuji Forest |  |  |  |  | 9 |  |  |
+| `mr16i09` | Fuji Forest | Alius Crystal Room | Pièce de la pierre |  |  | 9 | 2 | `mr16i05` |
+| `mr16i10` | Fuji Forest | Laboratory GF | Complexe rdc | 109 | 9 | 9 | 1 | `mr16i13`, `mr16i07`, `mr16i11`, `mr16i12` |
+| `mr16i11` | Fuji Forest | Laboratory GF | Complexe rdc | 109 | 9 | 9 |  | `mr16i10` |
+| `mr16i12` | Fuji Forest | Laboratory GF | Complexe rdc | 109 | 9 | 9 | 1 | `mr16i10` |
+| `mr16i13` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 | 1 | `mr16i20`, `mr16i10`, `mr16i18`, `mr16i19`, `mr16i15`, `mr16i17`, `mr16i14` |
+| `mr16i14` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 |  | `mr16i16`, `mr16i13` |
+| `mr16i15` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 |  | `mr16i13` |
+| `mr16i16` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 |  | `mr16i14`, `mr16i25` |
+| `mr16i17` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 | 1 | `mr16i13` |
+| `mr16i18` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 | 1 | `mr16i13` |
+| `mr16i19` | Fuji Forest | Laboratory 1F | Complexe 1er étage | 109 | 9 | 9 | 1 | `mr16i13` |
+| `mr16i20` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 | 1 | `mr16i30`, `mr16i13`, `mr16i29`, `mr16i21`, `mr16i26`, `mr16i22` |
+| `mr16i21` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i20` |
+| `mr16i22` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i27`, `mr16i20` |
+| `mr16i23` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i31`, `mr16i33` |
+| `mr16i24` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i32` |
+| `mr16i25` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i16`, `mr16i28` |
+| `mr16i26` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 |  | `mr16i20` |
+| `mr16i27` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 | 1 | `mr16i22` |
+| `mr16i28` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 | 1 | `mr16i25` |
+| `mr16i29` | Fuji Forest | Laboratory 2F | Complexe 2e étage | 109 | 9 | 9 | 1 | `mr16i20` |
+| `mr16i30` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 | 1 | `mr16i20`, `mr16i36`, `mr16i39`, `mr16i35`, `mr16i38`, `mr16i34`, `mr16i37` |
+| `mr16i31` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i23`, `mr16i40`, `mr16i36` |
+| `mr16i32` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i34`, `mr16i24` |
+| `mr16i33` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i23`, `mr16i06` |
+| `mr16i34` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i32`, `mr16i30` |
+| `mr16i35` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i30` |
+| `mr16i36` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i30`, `mr16i31` |
+| `mr16i37` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 |  | `mr16i30` |
+| `mr16i38` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 | 1 | `mr16i30` |
+| `mr16i39` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 | 1 | `mr16i30` |
+| `mr16i40` | Fuji Forest | Laboratory 3F | Complexe 3e étage | 109 | 9 | 9 | 1 | `mr16i31` |
+| `mr17d00` | ? | Training Facility | Centre d'entr. Osaka |  |  | 6 |  | `mr17d01`, `mr17d02`, `mr17d03`, `mr17d04`, `mr17d05`, `mr17d06`, `mr13b03` |
+| `mr17d01` | ? |  |  |  |  | 6 |  | `mr17d01`, `mr17d07` |
+| `mr17d02` | ? |  |  |  |  | 6 |  | `mr17d02`, `mr17d08` |
+| `mr17d03` | ? |  |  |  |  | 6 |  | `mr17d03`, `mr17d09` |
+| `mr17d04` | ? |  |  |  |  | 6 |  | `mr17d04`, `mr17d10` |
+| `mr17d05` | ? |  |  |  |  | 6 |  | `mr17d05`, `mr17d11` |
+| `mr17d06` | ? |  |  |  |  | 6 |  | `mr17d06`, `mr17d12` |
+| `mr17d07` | ? |  |  |  |  | 6 |  |  |
+| `mr17d08` | ? |  |  |  |  | 6 |  |  |
+| `mr17d09` | ? |  |  |  |  | 6 |  |  |
+| `mr17d10` | ? |  |  |  |  | 6 |  |  |
+| `mr17d11` | ? |  |  |  |  | 6 |  |  |
+| `mr17d12` | ? |  |  |  |  | 6 |  |  |
+| `mr17d13` | ? |  |  |  |  | 6 |  |  |
+| `mr18b00` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b01` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b02` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b03` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b04` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b05` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b06` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b07` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b08` | Caravan |  |  |  |  | 1 |  |  |
+| `mr18b09` | Caravan |  |  |  |  | 1 |  |  |
+| `mr99b01` | Tokyo (Diet) |  |  |  |  | 9 |  |  |
+| `mr99b03` | Tokyo (Diet) |  |  |  |  | 9 |  |  |
+| `mr99i01` | Tokyo (Diet) |  |  |  |  | 9 |  |  |
+| `mr99i02` | Tokyo (Diet) |  |  |  |  | 9 |  |  |
+| `mr99i03` | Tokyo (Diet) | Inazuma Bus | Caravane Inazuma | 110 | 9 | 9 |  | `mr00b01` |
+
+**Cartes non atteintes par le graphe (38)** : `mr01b52`, `mr02b91`, `mr02b92`, `mr09b06`, `mr15b04`, `mr15i05`, `mr15i06`, `mr16i05`, `mr16i08`, `mr16i09`, `mr17d00`, `mr17d01`, `mr17d02`, `mr17d03`, `mr17d04`, `mr17d05`, `mr17d06`, `mr17d07`, `mr17d08`, `mr17d09`, `mr17d10`, `mr17d11`, `mr17d12`, `mr17d13`, `mr18b00`, `mr18b01`, `mr18b02`, `mr18b03`, `mr18b04`, `mr18b05`, `mr18b06`, `mr18b07`, `mr18b08`, `mr18b09`, `mr99b01`, `mr99b03`, `mr99i01`, `mr99i02`. On y entre par l'histoire, par un mécanisme pas encore trouvé (le phare d'Okinawa, le centre d'entraînement), ou ce sont des restes.
+
+**Liens vers des cartes sans script (11)** : `mr00b01`, `mr01b04`, `mr01b06`, `mr01b91`, `mr01i01`, `mr01i02`, `mr01i08`, `mr01i11`, `mr04b01`, `mr05d00`, `mr06b01` (restes d'IE1, ou sortie vers la carte générale pour `mr00b01`).
 
 ## Matchs
 

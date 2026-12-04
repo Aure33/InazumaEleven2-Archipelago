@@ -192,3 +192,25 @@ def test_scene_maps_follow_the_map_test() -> None:
             ins(3, 0x7003, (4, 4), (1, 304)), ins(4, ex.OP_SCENE, (1, 22092000)),
             ins(5, ex.OP_FUNCTION, (1, 103), (1, 4118)), ins(6, ex.OP_SCENE, (1, 22092100))]
     assert ex.scene_maps(code, {2: [b"mr16i10"]}) == {22092000: "mr16i10"}
+
+
+def test_area_names_are_fixed_size_records() -> None:
+    data = bytearray(ex.AREA_RECORD * 14)
+    data[13 * ex.AREA_RECORD:13 * ex.AREA_RECORD + 8] = "雷門中学".encode("cp932")
+    assert ex.read_area_names(bytes(data)) == {13: "雷門中学"}
+
+
+def test_world_map_arrivals_follow_the_story_step() -> None:
+    code = [ins(1, ex.OP_CASE, (1, 2), (1, 13)), ins(2, ex.OP_LESS, (5, ex.STORY_STEP), (1, 11300)),
+            ins(3, ex.OP_WARP, (3, 2)), ins(4, ex.OP_NOT_LESS, (1, 11300), (5, ex.STORY_STEP)),
+            ins(5, ex.OP_LESS, (5, ex.STORY_STEP), (1, 90300)), ins(6, ex.OP_WARP, (3, 3)), ins(7, ex.OP_WARP, (3, 4)),
+            ins(8, ex.OP_CASE, (1, 2), (1, 14)), ins(9, ex.OP_WARP, (3, 5))]
+    texts = {3: [b"mr07b01"], 6: [b"mr07b04"], 7: [b"mr07b03"], 9: [b"mr02b02"]}
+    assert ex.world_map_arrivals(code, texts) == {13: [("mr07b01", 0), ("mr07b04", 11300), ("mr07b03", 90300)],
+                                                  14: [("mr02b02", 0)]}
+
+
+def test_world_map_openings() -> None:
+    code = [ins(1, ex.OP_ADD_AREA, (1, 20)), ins(2, ex.OP_ADD_AREA, (1, 10100)), ins(3, ex.OP_FLAGS, (1, 1), (1, 2), (1, 2)),
+            ins(4, ex.OP_FLAGS, (1, 1), (1, 19), (1, 19)), ins(5, ex.OP_FLAGS, (1, -1), (1, 3), (1, 3))]
+    assert ex.world_map_openings(code) == ({20}, {2})

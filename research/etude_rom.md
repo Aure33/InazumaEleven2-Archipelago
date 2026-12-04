@@ -95,3 +95,5 @@ mêmes commandes qu'IE1 :
   [rom_names.md](rom_names.md).
 - Cartes, zones et chapitres (#7) : faits, C24–C25 et D17 de [decisions.md](decisions.md), section « Cartes » de
   [rom_names.md](rom_names.md) (régions, zones, graphe).
+- Déroulé de l'histoire (#8) : fait, C26–C27 et D18 de [decisions.md](decisions.md),
+  [story_flow.md](story_flow.md) (`research/scripts/story_steps.py`).

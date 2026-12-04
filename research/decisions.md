@@ -27,3 +27,17 @@ Les numéros d'IE1 sont cités « IE1 Cn » (journal `~/Coding/ArchipelagoRom/In
 | C5 | **Personne d'autre ne fait Inazuma Eleven 2** pour Archipelago | Vérifié par l'utilisateur |
 | D9 | Partir du principe qu'**aucun jeu Inazuma Eleven n'existe dans Archipelago** ; l'utilisateur vérifie toujours le Discord avant de commencer un jeu : ne plus le lui demander | Consigne de l'utilisateur |
 
+
+## 2026-12-04 — Étude de faisabilité (issue #3)
+
+Détail et chiffres : [faisabilite.md](faisabilite.md). Tout est lu dans la ROM (Firestorm EN, comparé à Blizzard EN).
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C6 | **Coffres** : `treasurebox.dat` a le format d'IE1 (u32 nombre = 1 024, 12 octets, cases de 16 octets = 4 × (objet, quantité)) ; **182 cases non vides**, dont **164 posées sur une carte** par les fiches de type 3 de `script/mrobj.pkb` (fiches de 56 octets, n° de coffre à +0x28, comme IE1). 18 coffres (921–993) ne sont sur aucune carte connue ; 2 coffres posés sont vides (71, 72) | Lecture de la ROM |
+| C7 | **N° des cartes dans les paquets** (`mrobj`, `mr_mbld`, `mr_mdjd`, non compressés : u32 n°, u32 position, u32 taille dès `0x30`) = (XX × 36 + lettre en base 36) × 100 + YY ; ex. 4707 = `mr01b07`, 37101 = `mr10b01` | Correspondance vérifiée sur les 210 scripts de carte et `SCRIPTINFOMAP.TXT` |
+| C8 | **Le chapitre d'apparition d'un coffre n'est pas dans le script de carte** : le `0x4021 (4, n° dans la carte, 0, x)` qui suit sa boîte a toujours x = 1 (IE1 : le chapitre). Il faudra dater les coffres par l'accès à leur carte | Lecture des 164 coffres |
+| C9 | **Objets** : `item.dat` a le format d'IE1 (48 octets, catégorie à l'octet 33) ; 273 manuels, 254 équipements, 33 formations, 34 objets clés dont 23 restes d'IE1 jamais utilisés par les scripts d'IE2. Les scripts **comptent** (`0x409D`) les cartes magnétiques 1–4 (portes de l'institut, scènes `22092000`–`22092250`), la Secret warehouse key, le Shadow lizard et l'Old pin badge ; ils **retirent** (`0x40A5`) Memory boots et Mystery pendant. `0x404B` donne toujours un objet, appelé par des fonctions locales (n° de l'objet en paramètre) ; ~12 dons d'histoire réels | Lecture des 3 472 scripts `eve` |
+| C10 | **Matchs** (`logic/games.dat`, 48 octets, u16 n° 0 = équipe) : 1–15 matchs principaux, 16–44 secondaires, 51–88 revanches, 101–281 rencontres (170 équipes), 350–495 équipes spéciales. **11 chapitres** ; le réseau `JinmyakuData.dat` (format nouveau : carte de nœuds) a 44 recrues avec consigne et 9 fins de chapitre | Lecture de la ROM |
+| C11 | **Firestorm / Blizzard** : scripts, coffres, objets, matchs, réseau identiques octet pour octet. Diffèrent : match n° 20 Prominence (Fire) / n° 21 Diamond Dust (Blizzard), `PracticeGame3` (équipe 47 / 48), `BinderData_F` / `_B` (Prominence / Diamond Dust), 29 cases de `rpgencountf` / `b`, ~10 octets de l'ARM9 et 5 de l'overlay 14 | Comparaison des fichiers et du code |
+| C12 | La forêt du Fuji a deux séries de cartes : « histoire » (`mr16b02`–`b19`, 8 coffres) et « après la fin » (`mr16b20`–`b40`, 11 coffres) ; l'institut (`mr16i`, 19 coffres) contient les 3 coffres de cartes magnétiques (791, 831, 901) | `SCRIPTINFOMAP.TXT` + coffres |

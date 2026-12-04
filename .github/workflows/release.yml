@@ -1,0 +1,40 @@
+# Push a tag vX.Y.Z (equal to world_version in worlds/inazuma_eleven_2/archipelago.json) to test, build and publish
+# a stable release with the .apworld and the YAML template. The notes are the CHANGELOG.md section of that version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: world
+      - name: Check the tag against world_version
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('world/worlds/inazuma_eleven_2/archipelago.json'))['world_version'])")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME != world_version $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: ./world/.github/actions/build-world
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '/^## /{p = index($0, "## " v " ") == 1 || $0 == "## " v; next} p' world/CHANGELOG.md > notes.md
+          test -s notes.md || { echo "No '## $VERSION' section in CHANGELOG.md"; exit 1; }
+          cat >> notes.md <<'NOTES'
+
+          ### Install
+          1. Download `inazuma_eleven_2.apworld` and install it (Archipelago Launcher > "Install APWorld").
+          2. Fill in `Inazuma_Eleven_2.yaml` and generate your multiworld.
+          3. Follow the [setup guide](https://github.com/${{ github.repository }}/blob/main/worlds/inazuma_eleven_2/docs/setup_en.md).
+          4. Optional tracker: put `inazuma_eleven_2_poptracker.zip` in the `packs` folder of PopTracker (the room cards
+             show grey boxes; build the pack yourself to get the game's minimaps, see the README).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "v$VERSION" --notes-file notes.md

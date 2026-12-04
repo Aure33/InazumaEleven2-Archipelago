@@ -1,0 +1,135 @@
+# Inazuma Eleven 2 (DS) → Archipelago
+
+## But
+Ajouter *Inazuma Eleven 2* (Nintendo DS, Level-5 ; Europe 2012) à Archipelago, **les deux versions** : *Firestorm*
+(Tempête de Feu) et *Blizzard* (Tempête de Glace). On utilise le client BizHawk générique, sans modifier la ROM : un
+client Python lit et écrit la mémoire du jeu.
+
+C'est le **4e jeu** de l'utilisateur. Les trois premiers sont terminés et servent de modèles :
+- **`~/Coding/ArchipelagoRom/InazumaEleven-Archipelago`** (IE1) : le modèle direct, même moteur, mêmes formats de
+  fichiers. Une partie à plusieurs y a été jouée, et la v0.9.0 publiée. **Lire
+  [research/lecons_ie1.md](research/lecons_ie1.md) avant toute recherche.** Pour le détail, aller voir dans IE1 :
+  - son journal `research/decisions.md` (C1–C70, D1–D50) ;
+  - sa carte mémoire `research/ram_map.md` ;
+  - son code (`worlds/inazuma_eleven/`, `research/scripts/`, `tools/`).
+- `~/Coding/ArchipelagoRom/DragonBallZAttackoftheSaiyans-Archipelago` (AotS) : RPG avec coffres, chapitres, objets
+  clés, pack PopTracker.
+- `~/Coding/ArchipelagoRom/DragonBallZSupersonicWarriors2-Archipelago` : combats, déblocages.
+
+Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Décisions :
+[research/decisions.md](research/decisions.md).
+
+## Utilisateur
+- Développeur Python à l'aise (Git, tests, CI). **Débutant** sur Archipelago, la rétro-ingénierie, la mémoire DS et
+  le Lua.
+- Explications **courtes et simples, en français**. Un mot technique est défini en une phrase la première fois.
+- Veut que Claude fasse le maximum lui-même : le jeu est piloté par la télécommande BizHawk. Ne lui parler que de ce
+  qui le concerne. Quand il doit agir : instructions numérotées, puis attendre son retour.
+- Étapes découpées selon un **résultat testable**, jamais selon une durée.
+- **La version anglaise est la principale** (il l'a redit plusieurs fois sur IE1). Recherche, noms et essais se font
+  d'abord sur l'anglais ; le français vient ensuite.
+- Il joue en multijoueur avec des amis : c'est souvent un ami qui génère et héberge la partie (archipelago.gg).
+
+## État actuel
+- 2026-12-04 : projet créé par la conversation d'IE1. Les 4 ROM sont lues et copiées dans le dossier de recherche.
+  Premier regard sur les ROM fait (C1–C4) : Firestorm et Blizzard ont les mêmes fichiers et presque le même code,
+  donc on fait **les deux en même temps** (D1, D3).
+  - En place : gestion de projet (kanban n° 4, jalons M0–M8, issues), CI, outils de recherche repris d'IE1, skills.
+  - **Suite : jalon M1**, en commençant par l'étude de faisabilité (#3), puis l'extraction des données (#4).
+
+## Gestion de projet
+- Kanban : <https://github.com/users/Aure33/projects/4>.
+  - Projet n° 4, id `PVT_kwHOBm9efc4Buo2U`.
+  - Champ Status `PVTSSF_lAHOBm9efc4Buo2UzhssXWI` : Backlog `a4371af1`, Ready `4e1a1aab`, In progress `f5ab9e8e`,
+    In review `dc00e66f`, Done `ebbc7391`.
+  - Le projet n° 3 est celui d'IE1. Les n° 1 et 2 (« untitled ») ne sont pas à nous : n'y pas toucher.
+- Méthode ([CONTRIBUTING.md](CONTRIBUTING.md)) : **une issue → une branche `<type>/<n>-<slug>` → une PR « Closes
+  #n »**. Claude fusionne en squash quand les tests sont verts et la liste « Done when » cochée.
+- Tenir le kanban à jour avec `gh project item-edit` : In progress au début, In review à l'ouverture de la PR, Done
+  après la fusion. Une nouvelle issue est ajoutée au projet avec `gh project item-add 4 --owner Aure33 --url <url>`.
+- Une issue `needs-user` attend l'utilisateur.
+- Labels `version: both` / `version: specific` : est-ce que ça diffère entre Firestorm et Blizzard ?
+- Langues : anglais pour les issues, jalons, PR, `ROADMAP.md`, `CONTRIBUTING.md` et `CHANGELOG.md` ; français pour
+  `research/` et ce fichier. Chaque changement visible par les joueurs va dans `## Unreleased` du `CHANGELOG.md`.
+- Commits terminés par « Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> » ; corps des PR terminé par
+  « 🤖 Generated with [Claude Code](https://claude.com/claude-code) ».
+- `gh pr edit` échoue sur ce compte (erreur des « Projects classic ») : modifier le corps d'une PR avec
+  `gh api -X PATCH repos/Aure33/InazumaEleven2-Archipelago/pulls/<n> -f body=…`.
+- Releases :
+  - pré-version `dev` reconstruite à chaque push sur `main`, dès que `worlds/inazuma_eleven_2` existe ;
+  - stable = tag `vX.Y.Z` égal à `world_version` (procédure : skill `release`).
+- Avant un commit :
+  - `tools/check_no_game_files.sh` ;
+  - `uvx ruff check research tools` ;
+  - `research/.venv/bin/python -m pytest -q research/tests` ;
+  - plus tard, les tests du world et `tools/mass_seeds.py` (à reprendre d'IE1 au jalon M3).
+
+## Environnement
+| Élément | Emplacement |
+|---|---|
+| Ce dépôt | `~/Coding/ArchipelagoRom/InazumaEleven2-Archipelago` (WSL2 Ubuntu 24.04), GitHub `Aure33/InazumaEleven2-Archipelago` (privé) |
+| Archipelago (sources, venv) | `~/Coding/ArchipelagoRom/Archipelago` (tag `0.6.8`, `.venv`, Python 3.12) : le world y sera relié par un lien symbolique (`worlds/inazuma_eleven_2`, masqué par `.git/info/exclude` du clone) |
+| Archipelago de l'utilisateur (Windows) | `C:\ProgramData\Archipelago` (`custom_worlds\`, `Players\`, `output\`) : **le sien**. N'y toucher que s'il le demande, et jamais pendant que son BizHawk Client est ouvert |
+| Archipelago de Claude (Windows) | `C:\Users\aurej\archipelago\Archipelago-research` : copie 0.6.8 (version installée) pour les essais réels ; son `host.yaml` est à Claude |
+| BizHawk de l'utilisateur | `C:\Users\aurej\Downloads\BizHawk-2.11.1-win-x64\EmuHawk.exe` : **le sien**, n'y pas toucher |
+| BizHawk de recherche (à Claude) | `C:\Users\aurej\archipelago\BizHawk-research\EmuHawk.exe`, partagé avec IE1. Stylet détaché de la souris, horloge du DS fixée au 2010-01-01 (IE1 C36, C37, D29) : ne pas changer ces réglages. Ses SaveRAM et états portent le nom du jeu, donc IE1 et IE2 ne se mélangent pas |
+| PopTracker de Claude | `C:\Users\aurej\archipelago\PopTracker-research\poptracker.exe` (prêté à l'utilisateur pour ses parties d'IE1) |
+| melonDS | `C:\Users\aurej\Downloads\melonDS.exe` : à l'utilisateur, **ne pas y toucher**, ni à ses sauvegardes |
+| ROM de l'utilisateur | `D:\Rom DS\Inazuma Eleven 2 - Firestorm (Europe).nds`, `… - Blizzard (Europe).nds`, `… - Tempete de Feu (F).nds`, `… - Tempete de Glace (F).nds` : **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
+| Dossier de recherche (Windows) | `C:\Users\aurej\archipelago\ie2_research\` (chemin WSL dans `research/scripts/paths.py` ; autre PC : variable `IE2_RESEARCH_DIR`). Contient les copies de Claude des 4 ROM (`ie2_fire_en.nds`, `ie2_fire_fr.nds`, `ie2_bliz_en.nds`, `ie2_bliz_fr.nds`), `remote.lua`, `trace.lua`, et les dossiers `remote/` (ordres, captures), `dumps/` (photos de la mémoire), `states/` (états nommés) |
+| Outils Python de recherche | `research/.venv` de ce dépôt (`python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt`) |
+
+BizHawk et son script Lua tournent sous **Windows**, comme le BizHawk Client : il ne parle au script que par
+`localhost` côté Windows. Le code, les tests et la génération se font dans WSL.
+
+**Lancer BizHawk pour la recherche** (une session `.luases` télécommande + traçage est à créer comme dans IE1, issue
+#11) :
+```
+EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie2_research\remote.lua C:\Users\aurej\archipelago\ie2_research\ie2_fire_en.nds
+```
+On le pilote ensuite avec `python3 research/scripts/remote.py "shot ecran" "read <offset hex> <octets>"`.
+- Ordres : `press`, `wait`, `shot`, `dump`, `read`, `write`, `save`, `load`, `touch`, `swipe`, `buttons`, `frame`,
+  `speed`, `saveram`, `reboot`.
+- `read` / `write` prennent un **offset « Main RAM »** (sans `02`). `trace.py` prend une **adresse DS** (avec `02`).
+- Les `.lua` de `research/scripts/` sont recopiés dans `ie2_research\` : BizHawk lit ces copies.
+- La ROM de travail des scripts Python se choisit avec `IE2_ROM=fire_en|fire_fr|bliz_en|bliz_fr` (`fire_en` par
+  défaut).
+
+## Sécurité (règles absolues, apprises sur les 3 jeux précédents)
+- L'utilisateur joue sur le même PC. **Ne jamais lancer d'essai pendant qu'il joue** : le lui demander.
+- **Avant tout essai réel, vérifier qu'aucun BizHawk Client de l'utilisateur n'est ouvert** (`Get-CimInstance
+  Win32_Process`). Sinon il se branche sur le BizHawk de Claude (port 43055) et se déconnecte de sa room. C'est
+  arrivé sur IE1 le 2026-12-04.
+- Ne fermer que ses propres processus : par PID, après avoir vérifié leur ligne de commande.
+- Ne remplacer un apworld de `custom_worlds` que BizHawk Client fermé.
+- Pas de souris ni de clavier de l'utilisateur sans son accord. Tout passe par la télécommande Lua et la mémoire.
+- Jamais de ROM, de sauvegarde, d'état de sauvegarde, de photo de la mémoire ni de fichier extrait de la ROM dans le
+  dépôt. Les nombres et les noms tirés de la ROM sont permis, avec leur source.
+- L'adresse mail de l'utilisateur est privée.
+- Éviter les commandes `rm` que le contrôle de sécurité refuse : écrire plutôt dans un dossier neuf.
+
+## Méthode de travail (ce qui a été le plus productif sur IE1)
+1. **Lire la ROM d'abord** : les fichiers et tables avec ndspy, les scripts SSD (`ssd.py`), et le code ARM avec
+   capstone (`rom_find.py arm`). La plupart des adresses mémoire d'IE1 ont été trouvées dans le code avant tout
+   essai.
+2. **Vérifier en jeu** avec la télécommande, sur les états de Claude : photos avant / après (skill `ram-diff`),
+   traçage des accès, puis écriture en mémoire pour confirmer.
+3. **Noter** chaque fait avec sa source :
+   - `research/decisions.md` : C = constat, D = décision ;
+   - `research/ram_map.md` : adresses, avec un statut ✅ après 2 essais.
+   Pas d'invention : une donnée sans source est marquée « hypothèse ».
+4. **Faire les deux versions en même temps** : chaque constat est vérifié sur Firestorm EN, puis sur Blizzard EN
+   (même adresse ?), puis sur le français (décalage).
+5. Skills du dépôt : `ram-diff` (adresse mémoire), `rom-explore` (lire la ROM), `live-test` (essai réel Archipelago),
+   `release` (publier).
+
+## Conventions
+- Langues : code, noms d'objets et de lieux, docs du world en **anglais** (noms officiels tirés de la ROM anglaise) ;
+  recherche, journal et ce fichier en **français**.
+- World à créer dans `worlds/inazuma_eleven_2/`, nom du jeu **`Inazuma Eleven 2`** (D3). Imports internes relatifs,
+  imports d'Archipelago absolus. Python typé, style Archipelago (`docs/style.md` du clone). Toutes les adresses
+  mémoire dans `ram.py`, commentées.
+- Vérifier l'API dans le clone 0.6.8 d'Archipelago, pas de mémoire.
+- Projets tiers sans licence (randomizers, traductions de fans) : lire pour apprendre, ne pas copier de code,
+  revérifier les données.
+- À chaque étape terminée : mettre à jour ce fichier (« État actuel ») et `research/`.

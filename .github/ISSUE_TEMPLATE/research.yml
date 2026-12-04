@@ -1,0 +1,32 @@
+name: Research question
+description: Something to find out in the ROM or in game before it can be used in the world or the client.
+labels: ["type: research"]
+projects: ["Aure33/4"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What we need to know, as precisely as possible.
+    validations:
+      required: true
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: What we expect, and why. Write "None." if there is no idea yet.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method
+      description: How to check it (ROM reading, RAM snapshots, memory trace, write test on Claude's own save state).
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: Where the result goes
+      description: The research file the answer will be written to, with its source.
+      value: research/ram_map.md and research/decisions.md

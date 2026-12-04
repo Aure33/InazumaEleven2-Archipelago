@@ -1,0 +1,47 @@
+# Every push to main rebuilds the "dev" pre-release (apworld + YAML template) for testing. Its notes are the
+# "## Unreleased" section of CHANGELOG.md. Nothing is built until worlds/inazuma_eleven_2 exists.
+name: Dev pre-release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-release
+  cancel-in-progress: true
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: world
+      - name: Is there a world yet?
+        id: world
+        run: |
+          if [ -f world/worlds/inazuma_eleven_2/__init__.py ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No world yet: no dev build."
+          fi
+      - uses: ./world/.github/actions/build-world
+        if: steps.world.outputs.exists == 'true'
+      - name: Replace the dev pre-release
+        if: steps.world.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk '/^## /{p = ($0 == "## Unreleased"); next} p' world/CHANGELOG.md > notes.md
+          cat >> notes.md <<NOTES
+
+          ---
+          Development build of ${GITHUB_SHA::7}, for testing only: it can change or break at any time.
+          Use a stable release for a real multiworld.
+          NOTES
+          gh release delete dev --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create dev dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --latest=false --title "dev ($(date -u +%F), ${GITHUB_SHA::7})" --notes-file notes.md

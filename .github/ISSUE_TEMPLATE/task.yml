@@ -1,0 +1,26 @@
+name: Task
+description: A piece of work with a result that can be tested (feature, tooling, docs, CI).
+projects: ["Aure33/4"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: The expected result, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist that can be tested. The pull request is merged when every box is ticked.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Files involved, decisions already taken, known traps. Write "None." if there are none.
+      value: None.

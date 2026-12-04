@@ -1,0 +1,50 @@
+# Shared by dev-release.yml and release.yml: install Archipelago 0.6.8, run the world tests, then build the
+# apworld, the YAML template and the PopTracker pack (without the minimaps, which come from the ROM) into
+# $GITHUB_WORKSPACE/dist. Expects this repository checked out in "world/".
+name: Build the world
+description: Test the world and build the apworld, the YAML template and the PopTracker pack into dist/.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v7.0.1
+      with:
+        repository: ArchipelagoMW/Archipelago
+        ref: "0.6.8"
+        path: Archipelago
+    - uses: actions/setup-python@v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Install Archipelago
+      shell: bash
+      working-directory: Archipelago
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r ci-requirements.txt
+        python ModuleUpdate.py --yes --force --append "WebHostLib/requirements.txt"
+        python Launcher.py --update_settings
+    - name: Add the world
+      shell: bash
+      run: ln -s "$GITHUB_WORKSPACE/world/worlds/inazuma_eleven_2" Archipelago/worlds/inazuma_eleven_2
+    - name: Tests of the world
+      shell: bash
+      working-directory: Archipelago
+      env:
+        AP_TEST_WORLDS: inazuma_eleven_2
+      run: pytest -n auto -q
+    - name: Build the apworld and the YAML template
+      shell: bash
+      working-directory: Archipelago
+      run: |
+        python Launcher.py "Build APWorlds" -- "Inazuma Eleven 2" --skip_open_folder
+        python -c "from Options import generate_yaml_templates; generate_yaml_templates('templates', False)"
+        mkdir -p "$GITHUB_WORKSPACE/dist"
+        cp build/apworlds/inazuma_eleven_2.apworld "$GITHUB_WORKSPACE/dist/"
+        cp "templates/Inazuma Eleven 2.yaml" "$GITHUB_WORKSPACE/dist/Inazuma_Eleven_2.yaml"
+    - name: Build the PopTracker pack (without the minimaps, which come from the ROM)
+      shell: bash
+      env:
+        ARCHIPELAGO: ${{ github.workspace }}/Archipelago
+      run: |
+        pip install pillow
+        python world/tools/build_poptracker.py
+        cp world/build/poptracker/inazuma_eleven_2.zip "$GITHUB_WORKSPACE/dist/inazuma_eleven_2_poptracker.zip"

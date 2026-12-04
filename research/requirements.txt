@@ -1,0 +1,6 @@
+# Research tools (ROM reading). Install: python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt
+ndspy==4.2.0
+capstone==5.0.9
+pillow==13.0.0
+numpy==2.5.5
+pytest

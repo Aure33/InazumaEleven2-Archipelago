@@ -1,0 +1,85 @@
+# Hygiene checks on every pull request and push to main, and the world tests against the Archipelago version it targets.
+# The world job only runs its steps once worlds/inazuma_eleven_2 exists (milestone M3).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: No game data tracked by Git
+        run: tools/check_no_game_files.sh
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Lint research scripts and tools
+        run: |
+          pip install ruff
+          ruff check research tools
+      - name: Unit tests of research scripts (no ROM needed)
+        run: |
+          pip install -r research/requirements.txt
+          python -m pytest -q research/tests
+
+  world:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: world
+      - name: Is there a world yet?
+        id: world
+        run: |
+          if [ -f world/worlds/inazuma_eleven_2/__init__.py ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No world yet: nothing to test."
+          fi
+      - uses: actions/checkout@v7.0.1
+        if: steps.world.outputs.exists == 'true'
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: "0.6.8"
+          path: Archipelago
+      - uses: actions/setup-python@v7.1.0
+        if: steps.world.outputs.exists == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install Archipelago
+        if: steps.world.outputs.exists == 'true'
+        working-directory: Archipelago
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-requirements.txt
+          python ModuleUpdate.py --yes --force --append "WebHostLib/requirements.txt"
+          python Launcher.py --update_settings
+      - name: Add the world
+        if: steps.world.outputs.exists == 'true'
+        run: ln -s "$GITHUB_WORKSPACE/world/worlds/inazuma_eleven_2" Archipelago/worlds/inazuma_eleven_2
+      - name: Tests of the world
+        if: steps.world.outputs.exists == 'true'
+        working-directory: Archipelago
+        env:
+          AP_TEST_WORLDS: inazuma_eleven_2
+        run: pytest -n auto -q
+      - name: Generate 100 seeds with random options
+        if: steps.world.outputs.exists == 'true' && hashFiles('world/tools/mass_seeds.py') != ''
+        env:
+          ARCHIPELAGO: ${{ github.workspace }}/Archipelago
+          ARCHIPELAGO_PYTHON: python
+        run: python world/tools/mass_seeds.py --count 100 --jobs 4
+      - name: Build the PopTracker pack (without the minimaps, which come from the ROM)
+        if: steps.world.outputs.exists == 'true' && hashFiles('world/tools/build_poptracker.py') != ''
+        env:
+          ARCHIPELAGO: ${{ github.workspace }}/Archipelago
+        run: |
+          pip install pillow
+          python world/tools/build_poptracker.py

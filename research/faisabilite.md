@@ -82,7 +82,7 @@ après la v1) : techniques bloquées, recrues reçues comme objets, fins plus lo
 
 | Option | Pour | Contre |
 |---|---|---|
-| **Battre Genesis** (fin de l'histoire, fin du ch. 10, hypothèse à confirmer dans #8) | Clair, comme IE1 | Ignore l'après-jeu |
+| **Battre les Dark Emperors** (fin de l'histoire, fin du ch. 10, trouvé au #8 : D18 ; Genesis finit le ch. 9) | Clair, comme IE1 | Ignore l'après-jeu (ch. 11) |
 | Fin d'un chapitre au choix (comme IE1 `goal: chapter`) | Parties plus courtes | — |
 | Après-jeu (forêt « après la fin », équipes spéciales) | Long | Recherche en plus |
 
@@ -130,7 +130,8 @@ Dans la ROM (jalon M1) :
    cartes restes (C18) ; `dgntreasure.dat` = butin tiré au hasard du centre d'entraînement.
 2. ~~Dater chaque carte~~ : fait au #7 par le graphe des cartes et les ouvertures de zones (C24, C25) ; 38 cartes
    hors du graphe gardent l'estimation C17. Écarts à vérifier en jeu (D17).
-3. Matchs de l'histoire dans l'ordre, défaites voulues, fin de l'histoire (#8).
+3. ~~Matchs de l'histoire dans l'ordre, fin de l'histoire~~ : fait au #8, [story_flow.md](story_flow.md) (C26, C27,
+   D18) ; les défaites voulues restent à voir en jeu.
 4. ~~Objets de quête et portes (#6)~~ : fait, C20–C23 ; reste à trouver en jeu la source de la Level 3 card key
    et de l'Old pin badge (C21).
 

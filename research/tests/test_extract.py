@@ -211,6 +211,26 @@ def test_world_map_arrivals_follow_the_story_step() -> None:
 
 
 def test_world_map_openings() -> None:
-    code = [ins(1, ex.OP_ADD_AREA, (1, 20)), ins(2, ex.OP_ADD_AREA, (1, 10100)), ins(3, ex.OP_FLAGS, (1, 1), (1, 2), (1, 2)),
-            ins(4, ex.OP_FLAGS, (1, 1), (1, 19), (1, 19)), ins(5, ex.OP_FLAGS, (1, -1), (1, 3), (1, 3))]
-    assert ex.world_map_openings(code) == ({20}, {2})
+    calls = [("flag", 20), ("step", 10100), ("flag", 2), ("flag", 10), ("match", 5), ("flag", 300)]
+    assert ex.world_map_openings(calls) == ({20}, {2})
+
+
+def test_local_roles_follow_nested_functions() -> None:
+    # 0x2000 (P7) joue la scène P7 ; 0x2001 (P9) appelle 0x2000 (P9) ; 0x2002 (P4) règle l'étape à P4
+    code = [ins(1, ex.OP_FUNCTION, (1, 1), (1, 0x2000), (1, 7)), ins(2, ex.OP_SCENE_PLAY, (1, 2), (5, 7)),
+            ins(3, ex.OP_FUNCTION, (1, 2), (1, 0x2001), (1, 9)), ins(4, 0x2000, (5, 9)),
+            ins(5, ex.OP_FUNCTION, (1, 3), (1, 0x2002), (1, 4)), ins(6, 0x7001, (6, 65541), (5, 4)),
+            ins(7, ex.OP_FUNCTION, (1, 4), (1, 4119)), ins(8, 0x2001, (1, 22010100)), ins(9, 0x2002, (1, 10200)),
+            ins(10, ex.OP_FLAGS, (1, 1), (1, 13), (1, 13)), ins(11, ex.OP_MATCH, (1, 6))]
+    roles = ex.local_roles(code)
+    assert roles == {0x2000: {("scene", 0)}, 0x2001: {("scene", 0)}, 0x2002: {("step", 0)}}
+    assert ex.role_calls(code[7:], roles) == [("scene", 22010100), ("step", 10200), ("flag", 13), ("match", 6)]
+
+
+def test_script_calls_skip_debug_functions() -> None:
+    code = [ins(1, ex.OP_FUNCTION, (1, 1), (1, 0x2000)), ins(2, ex.OP_DEBUG_TEXT, (3, 0)),
+            ins(3, ex.OP_FLAGS, (1, 1), (1, 13), (1, 13)),
+            ins(4, ex.OP_FUNCTION, (1, 2), (1, 4133)), ins(5, ex.OP_FLAGS, (1, 1), (1, 15), (1, 15)),
+            ins(6, ex.OP_FLAGS, (1, 1), (1, 3), (1, 4))]
+    texts = {2: ["■dbg_地図開示".encode("cp932")]}
+    assert ex.script_calls(code, texts) == [("flag", 15)]

@@ -23,7 +23,8 @@ ROM lues (SHA-1 vérifiés) : `fire_en` `e4fc850fb5e574d5cce7b33ea333a4851eaea06
 | scripts `2504xxxx` (arrivée sur une carte) | `0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel affiché sur la mini-carte |
 | `data_iz/logic/<langue>/gmapbase_01–10.dat` | 128 noms japonais (cp932) de 18 octets, n° = case ; `_01` = régions 1–9, `_02` … `_10` = zones de chaque région (n° 13 … 110) |
 | `eve25010100` (carte générale) | un cas `0x600D (2, zone)` par zone, carte d'arrivée = texte de `0x4019`, choisie selon l'étape de l'histoire (variable 65541) |
-| ouvertures (scènes `22CCxxxx`) | `0x2019 (zone)` ajoute une zone (n < 200) ; `0x4054 (1, k, k)` ouvre la région k |
+| ouvertures (scripts `21CC0000`, `22CCxxxx`) | drapeau k posé par `0x4054 (1, k, k)`, directement ou par une fonction locale : k = 1–9 ouvre la région k, k = 13–110 ajoute la zone k ; sans les fonctions de débogage (« ■dbg_ ») |
+| fonctions locales | `0x3001 (n, 0x20xx, paramètres…)` déclare la commande 0x20xx du script ; son n° change d'un script à l'autre : son rôle se lit dans son corps (C26) |
 
 ## Objets
 
@@ -646,7 +647,7 @@ Source : `item.dat`. 610 objets nommés : 273 manuel, 81 crampons, 79 maillot, 5
 
 Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une carte** (fiche `mrobj` reliée à un `0x4021` du script de la carte). Contenu : la paire 0 de la case sur Firestorm, la paire 1 sur Blizzard si elle n'est pas vide (C16) : **10 coffres diffèrent** (colonne Blizzard).
 
-**Chapitre = hypothèse tirée des scripts** (C25) : le plus tôt des chapitres où ses cartes deviennent accessibles (section « Cartes »), à vérifier en jeu. Coffres par chapitre : 1 → 40, 2 → 13, 3 → 21, 4 → 10, 5 → 8, 6 → 11, 7 → 7, 8 → 12, 9 → 31, après la fin → 11.
+**Chapitre = hypothèse tirée des scripts** (C25) : le plus tôt des chapitres où ses cartes deviennent accessibles (section « Cartes »), à vérifier en jeu. Coffres par chapitre : 1 → 39, 2 → 13, 3 → 21, 4 → 10, 5 → 9, 6 → 11, 7 → 7, 8 → 12, 9 → 31, après la fin → 11.
 
 | Coffre | Contenu | Blizzard | Cartes | Région | Chapitre |
 |---|---|---|---|---|---|
@@ -694,7 +695,7 @@ Sources : `treasurebox.dat`, `mrobj`, `mr_mbld`. **164 coffres posés sur une ca
 | 252 | Cross Fire | Cross Fire (objet n° 737 ; Firestorm n° 750) | `mr02i10` Secret Warehouse | Inazuma Town | 1 |
 | 261 | B-Right wing |  | `mr02i11` Tower Hut | Inazuma Town | 3 |
 | 262 | Prestige points ×50 |  | `mr02i11` Tower Hut | Inazuma Town | 3 |
-| 271 | Dark Whirlwind | Double Touch | `mr03b01` Royal Academy | Inazuma Town | 1 |
+| 271 | Dark Whirlwind | Double Touch | `mr03b01` Royal Academy | Inazuma Town | 5 |
 | 291 | Mineral water |  | `mr08b01` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town | 1 |
 | 292 | Prestige points ×30 |  | `mr08b01` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town | 1 |
 | 293 | Cookie bar |  | `mr08b01` Umbrella Junior High, `mr08b03` Umbrella Junior High | Inazuma Town | 1 |
@@ -934,15 +935,15 @@ Une scène compte la carte ; sans elle : « It's not responding. » ; avec : « 
 
 ## Cartes
 
-Sources : `logic/<langue>/gmapbase_01–10.dat` (noms japonais des régions et des zones), script de la carte générale `eve25010100` (carte d'arrivée de chaque zone), scènes `22CCxxxx` (ouvertures, C24–C25), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les zones (images) : nom de région = traduction de Claude (`REGIONS`) ; pour une zone, on donne le nom officiel de sa 1re carte d'arrivée.
+Sources : `logic/<langue>/gmapbase_01–10.dat` (noms japonais des régions et des zones), script de la carte générale `eve25010100` (carte d'arrivée de chaque zone), scripts `21CC0000` / `22CCxxxx` (ouvertures, C24–C26), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les zones (images) : nom de région = traduction de Claude (`REGIONS`) ; pour une zone, on donne le nom officiel de sa 1re carte d'arrivée.
 
 ### Régions (carte du Japon)
 
-Ouverte par `0x4054 (1, k, k)` dans une scène. Tokyo est la région de départ.
+Ouverte par le drapeau k (`0x4054 (1, k, k)`, C26). Tokyo est ouverte dès le début (`eve21010000`).
 
 | N° | Nom (JP) | Région | Ouverte par | Chapitre |
 |---|---|---|---|---|
-| 1 | 東京 | Inazuma Town | `22020100` | 2 |
+| 1 | 東京 | Inazuma Town | `21010000`, `22020100` | 1 |
 | 2 | 奈良 | Nara | `22020130` | 2 |
 | 3 | 北海道 | Hokkaido | `22030150`, `22030170` | 3 |
 | 4 | 京都 | Kyoto | `22040150`, `22040170` | 4 |
@@ -954,17 +955,17 @@ Ouverte par `0x4054 (1, k, k)` dans une scène. Tokyo est la région de départ.
 
 ### Zones de la carte générale
 
-Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui l'ajoute (`0x2019`), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de l'histoire (variable 65541).
+Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui pose son drapeau (C26), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de l'histoire (variable 65541).
 
 | Zone | Région | Nom (JP) | 1re arrivée (EN) | Cartes d'arrivée | Ajoutée par | Chapitre | Cartes atteintes | Coffres |
 |---|---|---|---|---|---|---|---|---|
-| 13 | 1 | 雷門中学 | Raimon Gate | `mr07b01`, `mr07b04` (étape ≥ 11300), `mr07b03` (étape ≥ 90300) | aucune | 1 | 11 | 20 |
+| 13 | 1 | 雷門中学 | Raimon Gate | `mr07b01`, `mr07b04` (étape ≥ 11300), `mr07b03` (étape ≥ 90300) | `22010600` | 1 | 11 | 20 |
 | 14 | 1 | 鉄塔 | Tower | `mr02b02` | `22031100` | 3 | 4 | 5 |
-| 15 | 1 | 河川敷 | River Bank | `mr02b04` | aucune | 1 | 2 | 6 |
+| 15 | 1 | 河川敷 | River Bank | `mr02b04` | `21010000` | 1 | 2 | 6 |
 | 16 | 1 | 商店街 | Shopping Area | `mr02b08` | aucune | 1 | 18 | 9 |
-| 17 | 1 | 住宅街 | Mark's Street | `mr02b05` | aucune | 1 | 3 | 2 |
+| 17 | 1 | 住宅街 | Mark's Street | `mr02b05` | `21010000` | 1 | 3 | 2 |
 | 18 | 1 | 駅前 | Inazuma Station | `mr02b07` | `22011300` | 1 | 5 | 3 |
-| 19 | 1 | 帝国学園 | Royal Academy | `mr03b01` | aucune | 1 | 2 | 1 |
+| 19 | 1 | 帝国学園 | Royal Academy | `mr03b01` | `22050600` | 5 | 2 | 1 |
 | 20 | 1 | 傘美野 | Umbrella Junior High | `mr08b01`, `mr08b03` (étape ≥ 11300) | `22010900` | 1 | 3 | 4 |
 | 21 | 1 | ダミーＢ | Inazuma Hospital | `mr01b07` | `22011200` | 1 | 4 | 6 |
 | 25 | 2 | シカ公園 | Deer Park | `mr09b01` | `22020400` | 2 | 7 | 8 |
@@ -974,15 +975,15 @@ Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 
 | 38 | 3 | 大雪原 | Northern Ridge | `mr10b05` | `22030300` | 3 | 6 | 10 |
 | 39 | 3 | 北海道市街地 | Snowy Street - East | `mr10b03` | `22030150`, `22030170` | 3 | 5 | 6 |
 | 49 | 4 | 漫遊寺中 | Cloister Entrance | `mr11b01` | `22040200` | 4 | 2 | 5 |
-| 50 | 4 | 京都市街地 | Kyoto - Main Street | `mr11b03` | aucune | 4 | 6 | 5 |
+| 50 | 4 | 京都市街地 | Kyoto - Main Street | `mr11b03` | `22040150`, `22040170` | 4 | 6 | 5 |
 | 61 | 5 | 埠頭 | Docks | `mr12b02` (étape ≥ 51100), `mr12b06` (étape ≥ 60000) | `22050500` | 5 | 3 | 4 |
-| 62 | 5 | 愛媛市街地 | Ehime - West Street | `mr12b03` | aucune | 5 | 5 | 4 |
+| 62 | 5 | 愛媛市街地 | Ehime - West Street | `mr12b03` | `22050110` | 5 | 5 | 4 |
 | 73 | 6 | ナニワランド | Entrance | `mr13b01` | `22060350` | 6 | 4 | 7 |
-| 74 | 6 | 大阪市街地 | Osaka | `mr13b04` | aucune | 6 | 6 | 4 |
+| 74 | 6 | 大阪市街地 | Osaka | `mr13b04` | `22060200` | 6 | 6 | 4 |
 | 85 | 7 | 陽花戸中 | Fauxshore | `mr14b01` | `22070310` | 7 | 1 | 2 |
-| 86 | 7 | 福岡市街地 | Downtown Fukuoka | `mr14b02` | aucune | 7 | 5 | 5 |
-| 97 | 8 | 大海原中 | Mary Times | `mr15b01` | aucune | 8 | 1 | 3 |
-| 98 | 8 | 沖縄市街地 | Okinawa | `mr15b03` | aucune | 8 | 4 | 4 |
+| 86 | 7 | 福岡市街地 | Downtown Fukuoka | `mr14b02` | `22070150` | 7 | 5 | 5 |
+| 97 | 8 | 大海原中 | Mary Times | `mr15b01` | `22080250` | 8 | 1 | 3 |
+| 98 | 8 | 沖縄市街地 | Okinawa | `mr15b03` | `22080150` | 8 | 4 | 4 |
 | 109 | 9 | 星の使徒研究施設 | Laboratory Car Park | `mr16i07` | `22091700` | 9 | 33 | 16 |
 | 110 | 9 | 富士樹海 | Forest Entrance | `mr16b01`, `mr99i03` | `22091100` | 9 | 42 | 19 |
 
@@ -1022,8 +1023,8 @@ Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 
 | `mr02i12` | Inazuma Town | Mark's House | Maison de Mark | 17 | 1 | 1 |  | `mr02b05`, `mr07i02` |
 | `mr02i13` | Inazuma Town | G-Mart | Goal-Marché | 16, 18 | 1 | 1 |  | `mr02b07` |
 | `mr02i14` | Inazuma Town | Chemist | Pharmacie de la gare | 16, 18 | 1 | 1 |  | `mr02b07` |
-| `mr03b01` | Inazuma Town | Royal Academy | Couloir Roy. Ac. | 19 | 1 | 1 | 1 | `mr03i01` |
-| `mr03i01` | Inazuma Town | Royal Academy Gate | Royal Academy | 19 | 1 | 5 |  | `mr03b01` |
+| `mr03b01` | Inazuma Town | Royal Academy | Couloir Roy. Ac. | 19 | 5 | 1 | 1 | `mr03i01` |
+| `mr03i01` | Inazuma Town | Royal Academy Gate | Royal Academy | 19 | 5 | 5 |  | `mr03b01` |
 | `mr07b01` | Inazuma Town | Raimon Gate | Cour du collège | 13 | 1 | 1 | 5 | `mr07b02` |
 | `mr07b02` | Inazuma Town | Raimon Club Room | Club de foot | 13 | 1 | 1 | 4 | `mr07b01`, `mr07i06`, `mr01b07` |
 | `mr07b03` | Inazuma Town | New Raimon | Cour du collège | 13 | 9 | 9 | 4 |  |

@@ -84,9 +84,18 @@ AREA_FILES = 10  # gmapbase_01 = régions (1 Tokyo … 9 Fuji) ; gmapbase_02 …
 WORLD_MAP_SCRIPT = 25010100  # carte générale : un cas (0x600D) par zone, 0x4019 = carte d'arrivée (texte)
 OP_CASE = 0x600D
 OP_WARP = 0x4019
-OP_ADD_AREA = 0x2019  # (n) avec n < AREA_LIMIT : ajoute la zone n à la carte générale (hypothèse, C25)
-AREA_LIMIT = 200  # au-delà, 0x2019 porte une étape de l'histoire (10100, 80200…)
-OP_FLAGS = 0x4054  # (valeur, premier, dernier) : met des drapeaux ; (1, k, k) avec k = 1 … 9 ouvre la région k
+OP_FLAGS = 0x4054  # (valeur, premier, dernier) : met des drapeaux ; (1, k, k) ouvre la région k (1–9) ou la zone k
+AREA_LIMIT = 200  # drapeaux des zones : 13 … 110
+OP_SCENE_PLAY = 0x4047  # (2, n) : joue la scène eve n
+OP_MATCH = 0x4046  # (n) : match, fiche n de games.dat
+OP_DEBUG_TEXT = 0x3070  # texte de débogage ; « ■dbg_ » marque une fonction de débogage (dbg_地図開示…)
+DEBUG_MARK = "dbg_"
+ROLES = {  # commande qui reçoit une valeur → rôle : (opcode, arguments fixes avant la valeur) (C26)
+    "step": (0x7001, (65541,)),  # étape de l'histoire ← valeur
+    "flag": (OP_FLAGS, (1,)),  # (1, k, k)
+    "match": (OP_MATCH, ()),
+    "scene": (OP_SCENE_PLAY, (2,)),
+}
 STORY_STEP = 65541  # variable : étape de l'histoire (chapitre × 10 000 + étape), choisit la carte d'arrivée
 OP_LESS = 0x7005  # (a, b) : a < b
 OP_NOT_LESS = 0x7006  # (a, b) : a ≤ b
@@ -456,13 +465,80 @@ def world_map_arrivals(code: list[Instruction], texts: dict[int, list[bytes]]) -
     return arrivals
 
 
-def world_map_openings(code: list[Instruction]) -> tuple[set[int], set[int]]:
-    """(zones ajoutées, régions ouvertes) par un script."""
-    areas = {ins.args[0] for ins in code if ins.opcode == OP_ADD_AREA and len(ins.args) == 1 and ins.types[0] == 1
-             and 0 < ins.args[0] < AREA_LIMIT}
-    regions = {ins.args[1] for ins in code if ins.opcode == OP_FLAGS and len(ins.args) == 3
-               and ins.args[0] == 1 and ins.args[1] == ins.args[2] and 0 < ins.args[1] < AREA_FILES}
-    return areas, regions
+def function_bodies(code: list[Instruction]) -> list[tuple[Instruction | None, list[Instruction]]]:
+    """(en-tête 0x3001 ou None pour le début, instructions) de chaque fonction d'un script."""
+    out: list[tuple[Instruction | None, list[Instruction]]] = [(None, [])]
+    for ins in code:
+        if ins.opcode == OP_FUNCTION:
+            out.append((ins, []))
+        else:
+            out[-1][1].append(ins)
+    return out
+
+
+def direct_role(ins: Instruction) -> tuple[str, int, int] | None:
+    """(rôle, type, valeur) si l'instruction est une commande de ROLES."""
+    for role, (opcode, fixed) in ROLES.items():
+        k = len(fixed)
+        if ins.opcode == opcode and ins.args[:k] == fixed and len(ins.args) > k:
+            if role == "flag" and (len(ins.args) != 3 or ins.args[1] != ins.args[2]):
+                continue
+            return role, ins.types[k], ins.args[k]
+    return None
+
+
+def local_roles(code: list[Instruction]) -> dict[int, set[tuple[str, int]]]:
+    """Fonction locale (opcode 0x20xx) → (rôle, position du paramètre) : les n° des fonctions locales changent d'un
+    script à l'autre (C26). Suit les appels entre fonctions locales."""
+    functions = {head.args[1]: (head.args[2:], body) for head, body in function_bodies(code)
+                 if head and len(head.args) >= 2 and 0x2000 <= head.args[1] < 0x2100}
+    roles: dict[int, set[tuple[str, int]]] = {op: set() for op in functions}
+    changed = True
+    while changed:
+        changed = False
+        for op, (params, body) in functions.items():
+            for ins in body:
+                found = set()
+                direct = direct_role(ins)
+                if direct and direct[1] == 5 and direct[2] in params:
+                    found.add((direct[0], params.index(direct[2])))
+                for role, position in roles.get(ins.opcode, ()):
+                    if position < len(ins.args) and ins.types[position] == 5 and ins.args[position] in params:
+                        found.add((role, params.index(ins.args[position])))
+                if not found <= roles[op]:
+                    roles[op] |= found
+                    changed = True
+    return roles
+
+
+def is_debug(body: list[Instruction], texts: dict[int, list[bytes]]) -> bool:
+    return any(ins.opcode == OP_DEBUG_TEXT and DEBUG_MARK.encode() in b"".join(texts.get(ins.number, []))
+               for ins in body)
+
+
+def role_calls(body: list[Instruction], roles: dict[int, set[tuple[str, int]]]) -> list[tuple[str, int]]:
+    """(rôle, valeur constante) des commandes de ROLES, directement ou par une fonction locale, dans l'ordre."""
+    out = []
+    for ins in body:
+        direct = direct_role(ins)
+        if direct and direct[1] == 1:
+            out.append((direct[0], direct[2]))
+        for role, position in sorted(roles.get(ins.opcode, ())):
+            if position < len(ins.args) and ins.types[position] == 1:
+                out.append((role, ins.args[position]))
+    return out
+
+
+def script_calls(code: list[Instruction], texts: dict[int, list[bytes]]) -> list[tuple[str, int]]:
+    """role_calls de tout un script, sans les fonctions de débogage."""
+    roles = local_roles(code)
+    return [call for _, body in function_bodies(code) if not is_debug(body, texts) for call in role_calls(body, roles)]
+
+
+def world_map_openings(calls: Iterable[tuple[str, int]]) -> tuple[set[int], set[int]]:
+    """(zones ajoutées, régions ouvertes) d'après les drapeaux posés par un script."""
+    flags = {value for role, value in calls if role == "flag"}
+    return {f for f in flags if AREA_FILES < f < AREA_LIMIT}, {f for f in flags if 0 < f < AREA_FILES}
 
 
 def story_chapter(script: int) -> int | None:
@@ -570,18 +646,21 @@ class Rom:
     def links(self) -> dict[str, list[tuple[str, int]]]:
         return {code: map_links(*script) for code, script in self.map_scripts.items()}
 
+    def calls(self, number: int) -> list[tuple[str, int]]:
+        return script_calls(parse(self.eve[number])[0], records(self.evet.get(number, b"\0" * 4), 4))
+
     @cached_property
     def world_map(self) -> dict[int, list[str]]:
         return world_map_arrivals(parse(self.eve[WORLD_MAP_SCRIPT])[0], records(self.evet[WORLD_MAP_SCRIPT], 4))
 
     @cached_property
     def openings(self) -> tuple[dict[int, list[int]], dict[int, list[int]]]:
-        """(zone → scènes 22CCxxxx qui l'ajoutent, région → scènes qui l'ouvrent)."""
+        """(zone → scripts 21CC0000 / 22CCxxxx qui l'ajoutent, région → scripts qui l'ouvrent) (C26)."""
         areas: dict[int, list[int]] = {}
         regions: dict[int, list[int]] = {}
         for number in sorted(self.eve):
-            if number // 1_000_000 == STORY_SCENE:
-                added, opened = world_map_openings(parse(self.eve[number])[0])
+            if story_chapter(number):
+                added, opened = world_map_openings(self.calls(number))
                 for area in added:
                     areas.setdefault(area, []).append(number)
                 for place in opened:
@@ -884,8 +963,11 @@ def formats_section() -> list[str]:
          "case ; `_01` = régions 1–9, `_02` … `_10` = zones de chaque région (n° 13 … 110)")),
         (f"`eve{WORLD_MAP_SCRIPT}` (carte générale)", (f"un cas `0x{OP_CASE:04X} (2, zone)` par zone, carte d'arrivée "
          f"= texte de `0x{OP_WARP:04X}`, choisie selon l'étape de l'histoire (variable {STORY_STEP})")),
-        ("ouvertures (scènes `22CCxxxx`)", (f"`0x{OP_ADD_AREA:04X} (zone)` ajoute une zone (n < {AREA_LIMIT}) ; "
-         f"`0x{OP_FLAGS:04X} (1, k, k)` ouvre la région k")),
+        ("ouvertures (scripts `21CC0000`, `22CCxxxx`)", (f"drapeau k posé par `0x{OP_FLAGS:04X} (1, k, k)`, "
+         "directement ou par une fonction locale : k = 1–9 ouvre la région k, k = 13–110 ajoute la zone k ; sans les "
+         "fonctions de débogage (« ■dbg_ »)")),
+        ("fonctions locales", ("`0x3001 (n, 0x20xx, paramètres…)` déclare la commande 0x20xx du script ; son n° change "
+         "d'un script à l'autre : son rôle se lit dans son corps (C26)")),
     ]), ""]
 
 
@@ -1025,16 +1107,16 @@ def maps_section(fire: Rom, fr: Rom | None) -> list[str]:
     lonely = [c for c in codes if c not in graph]
     return ["## Cartes", "",
             ("Sources : `logic/<langue>/gmapbase_01–10.dat` (noms japonais des régions et des zones), script de la "
-             f"carte générale `eve{WORLD_MAP_SCRIPT}` (carte d'arrivée de chaque zone), scènes `22CCxxxx` (ouvertures, "
-             "C24–C25), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les "
+             f"carte générale `eve{WORLD_MAP_SCRIPT}` (carte d'arrivée de chaque zone), scripts `21CC0000` / `22CCxxxx` (ouvertures, "
+             "C24–C26), scripts de carte `mr_mbld` (liens). La ROM n'a **pas de nom anglais** pour les régions et les "
              "zones (images) : nom de région = traduction de Claude (`REGIONS`) ; pour une zone, on donne le nom "
              "officiel de sa 1re carte d'arrivée."), "",
             "### Régions (carte du Japon)", "",
-            "Ouverte par `0x4054 (1, k, k)` dans une scène. Tokyo est la région de départ.", "",
+            "Ouverte par le drapeau k (`0x4054 (1, k, k)`, C26). Tokyo est ouverte dès le début (`eve21010000`).", "",
             *table(["N°", "Nom (JP)", "Région", "Ouverte par", "Chapitre"], region_rows), "",
             "### Zones de la carte générale", "",
-            ("Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui l'ajoute "
-             "(`0x2019`), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de "
+            ("Une zone = un point de la carte de sa région. **Chapitre (hypothèse, C25)** : 1re scène qui pose son "
+             "drapeau (C26), sinon celui de sa région (Tokyo : dès le début). La carte d'arrivée change avec l'étape de "
              f"l'histoire (variable {STORY_STEP})."), "",
             *table(["Zone", "Région", "Nom (JP)", "1re arrivée (EN)", "Cartes d'arrivée", "Ajoutée par", "Chapitre", "Cartes atteintes",
                     "Coffres"], area_rows), "",

@@ -53,7 +53,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #7 fait : 9 régions et 27 zones de la carte générale, ouvertes par des scènes (C24) ; graphe des 210 cartes et
     chapitre de chaque carte par le graphe (C25), qui corrige C17 (hôpital et rivière ch. 1, tour ch. 3). Pas de nom
     anglais de zone dans la ROM. Liste des vérifications en jeu pour M2 : D17.
-  - **Suite : jalon M1**, histoire (#8). Puis M2 : vérifications en jeu (D17, C21, C22), mémoire.
+  - #8 fait : `research/scripts/story_steps.py` écrit [research/story_flow.md](research/story_flow.md) (déclencheurs
+    des débuts de chapitre `21CC0000`, étape 65541, scènes, matchs, jalons ; C27). Les fonctions locales changent de
+    n° d'un script à l'autre : leur rôle se lit dans leur corps (C26), ce qui corrige les ouvertures de zones de #7
+    (Académie Royale au ch. 5). **Fin de l'histoire = Dark Emperors (ch. 10), ch. 11 = après-jeu** (D18).
+  - **Suite : fin du jalon M1**, puis M2 : vérifications en jeu (D17, D18, C21, C22), mémoire (étape 65541 d'abord).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

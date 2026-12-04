@@ -61,11 +61,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #9 fait : télécommande et traçage marchent sur IE2 (C28), états `fire_…` / `bliz_…` listés dans
     [research/ram_map.md](research/ram_map.md). **Étape de l'histoire = `0x020DB8B0`, même adresse dans les deux
     versions** (C29).
-  - #10 en cours (branche `research/10-memory-map`) : inventaire, coffres, compteur sauvegardé (`0x020DFCC0`),
-    carte en cours, position, points, chrono et phase de match trouvés, la plupart ✅ (C30). Mêmes adresses dans
-    Firestorm et Blizzard. États Firestorm jusqu'à l'étape 10780 (porte de Raimon).
-  - **Suite de #10** : score affiché et buts (un vrai but), match perdu ou gagné, scène en cours, GameClear,
-    D17 (tour, rivière, hôpital au ch. 1 ; caravane ; phare), C21, C22, défaites voulues. Puis #11 (français).
+  - #10 fait : carte mémoire (C30–C34) : inventaire, coffres, compteur sauvegardé (`0x020DFCC0`), carte, position,
+    score, Défis, scène en cours, retour au titre. Mêmes adresses dans Firestorm et Blizzard.
+  - **Reste à vérifier plus tard** (D20) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),
+    défaites voulues, GameClear.
+  - Travail de nuit du 2026-12-05 : journal [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/4>.

@@ -31,7 +31,15 @@ def test_treasure_numbers_start_at_one() -> None:
     data += struct.pack("<8H", 0, 0, 0, 0, 0, 0, 0, 0)
     data += struct.pack("<8H", 513, 150, 513, 150, 0, 0, 0, 0)
     data += struct.pack("<8H", 62, 1, 0, 0, 0, 0, 0, 0)
-    assert ex.read_treasure(data) == {2: [(513, 150), (513, 150)], 3: [(62, 1)]}
+    assert ex.read_treasure(data) == {2: [(513, 150), (513, 150), (0, 0), (0, 0)], 3: [(62, 1), (0, 0), (0, 0), (0, 0)]}
+
+
+def test_chest_content_depends_on_version() -> None:
+    both = [(607, 1), (660, 1), (0, 0), (0, 0)]
+    fire_only = [(62, 0), (0, 0), (0, 0), (0, 0)]
+    assert (ex.chest_content(both, "fire"), ex.chest_content(both, "bliz")) == ((607, 1), (660, 1))
+    assert ex.chest_content(fire_only, "bliz") == (62, 1)  # paire 1 vide → paire 0 ; quantité 0 → 1
+    assert ex.chest_content([], "fire") is None
 
 
 def test_map_objects_keep_chests_only() -> None:
@@ -123,3 +131,35 @@ def test_load_refuses_another_rom(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setitem(ex.ROMS, "fire_en", fake)
     with pytest.raises(SystemExit, match="SHA-1"):
         ex.load("fire_en")
+
+
+def test_map_mentions_need_a_whole_map_code() -> None:
+    code = [ins(1, 0x4090, (3, 1)), ins(2, 0x7011, (4, 3), (3, 4)), ins(3, 0x301D, (3, 5))]
+    texts = {1: [b"mr16b01"], 2: [b"mr07b03"], 3: [b"mr01b07_mn", b"Hello"]}
+    assert ex.map_mentions(code, texts) == {"mr16b01", "mr07b03"}
+
+
+def test_after_ending_maps() -> None:
+    info = "mr16b19.mbld, 樹海（ストーリー）Ｂ－１８\nmr16b20.mbld, 樹海（クリア後）Ｂ－０１\n"
+    assert ex.after_ending_maps(info) == {"mr16b20"}
+
+
+def test_date_maps() -> None:
+    every_chapter = [ex.Mention(c, True, frozenset({"mr02b02"})) for c in range(1, ex.CHAPTERS + 1)]
+    mentions = [
+        ex.Mention(1, False, frozenset({"mr07b04", "mr02b05"})),
+        ex.Mention(1, False, frozenset({"mr08b03"})),
+        ex.Mention(10, False, frozenset({"mr02b04"})),
+        ex.Mention(10, True, frozenset({"mr01b07"})),
+        ex.Mention(2, False, frozenset({"mr09b03"})),
+        ex.Mention(11, False, frozenset({"mr09b02"})),  # le dernier chapitre ne retarde pas une carte
+        ex.Mention(6, False, frozenset({"mr16i05"})),  # scène des méchants : la région reste au chapitre 9
+        ex.Mention(9, False, frozenset({"mr16i07"})),
+        ex.Mention(9, False, frozenset({"mr16i10"})),
+        *every_chapter,
+    ]
+    maps = ["mr07b04", "mr02b02", "mr02b04", "mr01b07", "mr09b02", "mr16i05", "mr16b20", "mr17d00"]
+    assert ex.date_maps(maps, mentions, {"mr16b20"}) == {
+        "mr07b04": 1, "mr02b02": 1, "mr02b04": 10, "mr01b07": 10, "mr09b02": 2, "mr16i05": 9,
+        "mr16b20": ex.AFTER_ENDING,
+    }

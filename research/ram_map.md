@@ -14,6 +14,7 @@ l'en-tête, score et chrono des matchs.
 | Élément | Offset (Fire EN) | Adresse DS | Taille | Blizzard EN | Français | Statut | Comment trouvé | Date |
 |---|---|---|---|---|---|---|---|---|
 | Copie de l'en-tête de la cartouche (titre, code du jeu à +0x0C, révision à +0x1E) | `3FFE00` | `0x027FFE00` | 0x200 | même | même | 🔍 | Matériel DS, vrai pour tous les jeux ; vu dans IE1 (IE1 C46) | 2026-12-04 |
+| Coffres ouverts : bit `n & 7` de l'octet +0x6AAC + n / 8 de l'objet du terrain (n = n° du coffre ; nombre de coffres à +0x6AA4) | objet à trouver | ? | 128 octets | même code | même code | 🔍 | Code ARM9 `0x02053D20` (test) et `0x02053F2C` (pose), C19 | 2026-12-04 |
 
 ## États nommés de Claude
 

@@ -96,6 +96,7 @@ octet). Ce qui change (ROM) :
 |---|---|---|---|
 | Match secondaire | n° 20 **Prominence** | n° 21 **Diamond Dust** | un seul lieu, au nom propre à la version |
 | Match d'entraînement (`PracticeGame3`) | Prominence (équipe 47) | Diamond Dust (48) | idem, s'il devient un lieu |
+| Contenu de 10 coffres (C16, trouvé au #5) | paire 0 de la case | paire 1 (Titanium bracelet, Earthquake, Tsunami Wall…) | objet d'origine propre à la version ; les deux objets existent dans les deux ROM |
 | Classeur (`BinderData_F` / `_B`) | Prominence | Diamond Dust | recrues exclusives (hypothèse : Torch / Gazelle) |
 | Rencontres (`rpgencountf` / `b`) | 29 cases sur ~180 changent d'équipe | | seulement pour une option « équipes de rencontre » |
 | Code | ARM9 : environ 10 octets ; overlay 14 : 5 octets | | sans doute les tests de `IZ_TYPE` ; mêmes adresses mémoire ? (hypothèse, jalon M2) |
@@ -124,9 +125,10 @@ une version (équipes de rencontre).
 ## 8. Recherches à faire en premier
 
 Dans la ROM (jalon M1) :
-1. Situer les 18 coffres n° 921–993 et les 4 cartes à coffres sans script (`mr01i01`, `mr01i28`, `mr06b01`, `mr08b02`) ; voir
-   `script/dgntreasure.dat` (#5).
-2. Dater chaque carte : chapitre d'arrivée de chaque région, forêt « histoire » / « après la fin » (#7).
+1. ~~Situer les 18 coffres n° 921–993 et les 4 cartes à coffres sans script~~ : fait au #5, coffres inutilisés et
+   cartes restes (C18) ; `dgntreasure.dat` = butin tiré au hasard du centre d'entraînement.
+2. Dater chaque carte : chapitre d'arrivée de chaque région, forêt « histoire » / « après la fin » (#7). Première
+   datation tirée des scripts au #5 (C17), à vérifier en jeu.
 3. Matchs de l'histoire dans l'ordre, défaites voulues, fin de l'histoire (#8).
 4. Objets de quête et portes (#6). Corriger les chemins de `rom_find.py` (`script/en/`, paquets non compressés) (#4).
 

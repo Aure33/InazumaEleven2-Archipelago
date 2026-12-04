@@ -90,3 +90,4 @@ mêmes commandes qu'IE1 :
 
 - Étude de faisabilité (#3) : faite, [faisabilite.md](faisabilite.md).
 - Script d'extraction (#4) : fait, `research/scripts/extract_rom_data.py` → [rom_names.md](rom_names.md).
+- Coffres (#5) : faits, C16–C19 de [decisions.md](decisions.md), sections « Coffres » et « Cartes » de [rom_names.md](rom_names.md).

@@ -68,6 +68,10 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #12 en grande partie fait : world du chapitre 1 (`worlds/inazuma_eleven_2`, données par
     `research/scripts/build_world_data.py`, relié au clone d'Archipelago), 32 coffres + 3 matchs, objectif étape
     20000 ; tests et 100 seeds verts. **Reste : publier v0.1.0 (attend l'accord de l'utilisateur)**.
+  - #13 en grande partie fait : client (`client.py`, `ram.py`, `rom.py`, `.apie2`), essai réel réussi sur Firestorm et
+    Blizzard EN (C36) ; 35 coffres au ch. 1 (C37). Essai réel : `tools/live_test.sh` (serveur, client), session
+    `test_session.luases` ; réglage `inazuma_eleven_2_settings` ajouté au `host.yaml` de Claude. **Reste : publier
+    v0.2.0**.
   - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q
     test/general test/multiworld worlds/inazuma_eleven_2` ; `python3 tools/mass_seeds.py --count 100`.
   - **Reste à vérifier plus tard** (D20, issue #29) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),

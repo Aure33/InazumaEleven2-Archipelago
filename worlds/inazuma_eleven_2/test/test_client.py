@@ -1,0 +1,89 @@
+import unittest
+
+from .. import ram
+from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, done_locations, given_amount, in_game,
+                      newly_opened, received_writes, release_of)
+from ..items import ITEM_NAME_TO_ID
+from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID
+from ..rom import check_header
+
+
+def snapshot(**changes) -> Snapshot:
+    base = Snapshot(b"mr02b05\0", 10500, bytes(ram.OPENED_CHESTS_SIZE), bytes(ram.INVENTORY_SIZE),
+                    {"Prestige Points": 0, "Friendship Points": 0}, 0)
+    return base._replace(**changes)
+
+
+def with_chest(number: int) -> bytes:
+    chests = bytearray(ram.OPENED_CHESTS_SIZE)
+    chests[number // 8] |= 1 << (number % 8)
+    return bytes(chests)
+
+
+def header(code: bytes) -> bytes:
+    data = bytearray(0x20)
+    data[:12] = ram.TITLE
+    data[0x0C:0x10] = code
+    data[0x10:0x12] = ram.MAKER
+    return bytes(data)
+
+
+class TestRelease(unittest.TestCase):
+    def test_four_releases(self) -> None:
+        for code, blizzard, shift in ((b"BEEP", False, 0), (b"BEBP", True, 0), (b"BEEF", False, 0x620),
+                                      (b"BEBF", True, 0x620)):
+            release = release_of(header(code))
+            self.assertEqual(blizzard, release.blizzard, code)
+            self.assertEqual(ram.INVENTORY + shift, release.at.inventory, code)
+            check_header(header(code))
+
+    def test_other_games_are_refused(self) -> None:
+        self.assertIsNone(release_of(header(b"YEEP")))  # the first Inazuma Eleven
+        with self.assertRaises(ValueError):
+            check_header(header(b"YEEP"))
+
+
+class TestReading(unittest.TestCase):
+    def test_title_screen_is_not_in_game(self) -> None:
+        self.assertTrue(in_game(b"mr02b05\0"))
+        self.assertTrue(in_game(b"globalma"))
+        self.assertFalse(in_game(bytes(8)))
+
+    def test_opened_chest_is_a_check(self) -> None:
+        location = CHEST_ID_BASE + 131
+        self.assertEqual({location}, done_locations(snapshot(chests=with_chest(131)), {location, CHEST_ID_BASE + 132}))
+
+    def test_matches_follow_the_story_step(self) -> None:
+        gate = LOCATION_NAME_TO_ID["Raimon Gate Challenge"]
+        self.assertEqual(set(), done_locations(snapshot(story_step=10700), {gate}))
+        self.assertEqual({gate}, done_locations(snapshot(story_step=10780), {gate}))
+
+    def test_chest_contents_depend_on_the_version(self) -> None:
+        self.assertEqual(Contents(750, "", 1), FIRESTORM_CHESTS[252])
+        self.assertEqual(Contents(737, "", 1), BLIZZARD_CHESTS[252])
+        self.assertEqual(Contents(0, "Prestige Points", 25), FIRESTORM_CHESTS[5])
+
+
+class TestWriting(unittest.TestCase):
+    def test_taking_back_waits_for_the_item(self) -> None:
+        before = snapshot()
+        after = snapshot(chests=with_chest(131))
+        self.assertEqual([131], newly_opened(before.chests, after.chests, [131, 132]))
+        contents = FIRESTORM_CHESTS[131]
+        self.assertEqual(0, given_amount(contents, before, after))
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[contents.item] = 1
+        self.assertEqual(1, given_amount(contents, before, snapshot(inventory=bytes(inventory))))
+
+    def test_received_items_since_the_counter(self) -> None:
+        milk = ITEM_NAME_TO_ID["Milk"]
+        points = ITEM_NAME_TO_ID["25 Prestige Points"]
+        quantities, totals = received_writes(snapshot(counter=1), [milk, milk, points, milk])
+        self.assertEqual({milk: 2}, quantities)
+        self.assertEqual({"Prestige Points": 25}, totals)
+
+    def test_caps(self) -> None:
+        milk = ITEM_NAME_TO_ID["Milk"]
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[milk] = ram.ITEM_CAP
+        self.assertEqual({milk: ram.ITEM_CAP}, received_writes(snapshot(inventory=bytes(inventory)), [milk])[0])

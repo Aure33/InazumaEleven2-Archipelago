@@ -9,8 +9,8 @@ modified: a client reads and writes the game's memory.
 It follows the [Inazuma Eleven world](https://github.com/Aure33/InazumaEleven-Archipelago), which uses the same
 engine.
 
-**Nothing is playable yet**: a first world (chapter 1) can generate multiworlds, but the client that talks to the
-game does not exist yet (see the [roadmap](ROADMAP.md)). You will need your own copy of
+**Early development**: only chapter 1 is playable (see the [roadmap](ROADMAP.md) and the
+[setup guide](worlds/inazuma_eleven_2/docs/setup_en.md)). You will need your own copy of
 the game, European release, revision 0:
 - English: Firestorm (game code `BEEP`) or Blizzard (`BEBP`);
 - French: Tempête de Feu (`BEEF`) or Tempête de Glace (`BEBF`).

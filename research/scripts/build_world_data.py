@@ -23,9 +23,15 @@ CHEST_KEYS = {251: (77,), 252: (77,), 961: (78,), 962: (78,), 963: (78,), 964: (
 """Coffres derrière les 2 portes à clé (rom_names.md, « Portes fermées à clé »)."""
 
 
+SEEN_IN_GAME = {"mr02b04": 1}
+"""Chapitre d'accès d'une carte constaté en jeu : il remplace les estimations. `mr02b04` River Bank : traversée à
+l'étape 10600 (états `fire_ch01_05_riviere`, coffre 122 ouvert)."""
+
+
 def chest_chapter(maps: list[str], graph: dict[str, int], mentions: dict[str, int]) -> int | None:
     """Le plus tôt sur les cartes du coffre, chaque carte prenant sa plus tardive des deux estimations (D17)."""
-    dates = [max(d) for m in maps if (d := [x[m] for x in (graph, mentions) if m in x])]
+    dates = [SEEN_IN_GAME[m] for m in maps if m in SEEN_IN_GAME]
+    dates += [max(d) for m in maps if m not in SEEN_IN_GAME and (d := [x[m] for x in (graph, mentions) if m in x])]
     return min(dates) if dates else None
 
 

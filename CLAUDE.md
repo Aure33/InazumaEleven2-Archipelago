@@ -74,6 +74,9 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     v0.2.0**.
   - #14 en cours : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts. **Pas essayé
     en jeu au-delà du ch. 1** ; restent les dons (D29), l'essai d'un chapitre tardif et l'issue #29.
+  - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de
+    `research/scripts/minimap.py`, D30), copié dans le PopTracker de Claude. **Reste : l'essayer sur une vraie seed de
+    chaque version** (il faut cliquer dans PopTracker).
   - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q
     test/general test/multiworld worlds/inazuma_eleven_2` ; `python3 tools/mass_seeds.py --count 100`.
   - **Reste à vérifier plus tard** (D20, issue #29) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),

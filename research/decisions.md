@@ -146,3 +146,10 @@ du G-Mart sont-elles en vente dès le ch. 1 ?
 | D28 | Les clés (4 cartes, 2 clés de porte) ont dans le sac la quantité reçue : le client l'impose (achat au G-Mart annulé). La Level 3 card key, sans source connue, entre dans le pool | D16, C21 |
 | D29 | **Dons de l'histoire pas encore faits** (Moonsault, Megaton Head, Promise pendant) : le joueur les garde ; ni lieux ni objets | Leur détection et la reprise de l'objet sont à essayer en jeu |
 
+## 2026-12-05 — Pack PopTracker (issue #15, nuit)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C38 | Mini-cartes : `data_iz/map2d/{langue}/map2d.pkh/.pkb`, même format qu'IE1 ; le repère vient de la commande `0x4037` des scripts. Les 164 coffres posés se placent sur 89 cartes (`tools/poptracker_pins.json`) ; seul le coffre 2 tombe 0,4 pixel au-dessus du cadre | Images de contrôle (`minimap.py pins --check`) |
+| D30 | Pack repris d'IE1 : un onglet par région (12) + « Story » (26 matchs, 9 fins de chapitre), logique de `rules.py` (clés, cartes) + chapitre atteint, suivi de la carte et du chapitre par le « data storage » du serveur ; `slot_data` donne `goal_chapter`. **Pas essayé avec une vraie seed** : il faut cliquer dans PopTracker | La souris de l'utilisateur est interdite sans son accord |
+

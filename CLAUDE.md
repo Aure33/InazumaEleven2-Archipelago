@@ -65,6 +65,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     score, Défis, scène en cours, retour au titre. Mêmes adresses dans Firestorm et Blizzard.
   - #11 fait : **Blizzard EN = Firestorm EN ; français = anglais + `0x620`** (C35, D21), vérifié en jeu sur les 2 ROM
     françaises. **M2 terminé.** Suivant : M3 (#12, world minimal du chapitre 1).
+  - #12 en grande partie fait : world du chapitre 1 (`worlds/inazuma_eleven_2`, données par
+    `research/scripts/build_world_data.py`, relié au clone d'Archipelago), 32 coffres + 3 matchs, objectif étape
+    20000 ; tests et 100 seeds verts. **Reste : publier v0.1.0 (attend l'accord de l'utilisateur)**.
+  - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q
+    test/general test/multiworld worlds/inazuma_eleven_2` ; `python3 tools/mass_seeds.py --count 100`.
   - **Reste à vérifier plus tard** (D20, issue #29) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),
     défaites voulues, GameClear.
   - Travail de nuit du 2026-12-05 : journal [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).

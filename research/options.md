@@ -1,0 +1,26 @@
+# Options du world : proposition (issue #16)
+
+Rédigée dans la nuit du 2026-12-05. **Rien n'est décidé** : c'est à toi de choisir. Chaque option retenue deviendra une
+issue du jalon M7.
+
+## Ce que le world a déjà
+- **Chapitre visé** (1 à 10) : la partie se gagne à la fin de ce chapitre. 10 = battre les Dark Emperors (D25).
+
+## Options proposées
+
+| Option | Ce que ça fait | Effort | Ce qu'il manque pour la faire | Mon avis |
+|---|---|---|---|---|
+| **DeathLink** (la mort d'un joueur se propage aux autres) | Un match ou un Défi perdu envoie une mort ; une mort reçue fait perdre le match en cours ou ramène à la dernière sauvegarde | Moyen | Les adresses sont connues (score, Défis, scène, écran titre). Il faut la liste des **défaites voulues par l'histoire** (issue #29) et voir un vrai match à deux mi-temps | **À faire en premier** : tu l'avais demandé sur IE1 |
+| **Dons de l'histoire** en lieux (~4) | Recevoir Moonsault, Megaton Head, le Promise pendant… envoie un envoi | Petit | Essai en jeu de chaque don (D29) | À faire (ce n'est pas vraiment une option) |
+| **Paliers de Défis gagnés** | Un envoi à 1, 3, 5, 10… Défis gagnés (les mini-matchs au hasard) | Petit | Le compteur est connu (`0x020CA284`). Savoir à partir de quel chapitre les Défis arrivent | À faire : peu de travail, ajoute des lieux répétables |
+| **Recrues du réseau** (44) | Chaque joueur recruté via le réseau de relations envoie un envoi | Moyen à grand | Où le jeu marque un joueur recruté ; le coût et les conditions de chaque recrue (logique) | Après la première partie à plusieurs |
+| **Paliers de recrues** | Un envoi à 1, 3, 5, 10… joueurs recrutés | Petit à moyen | Où le jeu range l'équipe | Plus simple que les 44 recrues une par une |
+| **Matchs amicaux** | Gagner contre une équipe en match libre envoie un envoi | Moyen | Comment IE2 propose ces matchs, où il note la victoire | Après la première partie |
+| **Techniques de l'histoire bloquées** | Une technique apprise par l'histoire reste inutilisable tant qu'elle n'est pas reçue | Grand | La liste des techniques de l'histoire et la fiche des joueurs en mémoire | Plus tard |
+| **Après-jeu** (chapitre 11 et coffres « après la fin ») | Objectif au-delà des Dark Emperors | Moyen | Voir ce que l'après-jeu contient (11 coffres, matchs) | Plus tard |
+| **Contenu propre à une version** | Recrues exclusives de Firestorm ou Blizzard | Grand | Un world sans option de version a été choisi (D11) : il faudrait la lire de la ROM | Non pour l'instant |
+
+## Questions pour toi
+1. Quelles options veux-tu pour la v1 ? Mon choix : DeathLink, Défis gagnés, dons de l'histoire.
+2. DeathLink : mêmes règles que sur IE1 ? (toute défaite compte, la fuite non, les défaites imposées par l'histoire
+   non ; une mort reçue en match force 0-40 ; reçue ailleurs, retour à l'écran titre).

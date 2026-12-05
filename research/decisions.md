@@ -117,3 +117,14 @@ Détail et chiffres : [faisabilite.md](faisabilite.md). Tout est lu dans la ROM 
 | C35 | **Blizzard anglais = Firestorm anglais** : mêmes adresses de données (485 sur 485 lues aux mêmes endroits du code). **Français = anglais + `0x620`**, Tempête de Feu comme Tempête de Glace : zone de données statiques `0x020BAF60`–`0x020FCE40` au lieu de `0x020BA940`–`0x020FC820` (même taille), 469 adresses sur 485 à +0x620 (le reste : mauvais alignements de la comparaison). Vérifié en jeu sur les 2 ROM françaises : étape 10500, carte, coffre 131 ouvert (bit 3 de `0x020E0274`), sac « Lait » 1 + objet écrit en mémoire, points 100 / 10. La position du joueur (tas) suit le même décalage | `research/scripts/shift.py` (bornes lues dans les paramètres du module ARM9) ; essais du 2026-12-05 |
 | D21 | `ram.py` aura une seule table (anglaise) et un décalage par code de jeu : `BEEP` 0, `BEBP` 0, `BEEF` +0x620, `BEBF` +0x620 | C35, comme IE1 D35 |
 
+## 2026-12-05 — World minimal (issue #12, nuit)
+
+| # | Décision | Raison |
+|---|---|---|
+| D22 | World du chapitre 1 sans option propre : lieux = 32 coffres du ch. 1 (au plus tard de C25 / C17) + 3 matchs (« Raimon Gate Challenge » étape ≥ 10780, « Raimon Club Room Challenge » ≥ 11000, « Gemini Storm Match » ≥ 11300) ; objectif étape ≥ 20000. Les dons du ch. 1 (Moonsault) attendent M5 (branches à vérifier). Noms des matchs choisis par Claude : **à valider** | Minimum testable ; l'étape suffit au client |
+| D23 | Les 10 coffres qui diffèrent portent les deux noms d'objet dans leur nom de lieu ; le pool prend le contenu Firestorm, la table garde les deux. **À valider** | D11 : un seul world sans option de version |
+
+**Hypothèses du world à vérifier en jeu (M4)** : la galerie marchande, Rai Rai, le Maid Café, l'allée des
+divertissements et l'entrepôt sont-ils ouverts au ch. 1 (dans IE1 la galerie était fermée jusqu'au ch. 6) ? Les clés
+du G-Mart sont-elles en vente dès le ch. 1 ?
+

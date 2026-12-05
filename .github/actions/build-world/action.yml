@@ -41,6 +41,7 @@ runs:
         cp build/apworlds/inazuma_eleven_2.apworld "$GITHUB_WORKSPACE/dist/"
         cp "templates/Inazuma Eleven 2.yaml" "$GITHUB_WORKSPACE/dist/Inazuma_Eleven_2.yaml"
     - name: Build the PopTracker pack (without the minimaps, which come from the ROM)
+      if: hashFiles('world/tools/build_poptracker.py') != ''
       shell: bash
       env:
         ARCHIPELAGO: ${{ github.workspace }}/Archipelago

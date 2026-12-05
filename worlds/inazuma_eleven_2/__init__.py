@@ -1,10 +1,13 @@
-from typing import Any
+import os
+from typing import Any, ClassVar
 
 from BaseClasses import Tutorial
 from Options import PerGameCommonOptions
 from worlds.AutoWorld import WebWorld, World
 
+from . import client as client  # importing the module registers the BizHawk client
 from . import items, locations, regions, rules
+from .rom import InazumaEleven2ProcedurePatch, InazumaEleven2Settings
 
 
 class InazumaEleven2WebWorld(WebWorld):
@@ -32,6 +35,8 @@ class InazumaEleven2World(World):
     game = items.GAME_NAME
     web = InazumaEleven2WebWorld()
     options_dataclass = PerGameCommonOptions
+    settings_key = "inazuma_eleven_2_settings"
+    settings: ClassVar[InazumaEleven2Settings]
 
     item_name_to_id = items.ITEM_NAME_TO_ID
     location_name_to_id = locations.LOCATION_NAME_TO_ID
@@ -53,6 +58,12 @@ class InazumaEleven2World(World):
 
     def get_filler_item_name(self) -> str:
         return items.FILLER_ITEM
+
+    def generate_output(self, output_directory: str) -> None:
+        # The patch holds no change to the game: opening it starts BizHawk with the ROM and the BizHawk Client.
+        patch = InazumaEleven2ProcedurePatch(player=self.player, player_name=self.player_name)
+        patch.write(os.path.join(output_directory,
+                                 f"{self.multiworld.get_out_file_name_base(self.player)}{patch.patch_file_ending}"))
 
     def fill_slot_data(self) -> dict[str, Any]:
         # The client sends the goal when the story step reaches this value.

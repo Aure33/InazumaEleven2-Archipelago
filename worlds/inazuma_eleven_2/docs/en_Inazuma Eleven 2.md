@@ -1,6 +1,6 @@
 # Inazuma Eleven 2
 
-**Early development: only generation works. There is no client yet, so the game cannot be played with this version.**
+**Early development: chapter 1 only.**
 
 ## What is randomized?
 

@@ -128,3 +128,11 @@ Détail et chiffres : [faisabilite.md](faisabilite.md). Tout est lu dans la ROM 
 divertissements et l'entrepôt sont-ils ouverts au ch. 1 (dans IE1 la galerie était fermée jusqu'au ch. 6) ? Les clés
 du G-Mart sont-elles en vente dès le ch. 1 ?
 
+## 2026-12-05 — Client minimal (issue #13, nuit)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| D24 | Client repris d'IE1 (D32) sans les options : coffres par leur bit, matchs par l'étape, objectif étape ≥ `goal_story_step`, reprise de l'objet d'origine, compteur sauvegardé. La carte `globalmap` (lue « globalma ») compte comme « en jeu ». `.apie2` sans connexion automatique | Ce qui a marché sur IE1 |
+| C36 | **Essai réel réussi** (serveur WSL, client Windows de Claude, Firestorm EN) : coffre → lieu envoyé, objet d'origine repris (soin, crampons, points), objet reçu donné ; tous les types reçus apparaissent dans les menus (soin, clé, crampons, gants, bracelet, pendentif, maillot, formation défensive, manuel, points) ; rechargement sans doublon ; coffre ouvert client fermé envoyé à la reconnexion (l'objet d'origine reste) ; match par l'étape ; objectif. Blizzard EN : coffre 131 envoyé, lait repris et donné. Ouvrir le `.apie2` lance BizHawk, la ROM et le client | Essais du 2026-12-05 |
+| C37 | **La rivière (`mr02b04`, coffres 121–123) est accessible au ch. 1** (traversée à l'étape 10600, coffre 122 ouvert) : le générateur prend ce constat avant les estimations. Ch. 1 = 35 coffres. Répond à la question « rivière » de D17 | Essai du 2026-12-05 |
+

@@ -2,7 +2,7 @@ import unittest
 
 from .. import ram
 from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, done_locations, given_amount, in_game,
-                      newly_opened, received_writes, release_of)
+                      key_quantities, newly_opened, received_writes, release_of)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID
 from ..rom import check_header
@@ -57,6 +57,19 @@ class TestReading(unittest.TestCase):
         gate = LOCATION_NAME_TO_ID["Raimon Gate Challenge"]
         self.assertEqual(set(), done_locations(snapshot(story_step=10700), {gate}))
         self.assertEqual({gate}, done_locations(snapshot(story_step=10780), {gate}))
+
+    def test_chapter_completions_follow_the_story_step(self) -> None:
+        first = LOCATION_NAME_TO_ID["Chapter 1 Completed"]
+        self.assertEqual(set(), done_locations(snapshot(story_step=19999), {first}))
+        self.assertEqual({first}, done_locations(snapshot(story_step=20000), {first}))
+
+    def test_keys_stay_equal_to_the_number_received(self) -> None:
+        card, warehouse = ITEM_NAME_TO_ID["Level 1 card key"], ITEM_NAME_TO_ID["Secret warehouse key"]
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[warehouse] = 1  # bought in the shop, not received
+        self.assertEqual({card: 1, warehouse: 0}, key_quantities(bytes(inventory), [card]))
+        inventory[warehouse], inventory[card] = 0, 1
+        self.assertEqual({}, key_quantities(bytes(inventory), [card]))
 
     def test_chest_contents_depend_on_the_version(self) -> None:
         self.assertEqual(Contents(750, "", 1), FIRESTORM_CHESTS[252])

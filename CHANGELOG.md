@@ -5,8 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-- First version of the world, for both game versions: chapter 1 only (treasure chests and story matches, goal: finish
-  chapter 1).
+- First version of the world, for both game versions: treasure chests, story matches and chapter completions of the
+  whole story, option **Goal Chapter** (1 to 10), card keys and door keys as progression. Only chapter 1 has been tried
+  in game.
 - BizHawk client for the four European releases (Firestorm and Blizzard, English and French): sends opened chests and
-  story matches, gives received items, takes back the original item of a chest, and finishes at the end of chapter 1.
+  story matches, gives received items, takes back the original item of a chest, and sends the goal.
 - `.apie2` patch file: "Open Patch" starts BizHawk with your ROM and the BizHawk Client. The ROM is not modified.

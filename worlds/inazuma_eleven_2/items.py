@@ -16,6 +16,7 @@ POINTS_ID_BASE = {"Friendship Points": 10_000, "Prestige Points": 20_000}
 
 # Keys of the locked doors and card keys of the Alius Academy institute: the game checks them in the bag.
 PROGRESSION_ITEMS = frozenset(name for name, (_, kind) in ITEMS.items() if kind == "key")
+CARD_KEYS = tuple(f"Level {level} card key" for level in range(1, 5))
 USEFUL_KINDS = frozenset({"manual", "kit", "boots", "gloves", "bracelet", "pendant", "formation"})
 FILLER_ITEM = "Mineral water"
 

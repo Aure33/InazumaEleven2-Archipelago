@@ -19,8 +19,14 @@ KINDS = {0x01: "heal", 0x02: "heal", 0x03: "heal", 0x0B: "document", 0x0C: "key"
          0x11: "formation", 0x15: "kit", 0x16: "boots", 0x17: "gloves", 0x18: "bracelet", 0x19: "pendant"}
 KEY_ITEMS = (62, 63, 64, 65, 77, 78)
 """Cartes magnétiques et clés de porte : les objets de progression de la v1 (D16)."""
-CHEST_KEYS = {251: (77,), 252: (77,), 961: (78,), 962: (78,), 963: (78,), 964: (78,)}
-"""Coffres derrière les 2 portes à clé (rom_names.md, « Portes fermées à clé »)."""
+CHEST_KEYS = {
+    251: (77,), 252: (77,), 961: (78,), 962: (78,), 963: (78,), 964: (78,),
+    **{n: (62,) for n in (801, 811, 821, 831, 861)},
+    **{n: (62, 63) for n in (841, 851, 871)},
+    **{n: (62, 63, 64) for n in (881, 891, 901, 911)},
+}
+"""Coffres derrière les 2 portes à clé (rom_names.md, « Portes fermées à clé ») et derrière les barrières de l'institut
+(carte k = passages précédents compris ; hypothèse C22, issue #29)."""
 
 
 SEEN_IN_GAME = {"mr02b04": 1}

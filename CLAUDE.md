@@ -63,7 +63,9 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     versions** (C29).
   - #10 fait : carte mémoire (C30–C34) : inventaire, coffres, compteur sauvegardé (`0x020DFCC0`), carte, position,
     score, Défis, scène en cours, retour au titre. Mêmes adresses dans Firestorm et Blizzard.
-  - **Reste à vérifier plus tard** (D20) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),
+  - #11 fait : **Blizzard EN = Firestorm EN ; français = anglais + `0x620`** (C35, D21), vérifié en jeu sur les 2 ROM
+    françaises. **M2 terminé.** Suivant : M3 (#12, world minimal du chapitre 1).
+  - **Reste à vérifier plus tard** (D20, issue #29) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),
     défaites voulues, GameClear.
   - Travail de nuit du 2026-12-05 : journal [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).
 

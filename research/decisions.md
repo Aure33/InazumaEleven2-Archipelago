@@ -110,3 +110,10 @@ Détail et chiffres : [faisabilite.md](faisabilite.md). Tout est lu dans la ROM 
 | C34 | **Pas de compteur de jalons comme IE1** trouvé dans les scripts : l'étape (variable 65541) ne recule pas dans `story_flow.md`, elle sert à l'objectif et aux fins de chapitre (D18). GameClear (`0x020DB8C8`) reste une hypothèse : il faut finir le jeu pour le voir changer | `story_flow.md` ; la ligne « milestone counter » de l'issue #10 est sans objet |
 | D20 | Les vérifications D17 (ouvertures de zones des ch. suivants), C21, C22 et les défaites voulues demandent d'avancer loin dans l'histoire : sorties de #10, à faire dans une issue à part avant le world complet (M5) | La « Done when » de #10 porte sur les adresses |
 
+## 2026-12-05 — Les 4 versions (issue #11)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C35 | **Blizzard anglais = Firestorm anglais** : mêmes adresses de données (485 sur 485 lues aux mêmes endroits du code). **Français = anglais + `0x620`**, Tempête de Feu comme Tempête de Glace : zone de données statiques `0x020BAF60`–`0x020FCE40` au lieu de `0x020BA940`–`0x020FC820` (même taille), 469 adresses sur 485 à +0x620 (le reste : mauvais alignements de la comparaison). Vérifié en jeu sur les 2 ROM françaises : étape 10500, carte, coffre 131 ouvert (bit 3 de `0x020E0274`), sac « Lait » 1 + objet écrit en mémoire, points 100 / 10. La position du joueur (tas) suit le même décalage | `research/scripts/shift.py` (bornes lues dans les paramètres du module ARM9) ; essais du 2026-12-05 |
+| D21 | `ram.py` aura une seule table (anglaise) et un décalage par code de jeu : `BEEP` 0, `BEBP` 0, `BEEF` +0x620, `BEBF` +0x620 | C35, comme IE1 D35 |
+

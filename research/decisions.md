@@ -164,3 +164,12 @@ du G-Mart sont-elles en vente dès le ch. 1 ?
 | C43 | **Coffres ratables** (table des zones + scripts de carte) : Umbrella passe de `mr08b01` à `mr08b03` à l'étape 11300 et le coffre **294** n'est pas sur la nouvelle carte ; la porte de Raimon mène à `mr07b03` à partir de l'étape 90300, qui ne porte plus les coffres **1–5, 11–14, 41**. Les coffres 1–5, eux, restent sur `mr07b04` (étape ≥ 11300) | Scripts de carte ; Raimon reconstruit vu en jeu au ch. 1. Disparition à 90300 : **hypothèse**, pas vue |
 | D31 | Le coffre 294 n'est plus un lieu ; avec un objectif ≥ 9, les 10 coffres de Raimon ne reçoivent aucun objet de progression | Un objet nécessaire perdu bloquerait la partie |
 
+## 2026-12-05 — Chapitre 2 jusqu'à l'étape 20800 (issue #29, nuit)
+
+| # | Constat | Source |
+|---|---|---|
+| C44 | **Chapitre 1 joué en entier** : 11300 → 11500 (bus), recrues à la gare et à Umbrella → 11900 → 12100 → fin du chapitre, qui mène directement à l'étape 20100 (le lieu « Chapter 1 Completed », étape ≥ 20000, part bien) | `play.py`, états `fire_ch01_25` à `28` |
+| C45 | **Seuil « Secret Service Match » confirmé** : match à deux mi-temps au parc aux cerfs, gagné → étape 20550. Étapes 20150 → 20800 conformes à `story_flow.md` | États `fire_ch02_01` à `15` |
+| C46 | **On revient à Inazuma Town depuis une autre région** : la porte du bus ouvre la carte, avec un bouton « carte du Japon » (Tokyo et Nara au ch. 2) ; à Nara, la sortie d'une zone propose « Map / Bus ». Vu au ch. 2 seulement : D27 reste en place | Captures |
+| C47 | **Réseau de relations** : la machine du bus (« Connection Map »), à l'étape 20800, fait recruter un joueur contre des **points d'amitié** (Eugene Conwell : 90 ; la partie de Claude en avait 48, écrits à 500 pour l'essai), puis il faut le trouver dans la région. L'histoire demande ce recrutement : vérifier comment le joueur obtient les points (combats au hasard ?), car le client reprend les points des coffres | Essai interrompu avant le recrutement |
+

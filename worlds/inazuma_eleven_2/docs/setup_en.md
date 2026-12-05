@@ -1,6 +1,6 @@
 # Inazuma Eleven 2 Setup Guide
 
-**Early development: only chapter 1 has been tried in game.**
+**Early development: only chapters 1 and 2 have been tried in game.**
 
 ## What you need
 

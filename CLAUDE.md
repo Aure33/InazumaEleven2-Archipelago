@@ -77,9 +77,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de
     `research/scripts/minimap.py`, D30), copié dans le PopTracker de Claude. **Reste : l'essayer sur une vraie seed de
     chaque version** (il faut cliquer dans PopTracker).
-  - #29 en cours : **chapitre 1 joué entièrement en jeu** (nuit du 2026-12-05, `research/scripts/play.py`), seuils des
+  - #29 en cours : client essayé jusqu'au chapitre 2 (C48) ; **chapitre 1 joué entièrement en jeu** (nuit du 2026-12-05, `research/scripts/play.py`), seuils des
     matchs confirmés, 2e match contre Gemini Storm = défaite imposée (C40), coffres ratables écartés (C43, D31 : 294
     n'est plus un lieu, 34 coffres au ch. 1).
+  - #16 : proposition d'options dans [research/options.md](research/options.md), **à valider par l'utilisateur**.
+  - Récap de la nuit du 2026-12-05 en tête de [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).
   - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q
     test/general test/multiworld worlds/inazuma_eleven_2` ; `python3 tools/mass_seeds.py --count 100`.
   - **Reste à vérifier plus tard** (D20, issue #29) : ouvertures de zones (D17), Level 3 card key (C21), barrières (C22),

@@ -35,7 +35,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from worlds.inazuma_eleven_2.client import tracker_keys
 from worlds.inazuma_eleven_2.items import CARD_KEYS, GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
-from worlds.inazuma_eleven_2.location_data import CHESTS, ChestData
+from worlds.inazuma_eleven_2.location_data import ChestData
 from worlds.inazuma_eleven_2.locations import (
     AFTER_THE_INSTITUTE_DOORS,
     CHAPTER_ENDS,
@@ -43,6 +43,7 @@ from worlds.inazuma_eleven_2.locations import (
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
     STORY_MATCHES,
+    included_chests,
 )
 
 OUT = REPO / "build/poptracker/inazuma_eleven_2"
@@ -217,9 +218,8 @@ def build() -> None:
         print(f"{MINIMAPS} is missing: the cards get a grey box (run research/scripts/minimap.py render first).")
 
     rooms_by_board: dict[str, dict[str, list[ChestData]]] = defaultdict(lambda: defaultdict(list))
-    for data in CHESTS:
-        if data.chapter <= LAST_CHAPTER:  # the others only appear after the end: not in the world
-            rooms_by_board[board_of(data.map)][data.map].append(data)
+    for data in included_chests(LAST_CHAPTER):
+        rooms_by_board[board_of(data.map)][data.map].append(data)
     maps, locations, mapping = [], [], {}
     for title, _ in BOARDS:
         canvas, spots = build_board(title, rooms_by_board[title])
@@ -245,7 +245,7 @@ def build() -> None:
         locations.append(location(name, chapter, cards, "story", story_spot(chapter, 1, 0), goal=chapter + 1))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
-    expected = {LOCATION_NAME_TO_ID[data.name] for data in CHESTS if data.chapter <= LAST_CHAPTER}
+    expected = {LOCATION_NAME_TO_ID[data.name] for data in included_chests(LAST_CHAPTER)}
     expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS)}
     assert set(mapping) == expected, "every location of the world must be in the pack"
 

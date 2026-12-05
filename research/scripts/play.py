@@ -1,7 +1,7 @@
 """Avancer dans l'histoire avec la télécommande (sans souris), sur les états de Claude seulement.
 
     research/.venv/bin/python research/scripts/play.py state [capture]
-    research/.venv/bin/python research/scripts/play.py adv [n]          # passer les dialogues (A, parfois B)
+    research/.venv/bin/python research/scripts/play.py adv [n] [oui]    # passer les dialogues (A, parfois B ; « oui » : jamais B)
     research/.venv/bin/python research/scripts/play.py goto <x> <z>     # se téléporter (unités du jeu)
     research/.venv/bin/python research/scripts/play.py exit <carte>     # aller à la sortie vers <carte> et la prendre
     research/.venv/bin/python research/scripts/play.py npcs                         # personnages de la carte
@@ -43,12 +43,12 @@ def state() -> tuple[str, int, int, int, tuple[int, int, int]]:
             phase[0], struct.unpack("<3i", position))
 
 
-def advance(presses: int) -> None:
-    """Appuyer pour passer les dialogues, jusqu'à avoir la main (étape de scène 0) ou un match."""
+def advance(presses: int, decline: bool = True) -> None:
+    """Appuyer pour passer les dialogues, jusqu'à avoir la main (étape de scène 0) ou un match. Avec decline, 1 appui sur
+    4 est B (certains dialogues ignorent A), ce qui répond « Non » aux questions : sans lui, on répond « Oui »."""
     send(["speed 800"])
     for i in range(presses):
-        # 1 appui sur 4 avec B : certains dialogues ignorent A ; B répond « Non » aux questions
-        send(["press B 10" if i % 4 == 3 else "press A 10", "wait 40"])
+        send(["press B 10" if decline and i % 4 == 3 else "press A 10", "wait 40"])
         if i % 5 == 4:
             _, _, scene, phase, _ = state()
             if scene == 0 or phase:
@@ -92,15 +92,15 @@ def characters() -> list[tuple[int, int, tuple[int, int, int]]]:
     return found
 
 
-def talk(person: int) -> bool:
+def talk(person: int, decline: bool = True) -> bool:
     """Parler au personnage de n° donné (« perso n » des scripts) : se placer de chaque côté et appuyer sur A."""
     x, y, z = next(position for _, number, position in characters() if number == person)
     before = state()[1]
-    for dx, dz, direction in ((0, 6000, "Up"), (6000, 0, "Left"), (0, -6000, "Down"), (-6000, 0, "Right")):
+    for dx, dz, direction in ((0, 3500, "Up"), (3500, 0, "Left"), (0, -3500, "Down"), (-3500, 0, "Right")):
         goto(x + dx, z + dz, y)
-        send([f"press {direction} 4", "wait 10", "press A 4", "wait 90"])
+        send([f"press {direction} 20", "wait 10", "press A 4", "wait 90"])
         if state()[2]:
-            advance(120)
+            advance(120, decline)
             return True
         if state()[1] != before:
             return True
@@ -114,13 +114,13 @@ def goal(us: int = 1, them: int = 0) -> None:
 def main(argv: list[str]) -> None:
     command, rest = (argv[0], argv[1:]) if argv else ("state", [])
     if command == "adv":
-        advance(int(rest[0]) if rest else 40)
+        advance(int(rest[0]) if rest else 40, "oui" not in rest)
     elif command == "goto":
         goto(int(rest[0]), int(rest[1]))
     elif command == "exit":
         print("sortie prise" if take_exit(rest[0], int(rest[1]) if len(rest) > 1 else 0) else "sortie non prise")
     elif command == "talk":
-        print("parlé" if talk(int(rest[0])) else "personne n'a répondu")
+        print("parlé" if talk(int(rest[0]), "oui" not in rest) else "personne n'a répondu")
     elif command == "npcs":
         for character in characters():
             print(*character)

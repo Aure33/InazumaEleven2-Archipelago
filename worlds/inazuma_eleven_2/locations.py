@@ -60,6 +60,12 @@ STORY_MATCHES: dict[str, StoryMatch] = {
 }
 """The final match against the Dark Emperors is the goal of the whole story, not a location."""
 
+MISSABLE_CHESTS = frozenset({294})
+"""Chests that are not locations: Umbrella's map changes during chapter 1 and this one is not on the new map."""
+VANISHING_CHESTS = frozenset({1, 2, 3, 4, 5, 11, 12, 13, 14, 41})
+"""Chests of Raimon's yard, club room and bunker: from the story step 90300 (chapter 9) the school's gate leads to the
+new school, whose map does not hold them."""
+
 AFTER_THE_INSTITUTE_DOORS = ("Robot Guards Match", "Genesis Match (Chapter 9)")
 """Story matches of chapter 9 reached through the institute's security doors."""
 
@@ -103,8 +109,13 @@ def revisitable(data: ChestData) -> bool:
 
 
 def included_chests(goal_chapter: int) -> list[ChestData]:
-    """The chests up to the goal chapter (the ones that only appear after the end are left out)."""
-    return [data for data in CHESTS if data.chapter <= goal_chapter]
+    """The chests up to the goal chapter (the ones that only appear after the end are left out, and the missable ones)."""
+    return [data for data in CHESTS if data.chapter <= goal_chapter and data.number not in MISSABLE_CHESTS]
+
+
+def holds_nothing_needed(data: ChestData, goal_chapter: int) -> bool:
+    """A chest the player may no longer reach when its content is needed: no progression goes there."""
+    return not revisitable(data) or (goal_chapter >= INSTITUTE_CHAPTER and data.number in VANISHING_CHESTS)
 
 
 def included_matches(goal_chapter: int) -> dict[str, StoryMatch]:
@@ -132,7 +143,7 @@ def create_all_locations(world: InazumaEleven2World) -> None:
     for data in included_chests(goal):
         location = InazumaEleven2Location(world.player, data.name, LOCATION_NAME_TO_ID[data.name],
                                           world.get_region(chapter_region(data.chapter)))
-        if not revisitable(data):
+        if holds_nothing_needed(data, goal):
             location.item_rule = lambda item: not item.advancement
         location.parent_region.locations.append(location)
     for name, match in included_matches(goal).items():

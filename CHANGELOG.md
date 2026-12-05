@@ -13,3 +13,5 @@ This file lists the notable changes to the world. Versions follow `world_version
 - `.apie2` patch file: "Open Patch" starts BizHawk with your ROM and the BizHawk Client. The ROM is not modified.
 - PopTracker pack (`inazuma_eleven_2_poptracker.zip`): every map with a chest, with a pin on each one, a Story tab,
   automatic tracking. Not tried with a real seed yet.
+- Fix: the Umbrella Junior High chest that disappears during chapter 1 (Practice gloves) is no longer a location, and
+  with a goal of chapter 9 or 10 the Raimon chests that disappear in chapter 9 never hold anything needed.

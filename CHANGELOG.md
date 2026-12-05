@@ -11,3 +11,5 @@ This file lists the notable changes to the world. Versions follow `world_version
 - BizHawk client for the four European releases (Firestorm and Blizzard, English and French): sends opened chests and
   story matches, gives received items, takes back the original item of a chest, and sends the goal.
 - `.apie2` patch file: "Open Patch" starts BizHawk with your ROM and the BizHawk Client. The ROM is not modified.
+- PopTracker pack (`inazuma_eleven_2_poptracker.zip`): every map with a chest, with a pin on each one, a Story tab,
+  automatic tracking. Not tried with a real seed yet.

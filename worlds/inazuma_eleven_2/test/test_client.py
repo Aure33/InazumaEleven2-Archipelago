@@ -1,8 +1,8 @@
 import unittest
 
 from .. import ram
-from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, done_locations, given_amount, in_game,
-                      key_quantities, newly_opened, received_writes, release_of)
+from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, chapter_of, done_locations, given_amount,
+                      in_game, key_quantities, newly_opened, received_writes, release_of, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID
 from ..rom import check_header
@@ -41,6 +41,14 @@ class TestRelease(unittest.TestCase):
         self.assertIsNone(release_of(header(b"YEEP")))  # the first Inazuma Eleven
         with self.assertRaises(ValueError):
             check_header(header(b"YEEP"))
+
+
+class TestTracker(unittest.TestCase):
+    def test_chapter_from_the_story_step(self) -> None:
+        self.assertEqual([1, 1, 2, 10, 10], [chapter_of(step) for step in (0, 19999, 20000, 100000, 110000)])
+
+    def test_keys_are_per_slot(self) -> None:
+        self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
 
 
 class TestReading(unittest.TestCase):

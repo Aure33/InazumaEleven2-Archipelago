@@ -67,5 +67,6 @@ class InazumaEleven2World(World):
                                  f"{self.multiworld.get_out_file_name_base(self.player)}{patch.patch_file_ending}"))
 
     def fill_slot_data(self) -> dict[str, Any]:
-        # The client sends the goal when the story step reaches this value.
-        return {"goal_story_step": locations.chapter_end_step(self.options.goal_chapter.value)}
+        # The client sends the goal when the story step reaches goal_story_step; the tracker pack reads goal_chapter.
+        goal = self.options.goal_chapter.value
+        return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal)}

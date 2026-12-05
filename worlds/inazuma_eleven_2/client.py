@@ -18,7 +18,8 @@ from worlds._bizhawk.client import BizHawkClient
 from . import ram
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
 from .location_data import CHESTS, ITEMS, POINTS
-from .locations import CHAPTER_ENDS, CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_MATCHES, chapter_end_step
+from .locations import (CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID, STORY_MATCHES,
+                        chapter_end_step)
 from .rom import PATCH_FILE_ENDING
 
 if TYPE_CHECKING:
@@ -126,6 +127,17 @@ def key_quantities(inventory: bytes, received_ids: list[int]) -> dict[int, int]:
     return {key: received_ids.count(key) for key in sorted(KEY_IDS) if inventory[key] != received_ids.count(key)}
 
 
+def tracker_keys(team: int, slot: int) -> dict[str, str]:
+    """Data storage keys read by the PopTracker pack: the current map code (to open its tab) and story chapter (what
+    is reachable now)."""
+    return {"map": f"inazuma_eleven_2_map_{team}_{slot}", "chapter": f"inazuma_eleven_2_chapter_{team}_{slot}"}
+
+
+def chapter_of(story_step: int) -> int:
+    """The chapter of a story step (chapter × 10000 + step), the after-game counted as the last one."""
+    return max(1, min(LAST_CHAPTER, story_step // 10_000))
+
+
 class InazumaEleven2Client(BizHawkClient):
     game = GAME_NAME
     system = "NDS"
@@ -139,6 +151,8 @@ class InazumaEleven2Client(BizHawkClient):
         self.previous: Snapshot | None = None
         self.pending: list[int] = []
         """Chests opened on this map whose original item has not been taken back yet."""
+        self.sent_to_tracker: dict[str, str | int] = {}
+        """Data storage key -> the value last sent for the tracker."""
 
     async def validate_rom(self, ctx: BizHawkClientContext) -> bool:
         try:
@@ -150,7 +164,7 @@ class InazumaEleven2Client(BizHawkClient):
             return False
         self.at = release.at
         self.chest_contents = BLIZZARD_CHESTS if release.blizzard else FIRESTORM_CHESTS
-        self.previous, self.pending = None, []
+        self.previous, self.pending, self.sent_to_tracker = None, [], {}
         ctx.game = self.game
         ctx.items_handling = 0b111  # every item comes from the server, own world included (chests are taken back)
         ctx.want_slot_data = True
@@ -180,6 +194,8 @@ class InazumaEleven2Client(BizHawkClient):
                 self.previous, self.pending = None, []
                 return
 
+            await self.send_to_tracker(ctx, snapshot)
+
             new_checks = done_locations(snapshot, ctx.server_locations) - ctx.locations_checked
             if new_checks:
                 ctx.locations_checked |= new_checks
@@ -197,6 +213,16 @@ class InazumaEleven2Client(BizHawkClient):
             self.previous = await self.enforce_keys(ctx, snapshot)
         except bizhawk.RequestFailedError:
             pass
+
+    async def send_to_tracker(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """Store the current map and chapter in the server's data storage when they change, for the PopTracker pack."""
+        values = {"map": snapshot.map_code.rstrip(b"\0").decode("ascii"), "chapter": chapter_of(snapshot.story_step)}
+        keys = tracker_keys(ctx.team, ctx.slot)
+        for name, value in values.items():
+            if self.sent_to_tracker.get(keys[name]) != value:
+                await ctx.send_msgs([{"cmd": "Set", "key": keys[name], "default": value, "want_reply": False,
+                                      "operations": [{"operation": "replace", "value": value}]}])
+                self.sent_to_tracker[keys[name]] = value
 
     async def tell_found_items(self, ctx: BizHawkClientContext, location_ids: set[int]) -> None:
         """Say in BizHawk what each new check held and for whom: the game itself shows its original item."""

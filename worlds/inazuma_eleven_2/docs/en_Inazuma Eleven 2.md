@@ -1,6 +1,6 @@
 # Inazuma Eleven 2
 
-**Early development: the whole story is in the world, but only chapter 1 has been tried in game. Do not use it in a
+**Early development: the whole story is in the world, but only chapters 1 and 2 have been tried in game. Do not use it in a
 real multiworld yet.**
 
 ## What is randomized?

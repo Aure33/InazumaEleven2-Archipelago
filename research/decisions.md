@@ -153,3 +153,12 @@ du G-Mart sont-elles en vente dès le ch. 1 ?
 | C38 | Mini-cartes : `data_iz/map2d/{langue}/map2d.pkh/.pkb`, même format qu'IE1 ; le repère vient de la commande `0x4037` des scripts. Les 164 coffres posés se placent sur 89 cartes (`tools/poptracker_pins.json`) ; seul le coffre 2 tombe 0,4 pixel au-dessus du cadre | Images de contrôle (`minimap.py pins --check`) |
 | D30 | Pack repris d'IE1 : un onglet par région (12) + « Story » (26 matchs, 9 fins de chapitre), logique de `rules.py` (clés, cartes) + chapitre atteint, suivi de la carte et du chapitre par le « data storage » du serveur ; `slot_data` donne `goal_chapter`. **Pas essayé avec une vraie seed** : il faut cliquer dans PopTracker | La souris de l'utilisateur est interdite sans son accord |
 
+## 2026-12-05 — Chapitre 1 joué jusqu'à l'étape 11300 (issue #29, nuit)
+
+| # | Constat | Source |
+|---|---|---|
+| C39 | **Seuils des matchs du ch. 1 confirmés en jeu** : porte de Raimon → 10780 ; Défi du local (« Enemies ») → 11000 ; Gemini Storm → 11300. Les scènes 10780 → 10950 (local, couloir, bunker) s'enchaînent comme dans `story_flow.md` | `play.py`, états `fire_ch01_15` à `24` |
+| C40 | **Gemini Storm (ch. 1) = deux matchs d'affilée.** Le 1er (deux mi-temps, ~31 min chacune) peut être gagné ou perdu : dans les deux cas le 2e suit, sans Game Over (essayé 5-0 et 0-3). Le 2e commence en 2e mi-temps à 0-10 et c'est une **défaite imposée** : gagné 20-10 par écriture, l'histoire dit quand même « Alius Academy overwhelmed us » | Essais du 2026-12-05 |
+| C41 | Le score écrit en `0x020C9DE8` décide aussi d'un vrai match (« What a win! ») ; écrire le chrono `0x020C9D60` près de la limite (`0x020C9D68` / `6C`, une par mi-temps) fait siffler. La **phase de match** `0x020CA27D` vaut 2 pendant un duel (dans IE1, 2 = écran final : ne pas reprendre cette règle). Un vrai match ne change pas les compteurs de Défis ; un Défi de l'histoire les change | Idem |
+| C42 | Carte générale à l'étape 11000 : Mark's House, River Bank, Raimon, Umbrella Jr High (pas d'autre zone) | Capture |
+

@@ -27,6 +27,7 @@ l'en-tête, score et chrono des matchs.
 | **Phase de match** | `0CA27D` | `0x020CA27D` | u8 | même (code) | `0CA89D` | ✅ | 0 hors match, 1 de l'écran d'avant-match à la fin du mini-match « Score the first goal! » (ch. 1, porte de Raimon), revenu à 0 à la fin. IE1 : `0x0CB159` (même décalage −0xEDC que l'inventaire) | 2026-12-05 |
 | **Chrono du match** (écoulé) | `0C9D60` (copie `0C9D64`) | `0x020C9D60` | u32 | même (code) | `0CA380` | ✅ | En 1/30 s : 732 → 888 entre deux photos à 14:36 et 14:30 (le chrono affiché descend de la limite) ; **26 868 écrit → le mini-match s'arrête** et l'histoire continue (étape 10700 → 10780). Limite du match = 27 000 (15:00) en `0C9D68` (4 copies). IE1 : `0x0CAC40` | 2026-12-05 |
 | **Score du match** (buts nous / eux) | `0C9DE8` / `0C9DE9` | `0x020C9DE8` | 1 octet chacun | même (code) | `0CA408` | ✅ | But adverse naturel : photo à « GOAL 0-1 » → `00 01`. Puis écrit en jeu : `00 01` → Défi perdu, `01 00` → Défi gagné (compteurs). **C'est le score qui décide du résultat.** IE1 : `0x0CACC6` (−0xEDE). `0C9DEA` / `0C9DEB`, essayés d'abord, sont autre chose (rôle inconnu) | 2026-12-05 |
+| **Personnages de la carte** | `187324` + `D4` × n (position) ; n° à position − `64` | `0x02187324` | s32 × 3, puis u16 | à vérifier | `187944` (hypothèse) | n° vus : 2004, 1106 retrouvés par `play.py talk` (Firestorm) | Rang 0 = le joueur. IE1 : même pas `0xD4` | 2026-12-05 |
 | **Score affiché** | `0F9A58` / `0F9A59` (copie `0F9A60`) | `0x020F9A58` | 1 octet chacun | même (code) | `0FA078` | ✅ | `07 05` écrit → « 7 - 5 » à l'écran ; ne change pas le résultat. IE1 : `0x0FA68C` | 2026-12-05 |
 | **Défis** (mini-matchs) : joués / gagnés / perdus | `0CA280` / `0CA284` / `0CA288` | `0x020CA284` (gagnés) | u32 chacun | même (code) | `0CA8A0` | ✅ | 1/1/0 après une victoire, 1/0/1 après une défaite naturelle puis une forcée. Mis à jour après l'écran de résultat ; gardés ensuite. Fuite (`0CA28C`) : hypothèse d'IE1 (C61), pas vue | 2026-12-05 |
 | Adversaire du dernier Défi (n° de `games.dat`) | `0CA240` | `0x020CA240` | u16 | même (code) | `0CA860` | 🟡 | 70 pendant « Score the first goal! ». IE1 : `0x0CB11C` | 2026-12-05 |
@@ -59,6 +60,16 @@ Dossier `ie2_research\states\` (ordres `save <nom>` / `load <nom>`). Un état pa
 | `fire_ch01_12_coffre1` | Firestorm EN | 10780 | idem, coffre 1 ouvert | |
 | `fire_ch01_13_match1_but` | Firestorm EN | 10700 | fin du mini-match après un but | |
 | `fire_ch01_14_match1_jeu` | Firestorm EN | 10700 | mini-match en cours, tutoriel « Shooting » ouvert | point de départ pour forcer un résultat |
+| `fire_ch01_15_club_10790` | Firestorm EN | 10790 | `mr07b02` Raimon Club Room | |
+| `fire_ch01_16_bunker` | Firestorm EN | 10900 | `mr07i01` Governor's Bunker, scène | |
+| `fire_ch01_17_enemies` | Firestorm EN | 10950 | écran d'avant-Défi contre « Enemies » | |
+| `fire_ch01_18_raimon_11000` | Firestorm EN | 11000 | `mr07b02`, on a la main | |
+| `fire_ch01_19_carte_umbrella` | Firestorm EN | 11000 | carte générale | |
+| `fire_ch01_20_umbrella_11200` | Firestorm EN | 11200 | `mr08b01` Umbrella Junior High, on a la main | |
+| `fire_ch01_21_gemini` | Firestorm EN | 11200 | « Get your stylus ready! » du 1er match contre Gemini Storm | |
+| `fire_ch01_22_gemini_jeu` | Firestorm EN | 11200 | 1er match en cours | |
+| `fire_ch01_23_gemini2` | Firestorm EN | 11200 | « Get your stylus ready! » du 2e match (défaite imposée) | |
+| `fire_ch01_24_hopital_11300` | Firestorm EN | 11300 | `mr07i03` Hospital 1F, on a la main | |
 | `frf_titre` | Tempête de Feu | — | écran titre | |
 | `frf_ch01_01_rue` | Tempête de Feu | 10500 | `mr02b05`, on a la main | nom de sauvegarde « 1 » |
 | `blizf_titre` | Tempête de Glace | — | écran titre | |

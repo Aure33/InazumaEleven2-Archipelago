@@ -1,7 +1,7 @@
 # Options du world : proposition (issue #16)
 
-Rédigée dans la nuit du 2026-12-05. **Rien n'est décidé** : c'est à toi de choisir. Chaque option retenue deviendra une
-issue du jalon M7.
+Rédigée dans la nuit du 2026-12-05. **Choix de l'utilisateur le 2026-12-06 (D33)** : DeathLink, paliers de Défis
+gagnés, dons de l'histoire pour la v1 ; le reste plus tard.
 
 ## Ce que le world a déjà
 - **Chapitre visé** (1 à 10) : la partie se gagne à la fin de ce chapitre. 10 = battre les Dark Emperors (D25).
@@ -20,7 +20,9 @@ issue du jalon M7.
 | **Après-jeu** (chapitre 11 et coffres « après la fin ») | Objectif au-delà des Dark Emperors | Moyen | Voir ce que l'après-jeu contient (11 coffres, matchs) | Plus tard |
 | **Contenu propre à une version** | Recrues exclusives de Firestorm ou Blizzard | Grand | Un world sans option de version a été choisi (D11) : il faudrait la lire de la ROM | Non pour l'instant |
 
-## Questions pour toi
-1. Quelles options veux-tu pour la v1 ? Mon choix : DeathLink, Défis gagnés, dons de l'histoire.
-2. DeathLink : les règles sont choisies (D32, issue #41). Reste ouvert : **que fait-on si le joueur fuit un Défi
-   alors qu'il vient de recevoir une mort ?**
+## Réponses de l'utilisateur (2026-12-06)
+1. Options de la v1 : **DeathLink** (#41), **paliers de Défis gagnés**, **dons de l'histoire** (#14). D33.
+2. Fuite d'un Défi juste après une mort reçue : **elle annule la mort, comme dans IE1** (c'est une partie entre amis).
+   Idée gardée pour plus tard : faire payer les 20 % à la fuite. D32.
+3. Avec 0 point, une mort ne coûte rien ; recharger la sauvegarde annule la perte : **accepté** (« si ça triche, tant
+   pis »). D32.

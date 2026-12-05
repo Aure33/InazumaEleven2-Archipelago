@@ -4,8 +4,9 @@ from BaseClasses import ItemClassification
 
 from ..items import CARD_KEYS, ITEM_NAME_TO_ID, classification
 from ..location_data import CHESTS, ITEMS, POINTS
-from ..locations import (CHAPTER_ENDS, GOAL_EVENT, LOCATION_NAME_TO_ID, STORY_MATCHES, VICTORY, included_chapter_ends,
-                         included_chests, included_matches, revisitable)
+from ..locations import (CHAPTER_ENDS, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
+                         VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests, included_matches,
+                         revisitable)
 from . import InazumaEleven2TestBase
 
 
@@ -45,6 +46,15 @@ class TestWholeStory(WorldContents, InazumaEleven2TestBase):
             location = self.multiworld.get_location(data.name, self.player)
             if not revisitable(data):
                 self.assertFalse(location.item_rule(card), data.name)
+
+    def test_raimon_chests_that_vanish_hold_nothing_needed(self) -> None:
+        card = self.world.create_item("Level 1 card key")
+        for data in included_chests(10):
+            if data.number in VANISHING_CHESTS:
+                self.assertFalse(self.multiworld.get_location(data.name, self.player).item_rule(card), data.name)
+
+    def test_missable_chests_are_not_locations(self) -> None:
+        self.assertEqual(set(), MISSABLE_CHESTS & {data.number for data in included_chests(10)})
 
     def test_no_chest_needs_the_key_it_holds(self) -> None:
         for data in included_chests(10):

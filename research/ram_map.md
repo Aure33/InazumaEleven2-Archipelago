@@ -70,6 +70,24 @@ Dossier `ie2_research\states\` (ordres `save <nom>` / `load <nom>`). Un état pa
 | `fire_ch01_22_gemini_jeu` | Firestorm EN | 11200 | 1er match en cours | |
 | `fire_ch01_23_gemini2` | Firestorm EN | 11200 | « Get your stylus ready! » du 2e match (défaite imposée) | |
 | `fire_ch01_24_hopital_11300` | Firestorm EN | 11300 | `mr07i03` Hospital 1F, on a la main | |
+| `fire_ch01_25_raimon_11500` | Firestorm EN | 11500 | `mr07b04` Raimon Gate reconstruit | |
+| `fire_ch01_26_gare` | Firestorm EN | 11500 | `mr02b07` Inazuma Station | |
+| `fire_ch01_27_complet_11900` | Firestorm EN | 11900 | `mr02b05` Mark's Street | |
+| `fire_ch01_28_raimon_12100` | Firestorm EN | 12100 | `mr07b04`, avant la fin du ch. 1 | |
+| `fire_ch02_01_bus_20130` | Firestorm EN | 20130 | `mr99i03` bus Inazuma | |
+| `fire_ch02_02_bus_20150` | Firestorm EN | 20150 | bus | |
+| `fire_ch02_03_carte_japon` | Firestorm EN | 20150 | carte du Japon (Tokyo, Nara) | |
+| `fire_ch02_04_nara_20200` | Firestorm EN | 20200 | `mr09b03` Nara - East | |
+| `fire_ch02_05_nara_20300` | Firestorm EN | 20300 | Nara - West | |
+| `fire_ch02_06_nara_20400` | Firestorm EN | 20400 | Nara - East | |
+| `fire_ch02_07_nara_20500` | Firestorm EN | 20500 | Nara - West | |
+| `fire_ch02_08_secret_service` | Firestorm EN | 20500 | avant le match contre le Secret Service | |
+| `fire_ch02_09_statue_20550` | Firestorm EN | 20550 | `mr09b02` statue | |
+| `fire_ch02_10_carte_nara_20600` | Firestorm EN | 20600 | carte de Nara | |
+| `fire_ch02_11_tv_20700` | Firestorm EN | 20700 | `mr09b05` Deer TV Entrance | |
+| `fire_ch02_12_bus_20800` | Firestorm EN | 20800 | bus, « Use the Connection System » | |
+| `fire_ch02_13_connection` | Firestorm EN | 20800 | machine « Connection Map » | |
+| `fire_ch02_14_conwell` | Firestorm EN | 20800 | bus, Conwell en cours de recrutement | |
 | `frf_titre` | Tempête de Feu | — | écran titre | |
 | `frf_ch01_01_rue` | Tempête de Feu | 10500 | `mr02b05`, on a la main | nom de sauvegarde « 1 » |
 | `blizf_titre` | Tempête de Glace | — | écran titre | |

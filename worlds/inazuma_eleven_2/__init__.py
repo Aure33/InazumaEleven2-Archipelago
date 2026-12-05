@@ -2,11 +2,11 @@ import os
 from typing import Any, ClassVar
 
 from BaseClasses import Tutorial
-from Options import PerGameCommonOptions
 from worlds.AutoWorld import WebWorld, World
 
 from . import client as client  # importing the module registers the BizHawk client
 from . import items, locations, regions, rules
+from .options import InazumaEleven2Options
 from .rom import InazumaEleven2ProcedurePatch, InazumaEleven2Settings
 
 
@@ -34,7 +34,8 @@ class InazumaEleven2World(World):
 
     game = items.GAME_NAME
     web = InazumaEleven2WebWorld()
-    options_dataclass = PerGameCommonOptions
+    options_dataclass = InazumaEleven2Options
+    options: InazumaEleven2Options
     settings_key = "inazuma_eleven_2_settings"
     settings: ClassVar[InazumaEleven2Settings]
 
@@ -51,7 +52,7 @@ class InazumaEleven2World(World):
         rules.set_all_rules(self)
 
     def create_items(self) -> None:
-        items.create_all_items(self, locations.original_contents())
+        items.create_all_items(self, locations.original_contents(self.options.goal_chapter.value))
 
     def create_item(self, name: str) -> items.InazumaEleven2Item:
         return items.create_item(self, name)
@@ -67,4 +68,4 @@ class InazumaEleven2World(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         # The client sends the goal when the story step reaches this value.
-        return {"goal_story_step": locations.GOAL_STORY_STEP}
+        return {"goal_story_step": locations.chapter_end_step(self.options.goal_chapter.value)}

@@ -9,7 +9,7 @@ modified: a client reads and writes the game's memory.
 It follows the [Inazuma Eleven world](https://github.com/Aure33/InazumaEleven-Archipelago), which uses the same
 engine.
 
-**Early development**: only chapter 1 is playable (see the [roadmap](ROADMAP.md) and the
+**Early development**: the whole story is in the world, but only chapter 1 has been tried in game (see the [roadmap](ROADMAP.md) and the
 [setup guide](worlds/inazuma_eleven_2/docs/setup_en.md)). You will need your own copy of
 the game, European release, revision 0:
 - English: Firestorm (game code `BEEP`) or Blizzard (`BEBP`);

@@ -4,69 +4,144 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from BaseClasses import ItemClassification, Location
 
-from .items import GAME_NAME, InazumaEleven2Item
+from .items import CARD_KEYS, GAME_NAME, InazumaEleven2Item
 from .location_data import CHESTS, ChestData
-from .regions import CHAPTER_1
+from .regions import chapter_region
 
 if TYPE_CHECKING:
     from . import InazumaEleven2World
 
 CHEST_ID_BASE = 1_000
 """A chest's location ID is CHEST_ID_BASE + its chest number (its bit in the opened-chest table)."""
+CHAPTER_ID_BASE = 3_000
+"""A chapter completion's location ID is CHAPTER_ID_BASE + the chapter."""
 MATCH_ID_BASE = 5_000
 """A story match's location ID is MATCH_ID_BASE + its number in the game's match table."""
+LAST_CHAPTER = 10
+INSTITUTE_CHAPTER = 9
+"""The story goes through the four security doors of the Alius Academy institute in this chapter."""
 
 
 class StoryMatch(NamedTuple):
     number: int
     """Entry of the game's match table."""
+    chapter: int
     story_step: int
-    """The location is done once the story step reaches this value."""
+    """The location is done once the story step reaches this value (read in the game scripts)."""
 
 
-# Chapter 1 matches. The story sets the step after the match.
 STORY_MATCHES: dict[str, StoryMatch] = {
-    "Raimon Gate Challenge": StoryMatch(35, 10780),
-    "Raimon Club Room Challenge": StoryMatch(36, 11000),
-    "Gemini Storm Match": StoryMatch(1, 11300),
+    "Raimon Gate Challenge": StoryMatch(35, 1, 10780),
+    "Raimon Club Room Challenge": StoryMatch(36, 1, 11000),
+    "Gemini Storm Match": StoryMatch(1, 1, 11300),
+    "Secret Service Match": StoryMatch(5, 2, 20550),
+    "Gemini Storm Match (Chapter 2)": StoryMatch(17, 2, 21150),
+    "Alpine Match": StoryMatch(6, 3, 31100),
+    "Agents Challenge (Chapter 3)": StoryMatch(37, 3, 31500),
+    "Gemini Storm Match (Chapter 3)": StoryMatch(18, 3, 40000),
+    "Delinquents Challenge": StoryMatch(38, 4, 40300),
+    "Cloister Match": StoryMatch(7, 4, 40500),
+    "Epsilon Match": StoryMatch(22, 4, 50000),
+    "Agents Challenge (Chapter 5)": StoryMatch(39, 5, 50600),
+    "Agents Challenge (Chapter 5, Again)": StoryMatch(40, 5, 51000),
+    "Royal Academy Redux Match": StoryMatch(8, 5, 60000),
+    "Triple C Match": StoryMatch(12, 6, 61000),
+    "Epsilon Match (Chapter 6)": StoryMatch(19, 6, 70000),
+    "Fauxshore Match": StoryMatch(9, 7, 70500),
+    "Genesis Match": StoryMatch(3, 7, 70900),
+    "Mary Times Match": StoryMatch(10, 8, 80500),
+    "Dora & Friends Challenge": StoryMatch(41, 8, 81300),
+    "Advanced Epsilon Match": StoryMatch(4, 8, 90000),
+    "Zeus Match": StoryMatch(33, 9, 90700),
+    "Robot Guards Match": StoryMatch(13, 9, 92430),
+    "Genesis Match (Chapter 9)": StoryMatch(23, 9, 100000),
+    "Agents Challenge (Chapter 10)": StoryMatch(42, 10, 101000),
+    "??? Challenge (Chapter 10)": StoryMatch(27, 10, 101200),
 }
+"""The final match against the Dark Emperors is the goal of the whole story, not a location."""
 
-GOAL_STORY_STEP = 20_000
-"""Story step reached at the end of chapter 1."""
+AFTER_THE_INSTITUTE_DOORS = ("Robot Guards Match", "Genesis Match (Chapter 9)")
+"""Story matches of chapter 9 reached through the institute's security doors."""
+
+
+def chapter_name(chapter: int) -> str:
+    return f"Chapter {chapter} Completed"
+
+
+CHAPTER_ENDS: dict[str, int] = {chapter_name(chapter): chapter for chapter in range(1, LAST_CHAPTER)}
+
+
+def chapter_end_step(chapter: int) -> int:
+    """Story step reached at the end of a chapter. The end of the story (chapter 10) is the step 110000."""
+    return (chapter + 1) * 10_000
+
 
 LOCATION_NAME_TO_ID: dict[str, int] = {
     **{data.name: CHEST_ID_BASE + data.number for data in CHESTS},
+    **{name: CHAPTER_ID_BASE + chapter for name, chapter in CHAPTER_ENDS.items()},
     **{name: MATCH_ID_BASE + match.number for name, match in STORY_MATCHES.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Chests": {data.name for data in CHESTS},
     "Story Matches": set(STORY_MATCHES),
+    "Chapters": set(CHAPTER_ENDS),
 }
 
 VICTORY = "Victory"
+GOAL_EVENT = "End of the Goal Chapter"
 
 
 class InazumaEleven2Location(Location):
     game = GAME_NAME
 
 
-def included_chests() -> list[ChestData]:
-    """The chests of chapter 1: this version of the world stops there."""
-    return [data for data in CHESTS if data.chapter == 1]
+def revisitable(data: ChestData) -> bool:
+    """Whether the player can surely come back to this chest: Inazuma Town and the institute. The other places are
+    visited during the story and it is not known yet whether they stay open: nothing needed is put there."""
+    return data.map[:4] in ("mr01", "mr02", "mr03", "mr04", "mr05", "mr06", "mr07", "mr08") or data.map[:5] == "mr16i"
 
 
-def original_contents() -> list[str]:
-    """What the original game gives at the included locations (Firestorm contents), plus the keys their chests need."""
-    contents = [data.fire[0] for data in included_chests()]
-    keys = dict.fromkeys(key for data in included_chests() for key in data.keys)
-    return contents + [key for key in keys if key not in contents]
+def included_chests(goal_chapter: int) -> list[ChestData]:
+    """The chests up to the goal chapter (the ones that only appear after the end are left out)."""
+    return [data for data in CHESTS if data.chapter <= goal_chapter]
+
+
+def included_matches(goal_chapter: int) -> dict[str, StoryMatch]:
+    return {name: match for name, match in STORY_MATCHES.items() if match.chapter <= goal_chapter}
+
+
+def included_chapter_ends(goal_chapter: int) -> dict[str, int]:
+    """The chapters ended before the goal."""
+    return {name: chapter for name, chapter in CHAPTER_ENDS.items() if chapter < goal_chapter}
+
+
+def original_contents(goal_chapter: int) -> list[str]:
+    """What the original game gives at the included chests (Firestorm contents), plus the keys needed that none of
+    them holds (bought in a shop, or with no known source)."""
+    chests = included_chests(goal_chapter)
+    contents = [data.fire[0] for data in chests]
+    needed = dict.fromkeys(key for data in chests for key in data.keys)
+    if goal_chapter >= INSTITUTE_CHAPTER:
+        needed.update(dict.fromkeys(CARD_KEYS))
+    return contents + [key for key in needed if key not in contents]
 
 
 def create_all_locations(world: InazumaEleven2World) -> None:
-    chapter = world.get_region(CHAPTER_1)
-    names = [data.name for data in included_chests()] + list(STORY_MATCHES)
-    chapter.add_locations({name: LOCATION_NAME_TO_ID[name] for name in names}, InazumaEleven2Location)
-    goal = InazumaEleven2Location(world.player, "End of Chapter 1", None, chapter)
-    goal.place_locked_item(InazumaEleven2Item(VICTORY, ItemClassification.progression, None, world.player))
-    chapter.locations.append(goal)
+    goal = world.options.goal_chapter.value
+    for data in included_chests(goal):
+        location = InazumaEleven2Location(world.player, data.name, LOCATION_NAME_TO_ID[data.name],
+                                          world.get_region(chapter_region(data.chapter)))
+        if not revisitable(data):
+            location.item_rule = lambda item: not item.advancement
+        location.parent_region.locations.append(location)
+    for name, match in included_matches(goal).items():
+        world.get_region(chapter_region(match.chapter)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+    for name, chapter in included_chapter_ends(goal).items():
+        world.get_region(chapter_region(chapter)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+    region = world.get_region(chapter_region(goal))
+    event = InazumaEleven2Location(world.player, GOAL_EVENT, None, region)
+    event.place_locked_item(InazumaEleven2Item(VICTORY, ItemClassification.progression, None, world.player))
+    region.locations.append(event)

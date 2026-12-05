@@ -136,3 +136,13 @@ du G-Mart sont-elles en vente dès le ch. 1 ?
 | C36 | **Essai réel réussi** (serveur WSL, client Windows de Claude, Firestorm EN) : coffre → lieu envoyé, objet d'origine repris (soin, crampons, points), objet reçu donné ; tous les types reçus apparaissent dans les menus (soin, clé, crampons, gants, bracelet, pendentif, maillot, formation défensive, manuel, points) ; rechargement sans doublon ; coffre ouvert client fermé envoyé à la reconnexion (l'objet d'origine reste) ; match par l'étape ; objectif. Blizzard EN : coffre 131 envoyé, lait repris et donné. Ouvrir le `.apie2` lance BizHawk, la ROM et le client | Essais du 2026-12-05 |
 | C37 | **La rivière (`mr02b04`, coffres 121–123) est accessible au ch. 1** (traversée à l'étape 10600, coffre 122 ouvert) : le générateur prend ce constat avant les estimations. Ch. 1 = 35 coffres. Répond à la question « rivière » de D17 | Essai du 2026-12-05 |
 
+## 2026-12-05 — Toute l'histoire (issue #14, nuit)
+
+| # | Décision | Raison |
+|---|---|---|
+| D25 | World complet : option `goal_chapter` 1–10 (défaut 10 = Dark Emperors, étape 110000 ; chapitre n = étape (n + 1) × 10 000). Lieux = coffres jusqu'au chapitre visé, 26 matchs de l'histoire (une scène = un lieu, seuil = étape suivante de `story_flow.md`), 9 fins de chapitre. Coffres d'après la fin (12) exclus | D12, D18 ; **seuils lus dans les scripts, hypothèse au-delà du ch. 1** |
+| D26 | Logique des cartes magnétiques, prudente : un coffre derrière la barrière k exige les cartes 1 à k ; « Robot Guards », « Genesis (ch. 9) », la fin du ch. 9 et tout ce qui suit exigent les 4 cartes | C22 (hypothèse, issue #29) : exiger trop ne bloque jamais |
+| D27 | **Aucun objet de progression hors d'Inazuma Town et de l'institut** (on ne sait pas si l'on peut revenir dans une région visitée, D17) ; à relâcher quand ce sera vérifié | Un coffre manqué ne doit pas bloquer une partie |
+| D28 | Les clés (4 cartes, 2 clés de porte) ont dans le sac la quantité reçue : le client l'impose (achat au G-Mart annulé). La Level 3 card key, sans source connue, entre dans le pool | D16, C21 |
+| D29 | **Dons de l'histoire pas encore faits** (Moonsault, Megaton Head, Promise pendant) : le joueur les garde ; ni lieux ni objets | Leur détection et la reprise de l'objet sont à essayer en jeu |
+

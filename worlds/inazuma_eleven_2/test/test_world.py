@@ -2,26 +2,77 @@ from collections import Counter
 
 from BaseClasses import ItemClassification
 
-from ..items import ITEM_NAME_TO_ID, classification
+from ..items import CARD_KEYS, ITEM_NAME_TO_ID, classification
 from ..location_data import CHESTS, ITEMS, POINTS
-from ..locations import LOCATION_NAME_TO_ID, STORY_MATCHES, included_chests
+from ..locations import (CHAPTER_ENDS, GOAL_EVENT, LOCATION_NAME_TO_ID, STORY_MATCHES, VICTORY, included_chapter_ends,
+                         included_chests, included_matches, revisitable)
 from . import InazumaEleven2TestBase
 
 
-class TestChapterOne(InazumaEleven2TestBase):
-    def test_locations_are_the_chapter_one_chests_and_matches(self) -> None:
-        names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
-        self.assertEqual({data.name for data in included_chests()} | set(STORY_MATCHES), names)
+class WorldContents:
+    """Checks shared by the goal chapters (mixed into a test base)."""
 
-    def test_pool_holds_the_original_items(self) -> None:
+    def check_locations_and_pool(self) -> None:
+        goal = self.world.options.goal_chapter.value
+        names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
+        expected = ({data.name for data in included_chests(goal)} | set(included_matches(goal))
+                    | set(included_chapter_ends(goal)))
+        self.assertEqual(expected, names)
         pool = Counter(item.name for item in self.multiworld.itempool if item.player == self.player)
-        self.assertGreaterEqual(pool, Counter(data.fire[0] for data in included_chests()))
-        self.assertEqual(1, pool["Secret warehouse key"])
+        self.assertEqual(len(names), sum(pool.values()))
+        self.assertGreaterEqual(pool, Counter(data.fire[0] for data in included_chests(goal)))
+        for key in {key for data in included_chests(goal) for key in data.keys}:
+            self.assertEqual(1, pool[key], key)
+
+
+class TestWholeStory(WorldContents, InazumaEleven2TestBase):
+    def test_contents(self) -> None:
+        self.check_locations_and_pool()
+        for key in CARD_KEYS:
+            self.assertEqual(1, len([i for i in self.multiworld.itempool if i.name == key]), key)
+
+    def test_goal_step(self) -> None:
+        self.assertEqual(110_000, self.world.fill_slot_data()["goal_story_step"])
+
+    def test_after_the_institute_needs_every_card(self) -> None:
+        locations = ["Robot Guards Match", "Chapter 9 Completed", "Agents Challenge (Chapter 10)"]
+        for card in CARD_KEYS:
+            self.assertAccessDependency(locations, [[card]], only_check_listed=True)
+
+    def test_places_the_player_may_not_come_back_to_hold_nothing_needed(self) -> None:
+        card = self.world.create_item("Level 1 card key")
+        for data in included_chests(10):
+            location = self.multiworld.get_location(data.name, self.player)
+            if not revisitable(data):
+                self.assertFalse(location.item_rule(card), data.name)
+
+    def test_no_chest_needs_the_key_it_holds(self) -> None:
+        for data in included_chests(10):
+            self.assertNotIn(data.fire[0], data.keys, data.name)
+
+
+class TestChapterOne(WorldContents, InazumaEleven2TestBase):
+    options = {"goal_chapter": 1}
+
+    def test_contents(self) -> None:
+        self.check_locations_and_pool()
+        self.assertEqual({}, included_chapter_ends(1))
+        self.assertEqual(20_000, self.world.fill_slot_data()["goal_story_step"])
 
     def test_warehouse_chests_need_the_key(self) -> None:
-        locked = [data.name for data in included_chests() if data.keys]
+        locked = [data.name for data in included_chests(1) if data.keys]
         self.assertEqual(2, len(locked))
         self.assertAccessDependency(locked, [["Secret warehouse key"]], only_check_listed=True)
+
+
+class TestChapterNine(InazumaEleven2TestBase):
+    options = {"goal_chapter": 9}
+
+    def test_goal_needs_every_card(self) -> None:
+        self.collect_all_but([CARD_KEYS[0], VICTORY])
+        self.assertFalse(self.can_reach_location(GOAL_EVENT))
+        self.collect_by_name(CARD_KEYS[0])
+        self.assertTrue(self.can_reach_location(GOAL_EVENT))
 
 
 class TestData(InazumaEleven2TestBase):
@@ -30,6 +81,11 @@ class TestData(InazumaEleven2TestBase):
     def test_ids_are_unique(self) -> None:
         for table in (ITEM_NAME_TO_ID, LOCATION_NAME_TO_ID):
             self.assertEqual(len(table), len(set(table.values())))
+        self.assertEqual(len(LOCATION_NAME_TO_ID), len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS))
+
+    def test_story_steps_belong_to_their_chapter(self) -> None:
+        for name, match in STORY_MATCHES.items():
+            self.assertTrue(match.chapter * 10_000 < match.story_step <= (match.chapter + 1) * 10_000, name)
 
     def test_every_chest_content_is_an_item(self) -> None:
         for data in CHESTS:

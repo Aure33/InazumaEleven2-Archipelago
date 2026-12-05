@@ -28,8 +28,9 @@ ACCESSIBILITY_WARNING = "Location Accessibility requirements not fulfilled"
 
 
 def ie_yaml(name: str, rng: random.Random) -> str:
-    # The world has no option of its own yet: Archipelago's common ones only.
+    # Options of the world (worlds/inazuma_eleven_2/options.py), plus Archipelago's common ones.
     return (f"name: {name}\ngame: {GAME}\n{GAME}:\n"
+            f"  goal_chapter: {rng.choice([10, 1, rng.randint(1, 10)])}\n"
             f"  accessibility: {rng.choice(['full', 'minimal'])}\n"
             f"  progression_balancing: {rng.randint(0, 99)}\n")
 

@@ -10,7 +10,7 @@ issue du jalon M7.
 
 | Option | Ce que ça fait | Effort | Ce qu'il manque pour la faire | Mon avis |
 |---|---|---|---|---|
-| **DeathLink** (la mort d'un joueur se propage aux autres) | Un match ou un Défi perdu envoie une mort ; une mort reçue fait perdre le match en cours ou ramène à la dernière sauvegarde | Moyen | Les adresses sont connues (score, Défis, scène, écran titre). Il faut la liste des **défaites voulues par l'histoire** (issue #29) et voir un vrai match à deux mi-temps | **À faire en premier** : tu l'avais demandé sur IE1 |
+| **DeathLink** (la mort d'un joueur se propage aux autres) | Toute défaite envoie une mort (pas la fuite, ni les défaites imposées par l'histoire). Reçue en match ou en Défi : 0-40. Reçue ailleurs : au choix (`death_link_penalty`), −20 % de Prestige et d'Amitié (défaut) ou retour à l'écran titre | Moyen | Les adresses sont connues (score, Défis, scène, écran titre, points : à confirmer). Il faut la liste des **défaites voulues par l'histoire** (issue #29) et voir un vrai match à deux mi-temps | **À faire en premier** : tu l'avais demandé sur IE1 |
 | **Dons de l'histoire** en lieux (~4) | Recevoir Moonsault, Megaton Head, le Promise pendant… envoie un envoi | Petit | Essai en jeu de chaque don (D29) | À faire (ce n'est pas vraiment une option) |
 | **Paliers de Défis gagnés** | Un envoi à 1, 3, 5, 10… Défis gagnés (les mini-matchs au hasard) | Petit | Le compteur est connu (`0x020CA284`). Savoir à partir de quel chapitre les Défis arrivent | À faire : peu de travail, ajoute des lieux répétables |
 | **Recrues du réseau** (44) | Chaque joueur recruté via le réseau de relations envoie un envoi | Moyen à grand | Où le jeu marque un joueur recruté ; le coût et les conditions de chaque recrue (logique) | Après la première partie à plusieurs |
@@ -22,5 +22,5 @@ issue du jalon M7.
 
 ## Questions pour toi
 1. Quelles options veux-tu pour la v1 ? Mon choix : DeathLink, Défis gagnés, dons de l'histoire.
-2. DeathLink : mêmes règles que sur IE1 ? (toute défaite compte, la fuite non, les défaites imposées par l'histoire
-   non ; une mort reçue en match force 0-40 ; reçue ailleurs, retour à l'écran titre).
+2. DeathLink : les règles sont choisies (D32, issue #41). Reste ouvert : **que fait-on si le joueur fuit un Défi
+   alors qu'il vient de recevoir une mort ?**

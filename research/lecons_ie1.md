@@ -6,7 +6,7 @@ coûté du temps, et ce qu'il faut refaire ou éviter. Les numéros « C » et �
 `research/decisions.md` : y aller pour le détail.
 
 Mis à jour le 2026-12-05 (issue #26) avec ce qu'IE1 a appris depuis : sa première vraie partie à plusieurs, la v0.9.1,
-D51–D53, C71 et ses PR #105, #108, #109.
+D51–D54, C71 et ses PR #105, #108, #109, #113, #114 (v0.10.0, issue #41).
 
 **Les adresses d'IE1 ne valent pas pour IE2.** Elles indiquent seulement *quoi* chercher et *comment*. Toute donnée
 reprise d'IE1 est une **hypothèse** tant qu'elle n'est pas revue dans la ROM ou en jeu d'IE2.
@@ -84,7 +84,7 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 | Scène en cours | deux valeurs, « scène occupée » et « étape de scène » (FR `0x020E093C`, `0x020E0950`) : (0, 0) quand on contrôle Mark, (1, 2) pendant un dialogue, un message de coffre, une cinématique ou un match. **Indispensable avant d'écrire le retour à l'écran titre** (§ 4 bis) | C71 |
 | Recrues | 1 bit par joueur dans l'équipe | C43, C62 |
 | Personnages | après la fin, Mark n'est plus le n° 0 du tableau des personnages | C68 |
-| DeathLink | règles revues après la première partie : voir § 4 bis | C63, D44, D51–D53 |
+| DeathLink | règles revues après la première partie et à la v0.10.0 : voir § 4 bis | C63, D44, D51–D54 |
 
 ## 3. Outils et pièges de la télécommande BizHawk
 
@@ -181,8 +181,8 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 
 ## 4 bis. DeathLink (règles choisies par l'utilisateur, pièges trouvés)
 
-Les règles remplacent l'ancienne « match perdu = Game Over ». Elles iront dans `research/decisions.md` quand le travail
-sur le DeathLink d'IE2 commencera.
+Règles depuis la **v0.10.0 d'IE1** (D54), reprises pour IE2 (D32 d'IE2, issue #41). Modèle : `death.py` et `client.py`
+(`handle_death_link`, `take_points`) d'IE1.
 
 - **Toute défaite envoie une mort** : matchs avec ou sans Game Over, matchs amicaux et Défis. L'utilisateur veut la
   tension.
@@ -190,9 +190,24 @@ sur le DeathLink d'IE2 commencera.
   vus dans IE1.
 - **Mort reçue pendant un match** : forcer **0-40**, réécrit jusqu'à la fin. Un but d'écart ne suffisait pas : la
   2e mi-temps avait encore 15–20 s de temps additionnel pour égaliser.
-- **Mort reçue pendant un dialogue : le jeu se figeait.** Demander l'écran titre pendant une scène relance la scène :
-  le texte reste et A ne fait plus rien. Le client attend qu'aucune scène ne tourne, et vérifie les deux valeurs de
-  « scène en cours » (§ 2) avant d'écrire. **Trouver ces valeurs dans IE2 avant d'écrire le retour à l'écran titre.**
+- **Mort reçue hors match** : option `death_link_penalty`.
+  - `points` (défaut) : perdre **20 % des deux compteurs de points, arrondi au-dessus**
+    (`total - (total + 4) // 5`). Dans IE2 : Prestige et Amitié. Le retour au titre était jugé trop violent, le jeu se
+    sauvegardant partout.
+  - `title_screen` : retour à l'écran titre (dernière sauvegarde).
+  - Une seed générée avant l'option n'a pas de valeur dans `slot_data` : la traiter comme `points`.
+- **Mort reçue à l'écran titre** : abandonnée.
+- **Les points se retirent tout de suite, même pendant un dialogue** (essayé : le dialogue continue). L'écriture est
+  gardée par la carte en cours et les deux valeurs de points ; si la garde échoue, la mort reste en attente.
+- **Prévenir le joueur** avec `bizhawk.display_message` et le journal du client. Message **court** : BizHawk coupe à la
+  largeur de la fenêtre (environ 48 caractères pour 528 px) et l'affiche environ 2 s.
+- **Retour au titre seulement : attendre qu'aucune scène ne tourne.** Le demander pendant une scène fige le jeu (le
+  texte reste, A ne fait plus rien). Vérifier les deux valeurs de « scène en cours » (§ 2). **Trouver ces valeurs dans
+  IE2 avant d'écrire le retour à l'écran titre.**
+- **Client relancé pendant une défaite forcée** : le nouveau client renvoyait la mort. Si la toute première lecture est
+  déjà en match à 0-40 exactement, la défaite est forcée (test `test_client_restarted_during_a_forced_loss`).
+- **Trous connus d'IE1, non corrigés** : sur l'écran Fuir / Commencer, fuir après une mort reçue ne coûte rien ; avec
+  0 point une mort ne coûte rien ; recharger la sauvegarde annule la perte de points.
 - **Défaites aux Défis** : lues quand le compteur « Défis perdus » monte. Le compteur des fuites est à part.
 - **Certains mini-jeux de tir de l'histoire comptent comme Défis perdus.** On les reconnaît par la paire (étape de
   l'histoire, adversaire), lue **pendant** le tir, car l'histoire avance juste après.
@@ -200,6 +215,9 @@ sur le DeathLink d'IE2 commencera.
   (Zeus se joue à 10270, pas à 10269) : lire la valeur en jeu, ne pas la déduire des scripts.
 - Mort reçue pendant que le jeu sauvegarde : essayé à plusieurs moments, la sauvegarde était l'ancienne ou la
   nouvelle, jamais abîmée.
+- Pièges des essais : un `press A` d'une image est ignoré par les dialogues (utiliser `press A 8`, et faire un essai
+  témoin sans mort) ; `remote.py write` veut des octets séparés par des espaces ; les captures du client ne montrent pas
+  les messages de BizHawk (capturer la fenêtre).
 - États pour les essais : un au milieu d'un dialogue, un avec le contrôle libre, un sur l'écran d'un Défi (Fuir /
   Commencer).
 

@@ -34,6 +34,27 @@ STORY_STEP = 0x0DB8B0
 CURRENT_MAP = 0x0D3AC8
 """8 bytes of text, the code of the current map (mr01b04...); empty on the title screen."""
 
+MATCH_PHASE = 0x0CA27D
+"""u8: 0 outside a match, 1 or 2 during a match or a challenge, from its kick-off screen (Run away / Start) to its
+result screen ("Full Time") included (research/decisions.md, C50)."""
+MATCH_GOALS = 0x0C9DE8
+"""2 u8, goals scored by us and by them: the score the result is decided on (C41)."""
+SCORE_SHOWN = 0x0F9A58
+"""2 u8, the score on the screen (us, them), and a copy 8 bytes later."""
+SCORE_SHOWN_COPY = SCORE_SHOWN + 8
+MATCH_TIME = 0x0C9D60
+"""2 u32, the match clock in 1/30 s, counted from the kick-off of the match: past the end of the half being played, the
+half ends; past the end of a challenge, the challenge is lost (C41, C51)."""
+CHALLENGE_LOSSES = 0x0CA288
+"""u32, saved: challenges (mini-matches) lost. Played, won and fled are the u32 at -8, -4 and +4 (C51)."""
+SCENE_MODE = 0x0DFC08
+"""u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen."""
+SCENE_BUSY = 0x0DFC20
+"""u32, 1 while the scene manager plays an event scene (dialogue, cutscene, match event)."""
+SCENE_STEP = 0x0DFC34
+"""u32, step of the scene manager, 0 when no scene runs. Writing SCENE_MODE 1 then step 5 sends the game back to the
+title screen; never during a scene, which freezes the game (Inazuma Eleven 1, C71)."""
+
 POINTS_CAP = 999_999
 ITEM_CAP = 99
 
@@ -47,6 +68,15 @@ class Addresses(NamedTuple):
     received_items_counter: int
     story_step: int
     current_map: int
+    match_phase: int
+    match_goals: int
+    score_shown: int
+    score_shown_copy: int
+    match_time: int
+    challenge_losses: int
+    scene_mode: int
+    scene_busy: int
+    scene_step: int
 
 
 class Release(NamedTuple):
@@ -56,7 +86,8 @@ class Release(NamedTuple):
 
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
-                    CURRENT_MAP)
+                    CURRENT_MAP, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME, CHALLENGE_LOSSES,
+                    SCENE_MODE, SCENE_BUSY, SCENE_STEP)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

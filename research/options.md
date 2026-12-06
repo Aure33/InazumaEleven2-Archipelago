@@ -11,7 +11,7 @@ gagnés, dons de l'histoire pour la v1 ; le reste plus tard.
 | Option | Ce que ça fait | Effort | Ce qu'il manque pour la faire | Mon avis |
 |---|---|---|---|---|
 | **DeathLink** (la mort d'un joueur se propage aux autres) | Toute défaite envoie une mort (pas la fuite, ni les défaites imposées par l'histoire). Reçue en match ou en Défi : 0-40. Reçue ailleurs : au choix (`death_link_penalty`), −20 % de Prestige et d'Amitié (défaut) ou retour à l'écran titre | Moyen | Les adresses sont connues (score, Défis, scène, écran titre, points : à confirmer). Il faut la liste des **défaites voulues par l'histoire** (issue #29) et voir un vrai match à deux mi-temps | **Fait** (D34, C52) |
-| **Dons de l'histoire** en lieux (~4) | Recevoir Moonsault, Megaton Head, le Promise pendant… envoie un envoi | Petit | Essai en jeu de chaque don (D29) | À faire (ce n'est pas vraiment une option) |
+| **Dons de l'histoire** en lieux (~4) | Recevoir Moonsault, Megaton Head, le Promise pendant… envoie un envoi | Petit | Essai en jeu de chaque don (D29) | **Fait** sans option (D36, C55) : 5 dons, Moonsault et Inazuma Drop exclus (en vente) |
 | **Paliers de Défis gagnés** | Un envoi à 1, 3, 5, 10… Défis gagnés (les mini-matchs au hasard) | Petit | Le compteur est connu (`0x020CA284`). Savoir à partir de quel chapitre les Défis arrivent | **Fait** (D35, C53) |
 | **Recrues du réseau** (44) | Chaque joueur recruté via le réseau de relations envoie un envoi | Moyen à grand | Où le jeu marque un joueur recruté ; le coût et les conditions de chaque recrue (logique) | Après la première partie à plusieurs |
 | **Paliers de recrues** | Un envoi à 1, 3, 5, 10… joueurs recrutés | Petit à moyen | Où le jeu range l'équipe | Plus simple que les 44 recrues une par une |

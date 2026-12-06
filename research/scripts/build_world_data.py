@@ -19,6 +19,8 @@ KINDS = {0x01: "heal", 0x02: "heal", 0x03: "heal", 0x0B: "document", 0x0C: "key"
          0x11: "formation", 0x15: "kit", 0x16: "boots", 0x17: "gloves", 0x18: "bracelet", 0x19: "pendant"}
 KEY_ITEMS = (62, 63, 64, 65, 77, 78)
 """Cartes magnétiques et clés de porte : les objets de progression de la v1 (D16)."""
+GIFT_ITEMS = (743, 265)
+"""Megaton Head et Promise pendant, donnés par des scènes de l'histoire et repris par le client (D36)."""
 CHEST_KEYS = {
     251: (77,), 252: (77,), 961: (78,), 962: (78,), 963: (78,), 964: (78,),
     **{n: (62,) for n in (801, 811, 821, 831, 861)},
@@ -54,7 +56,7 @@ def build() -> str:
     placed = [c for c in chests.values() if c.maps and c.fire]
     graph = graph_chapters(fire, fire.areas)
     numbers = {content[0] for c in placed for content in (c.fire, c.bliz) if content[0] not in POINTS}
-    names = item_names(fire, numbers | set(KEY_ITEMS))
+    names = item_names(fire, numbers | set(KEY_ITEMS) | set(GIFT_ITEMS))
     points: dict[str, tuple[str, int]] = {}
 
     def entry(content: tuple[int, int]) -> tuple[str, int]:

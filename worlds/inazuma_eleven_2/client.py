@@ -20,7 +20,7 @@ from .death import DeathTracker, lose_writes, match_state, points_left, reset_wr
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
 from .location_data import CHESTS, ITEMS, POINTS
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID,
-                        STORY_MATCHES, chapter_end_step, story_challenges)
+                        STORY_GIFTS, STORY_MATCHES, StoryGift, chapter_end_step, story_challenges)
 from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 
@@ -36,8 +36,11 @@ POINTS_BY_ID = {ITEM_NAME_TO_ID[name]: (kind, amount) for name, (kind, amount) i
 STORY_STEPS = {
     **{LOCATION_NAME_TO_ID[name]: match.story_step for name, match in STORY_MATCHES.items()},
     **{LOCATION_NAME_TO_ID[name]: chapter_end_step(chapter) for name, chapter in CHAPTER_ENDS.items()},
+    **{LOCATION_NAME_TO_ID[name]: gift.story_step for name, gift in STORY_GIFTS.items()},
 }
-"""Story match or chapter completion location -> the story step that shows it done."""
+"""Story match, chapter completion or story gift location -> the story step that shows it done."""
+SHUFFLED_GIFTS = {LOCATION_NAME_TO_ID[name]: gift for name, gift in STORY_GIFTS.items() if gift.shuffled}
+"""Story gift location -> the gift, for the gifts whose item is in the pool: the client takes them back."""
 KEY_IDS = {ITEM_NAME_TO_ID[name] for name in PROGRESSION_ITEMS}
 
 
@@ -110,6 +113,23 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
                 else chest_opened(snapshot.chests, location_id - CHEST_ID_BASE))}
 
 
+def gift_take_backs(floors: dict[int, int], snapshot: Snapshot,
+                    gifts: Iterable[StoryGift]) -> tuple[dict[int, int], dict[int, int]]:
+    """(new floors, inventory slot -> quantity to write) for the story gifts to take back (research/decisions.md,
+    D36). Before its story step, the floor of a gift is the least quantity of its item seen in the bag; the scene
+    gives the item and then sets the step: seeing the step reached, one item is taken back if the bag holds more than
+    the floor. A gift given while the client was closed is not seen: the player keeps it."""
+    floors = dict(floors)
+    writes = {}
+    for gift in gifts:
+        quantity = snapshot.inventory[gift.item]
+        if snapshot.story_step < gift.story_step:
+            floors[gift.item] = min(floors.get(gift.item, quantity), quantity)
+        elif gift.item in floors and quantity > floors.pop(gift.item):
+            writes[gift.item] = quantity - 1
+    return floors, writes
+
+
 def newly_opened(before: bytes, after: bytes, numbers: Iterable[int]) -> list[int]:
     return [number for number in numbers if chest_opened(after, number) and not chest_opened(before, number)]
 
@@ -167,6 +187,8 @@ class InazumaEleven2Client(BizHawkClient):
         self.previous: Snapshot | None = None
         self.pending: list[int] = []
         """Chests opened on this map whose original item has not been taken back yet."""
+        self.gift_floors: dict[int, int] = {}
+        """Item of a story gift not given yet -> the least quantity seen in the bag (gift_take_backs)."""
         self.sent_to_tracker: dict[str, str | int] = {}
         """Data storage key -> the value last sent for the tracker."""
         self.death = DeathTracker()
@@ -211,7 +233,7 @@ class InazumaEleven2Client(BizHawkClient):
         try:
             snapshot = await self.read_snapshot(ctx)
             if not in_game(snapshot.map_code):
-                self.previous, self.pending = None, []
+                self.previous, self.pending, self.gift_floors = None, [], {}
                 self.death.on_title_screen()
                 return
 
@@ -224,6 +246,7 @@ class InazumaEleven2Client(BizHawkClient):
                 await self.tell_found_items(ctx, new_checks)
 
             snapshot = await self.take_back_original_items(ctx, snapshot)
+            snapshot = await self.take_back_gifts(ctx, snapshot)
 
             goal_step = (ctx.slot_data or {}).get("goal_story_step", 0)
             if not ctx.finished_game and goal_step and snapshot.story_step >= goal_step:
@@ -364,6 +387,22 @@ class InazumaEleven2Client(BizHawkClient):
             return snapshot
         self.pending = [number for number in self.pending if number not in taken]
         return snapshot._replace(inventory=bytes(inventory), points=points)
+
+    async def take_back_gifts(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        gifts = [gift for location_id, gift in SHUFFLED_GIFTS.items() if location_id in ctx.server_locations]
+        floors, writes = gift_take_backs(self.gift_floors, snapshot, gifts)
+        if writes:
+            guards = [(self.at.inventory + slot, [snapshot.inventory[slot]], ram.MAIN_RAM) for slot in writes]
+            guards.append((self.at.current_map, snapshot.map_code, ram.MAIN_RAM))
+            changes = [(self.at.inventory + slot, [quantity], ram.MAIN_RAM) for slot, quantity in writes.items()]
+            if not await bizhawk.guarded_write(ctx.bizhawk_ctx, changes, guards):
+                return snapshot  # the bag changed: try again at the next pass, with the same floors
+            inventory = bytearray(snapshot.inventory)
+            for slot, quantity in writes.items():
+                inventory[slot] = quantity
+            snapshot = snapshot._replace(inventory=bytes(inventory))
+        self.gift_floors = floors
+        return snapshot
 
     async def give_items(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
         """Add every item received since the last time and store how many were given in the save."""

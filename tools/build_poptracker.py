@@ -42,6 +42,7 @@ from worlds.inazuma_eleven_2.locations import (
     INSTITUTE_CHAPTER,
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
+    STORY_GIFTS,
     STORY_MATCHES,
     included_chests,
 )
@@ -179,6 +180,8 @@ def story_board() -> Image.Image:
         draw.text((x + 18, y + 52), "Matches", font=font(15), fill=WHITE)
         if chapter < LAST_CHAPTER:
             draw.text((x + 18, y + 100), "Completed", font=font(15), fill=WHITE)
+        if any(gift.chapter == chapter for gift in STORY_GIFTS.values()):
+            draw.text((x + 18, y + 118), "+ gifts", font=font(13), fill=WHITE)
     return image
 
 
@@ -243,10 +246,16 @@ def build() -> None:
         cards = CARD_KEYS if chapter >= INSTITUTE_CHAPTER else ()
         # A chapter's end is a location only when the goal comes after it.
         locations.append(location(name, chapter, cards, "story", story_spot(chapter, 1, 0), goal=chapter + 1))
+    gifts: dict[int, list[str]] = defaultdict(list)
+    for name, gift in STORY_GIFTS.items():
+        gifts[gift.chapter].append(name)
+    for chapter, names in gifts.items():
+        for index, name in enumerate(names, start=1):  # after the chapter's completion
+            locations.append(location(name, chapter, (), "story", story_spot(chapter, 1, index)))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     expected = {LOCATION_NAME_TO_ID[data.name] for data in included_chests(LAST_CHAPTER)}
-    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS)}
+    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS, *STORY_GIFTS)}
     assert set(mapping) == expected, "every location of the world must be in the pack"
 
     for name, (code, colour, label) in KEYS.items():

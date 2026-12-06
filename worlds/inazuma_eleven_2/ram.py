@@ -45,8 +45,11 @@ SCORE_SHOWN_COPY = SCORE_SHOWN + 8
 MATCH_TIME = 0x0C9D60
 """2 u32, the match clock in 1/30 s, counted from the kick-off of the match: past the end of the half being played, the
 half ends; past the end of a challenge, the challenge is lost (C41, C51)."""
-CHALLENGE_LOSSES = 0x0CA288
-"""u32, saved: challenges (mini-matches) lost. Played, won and fled are the u32 at -8, -4 and +4 (C51)."""
+CHALLENGE_WINS = 0x0CA284
+"""u32, saved: challenges (mini-matches) won, the story's challenges included (research/decisions.md, C53). A real match
+changes none of the challenge counters (C41)."""
+CHALLENGE_LOSSES = CHALLENGE_WINS + 4
+"""u32, saved: challenges lost. Played and fled are the u32 at -8 and +4 (C51)."""
 SCENE_MODE = 0x0DFC08
 """u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen."""
 SCENE_BUSY = 0x0DFC20
@@ -77,6 +80,7 @@ class Addresses(NamedTuple):
     scene_mode: int
     scene_busy: int
     scene_step: int
+    challenge_wins: int
 
 
 class Release(NamedTuple):
@@ -87,7 +91,7 @@ class Release(NamedTuple):
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME, CHALLENGE_LOSSES,
-                    SCENE_MODE, SCENE_BUSY, SCENE_STEP)
+                    SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

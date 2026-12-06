@@ -10,6 +10,11 @@ the chests are shuffled into the multiworld. One world serves both versions, *Fi
 
 Chests that only appear after the end of the story are not locations yet.
 
+With the option **Challenge Wins**, winning challenges (the mini-matches met at random while walking around, from
+chapter 2 on) is also a check, at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins: the option sets how many of these
+tiers are locations (0, the default, for none). The game's own counter is read, so wins made while the client is
+closed count too; the story's challenges are left out.
+
 ## What is the goal?
 
 Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the

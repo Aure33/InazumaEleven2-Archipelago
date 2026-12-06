@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import struct
 import sys
+from itertools import pairwise
 
 from map_boxes import exits, script
 from remote import send
@@ -88,7 +89,7 @@ def take_exit(target: str, index: int = 0) -> bool:
 def zone_box(name: str, number: int) -> tuple[int, ...]:
     """Boîte (x, y, z, largeur, hauteur, profondeur) de la zone n des scripts de chapitre sur la carte."""
     code, _ = script(name)
-    for box, label in zip(code, code[1:]):
+    for box, label in pairwise(code):
         if box.opcode == 0x4020 and label.opcode == 0x4021 and tuple(label.args[:2]) == (1, number):
             return tuple(box.args[1:7])
     raise KeyError(f"pas de zone {number} sur {name}")
@@ -111,7 +112,7 @@ def door(target: str) -> bool:
     """Entrer par la porte qui mène à <target> : se placer de chaque côté de la boîte, marcher vers elle, appuyer sur A."""
     code, texts = script(state()[0])
     name = state()[0]
-    for box, label in zip(code, code[1:]):
+    for box, label in pairwise(code):
         if box.opcode == 0x4020 and label.opcode == 0x4021 and texts.get(label.number, [b""])[0] == target.encode():
             x, y, z = box.args[1:4]
             for dx, dz, direction in ((0, 9000, "Up"), (0, -9000, "Down"), (9000, 0, "Left"), (-9000, 0, "Right")):

@@ -240,7 +240,7 @@ def build() -> None:
         matches[match.chapter].append(name)
     for chapter, names in matches.items():
         for index, name in enumerate(names):
-            cards = CARD_KEYS if chapter > INSTITUTE_CHAPTER or name in AFTER_THE_INSTITUTE_DOORS else ()
+            cards = CARD_KEYS if chapter > INSTITUTE_CHAPTER else CARD_KEYS[:AFTER_THE_INSTITUTE_DOORS.get(name, 0)]
             locations.append(location(name, chapter, cards, "story", story_spot(chapter, 0, index)))
     for name, chapter in CHAPTER_ENDS.items():
         cards = CARD_KEYS if chapter >= INSTITUTE_CHAPTER else ()

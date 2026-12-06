@@ -22,8 +22,8 @@ def set_all_rules(world: InazumaEleven2World) -> None:
     # The story itself goes through the institute's four security doors: what comes after them needs every card.
     cards = HasAll(*CARD_KEYS)
     if goal >= INSTITUTE_CHAPTER:
-        for name in AFTER_THE_INSTITUTE_DOORS:
-            world.set_rule(world.get_location(name), cards)
+        for name, doors in AFTER_THE_INSTITUTE_DOORS.items():
+            world.set_rule(world.get_location(name), HasAll(*CARD_KEYS[:doors]))
         if goal == INSTITUTE_CHAPTER:
             world.set_rule(world.get_location(GOAL_EVENT), cards)
         else:

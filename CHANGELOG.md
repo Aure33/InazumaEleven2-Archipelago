@@ -23,3 +23,7 @@ This file lists the notable changes to the world. Versions follow `world_version
   costs 20% of your Prestige and Friendship Points (default) or sends you back to the title screen.
 - Fix: the Umbrella Junior High chest that disappears during chapter 1 (Practice gloves) is no longer a location, and
   with a goal of chapter 9 or 10 the Raimon chests that disappear in chapter 9 never hold anything needed.
+- Fix: the Dora & Friends challenge (chapter 8) is no longer a location: the story never starts it. Challenge win
+  checks no longer come one win late from chapter 8 on.
+- The Robot Guards match (chapter 9) now needs only the first two card keys: the crystal room is behind the first two
+  security doors.

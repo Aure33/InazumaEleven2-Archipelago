@@ -41,9 +41,17 @@ class TestWholeStory(WorldContents, InazumaEleven2TestBase):
         self.assertEqual(110_000, self.world.fill_slot_data()["goal_story_step"])
 
     def test_after_the_institute_needs_every_card(self) -> None:
-        locations = ["Robot Guards Match", "Chapter 9 Completed", "Agents Challenge (Chapter 10)"]
+        locations = ["Genesis Match (Chapter 9)", "Chapter 9 Completed", "Agents Challenge (Chapter 10)"]
         for card in CARD_KEYS:
             self.assertAccessDependency(locations, [[card]], only_check_listed=True)
+
+    def test_robot_guards_need_the_first_two_cards(self) -> None:
+        # The crystal room is on the 2nd floor, behind the doors 1 and 2 only (C69).
+        for card in CARD_KEYS[:2]:
+            self.assertAccessDependency(["Robot Guards Match"], [[card]], only_check_listed=True)
+        self.collect_all_but(list(CARD_KEYS[2:]))
+        self.assertTrue(self.can_reach_location("Robot Guards Match"))
+        self.assertFalse(self.can_reach_location("Genesis Match (Chapter 9)"))
 
     def test_places_the_player_may_not_come_back_to_hold_nothing_needed(self) -> None:
         card = self.world.create_item("Level 1 card key")

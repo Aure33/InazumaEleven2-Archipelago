@@ -75,6 +75,8 @@ class TestReading(unittest.TestCase):
         # Chapter 5, both Agents challenges won: 2 + 1 + 1 + 2 = 6 story challenges.
         self.assertEqual({one, three}, done_locations(snapshot(story_step=51000, challenge_wins=9), {one, three}))
         self.assertEqual({one}, done_locations(snapshot(story_step=51000, challenge_wins=8), {one, three}))
+        # Chapter 9, seen in game: 8 wins = 6 story challenges (35 to 40, not 41) + a random one + a robot (C64).
+        self.assertEqual({one}, done_locations(snapshot(story_step=90100, challenge_wins=8), {one, three}))
         # A story challenge being played (step not reached yet) is not counted as random.
         self.assertEqual(set(), done_locations(snapshot(story_step=10950, challenge_wins=1), {one}))
 

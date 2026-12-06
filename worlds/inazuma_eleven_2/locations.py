@@ -54,7 +54,6 @@ STORY_MATCHES: dict[str, StoryMatch] = {
     "Fauxshore Match": StoryMatch(9, 7, 70500),
     "Genesis Match": StoryMatch(3, 7, 70900),
     "Mary Times Match": StoryMatch(10, 8, 80500),
-    "Dora & Friends Challenge": StoryMatch(41, 8, 81300),
     "Advanced Epsilon Match": StoryMatch(4, 8, 90000),
     "Zeus Match": StoryMatch(33, 9, 90700),
     "Robot Guards Match": StoryMatch(13, 9, 92430),
@@ -88,9 +87,10 @@ and is sold in a shop, Inazuma Drop is sold too: not locations (C49, D36)."""
 GIFT_ITEM_NAMES = {743: "Megaton Head", 265: "Promise pendant"}
 """Names in the item pool of the shuffled gifts."""
 
-STORY_CHALLENGES = frozenset({35, 36, 37, 38, 39, 40, 41, 42})
+STORY_CHALLENGES = frozenset({35, 36, 37, 38, 39, 40, 42})
 """Story matches that are challenges (mini-matches): their match table entries have the challenge layout, like the
-random ones (research/decisions.md, C53). The game counts them in its challenges won (checked for 35 and 36)."""
+random ones (research/decisions.md, C53). The game counts them in its challenges won (checked for 35 and 36). The
+challenge 41 (Dora & Friends) has a scene but nothing starts it: the story goes on without it (C64)."""
 CHALLENGE_WIN_TIERS = (1, 3, 5, 10, 15, 20, 25, 30, 40, 50)
 CHALLENGE_CHAPTER = 2
 """Random challenges (met while walking around) start in chapter 2 (C51)."""
@@ -116,8 +116,9 @@ VANISHING_CHESTS = frozenset({1, 2, 3, 4, 5, 11, 12, 13, 14, 41})
 """Chests of Raimon's yard, club room and bunker: from the story step 90300 (chapter 9) the school's gate leads to the
 new school, whose map does not hold them."""
 
-AFTER_THE_INSTITUTE_DOORS = ("Robot Guards Match", "Genesis Match (Chapter 9)")
-"""Story matches of chapter 9 reached through the institute's security doors."""
+AFTER_THE_INSTITUTE_DOORS = {"Robot Guards Match": 2, "Genesis Match (Chapter 9)": 4}
+"""Story matches of chapter 9 reached through the institute's security doors, with the number of doors on the way:
+door k needs the card key of level k (research/decisions.md, C67, C69)."""
 
 
 def chapter_name(chapter: int) -> str:

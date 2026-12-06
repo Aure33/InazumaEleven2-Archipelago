@@ -13,6 +13,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 - `.apie2` patch file: "Open Patch" starts BizHawk with your ROM and the BizHawk Client. The ROM is not modified.
 - PopTracker pack (`inazuma_eleven_2_poptracker.zip`): every map with a chest, with a pin on each one, a Story tab,
   automatic tracking. Not tried with a real seed yet.
+- Option **Challenge Wins** (0 to 10): checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 random challenges won,
+  from chapter 2 on. The story's challenges do not count.
 - Option **Death Link**: every defeat (match or challenge) sends a death, except running away and the defeats the story
   imposes. A received death loses the match or challenge being played (0-40), or else, with **Death Link Penalty**,
   costs 20% of your Prestige and Friendship Points (default) or sends you back to the title screen.

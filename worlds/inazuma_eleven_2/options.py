@@ -15,6 +15,20 @@ class GoalChapter(Range):
     default = 10
 
 
+class ChallengeWins(Range):
+    """
+    Winning challenges (the mini-matches met at random while walking around, from chapter 2 on) sends checks at 1, 3,
+    5, 10, 15, 20, 25, 30, 40 and 50 wins. This sets how many of these tiers are locations: 0 for none, 10 for all of
+    them (up to 50 wins). The story's challenges do not count (if one is ever lost and the story goes on anyway, it
+    costs one challenge more).
+    """
+
+    display_name = "Challenge Wins"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
 class DeathLinkPenalty(Choice):
     """
     With Death Link, what a death received outside a match does (during a match or a challenge, it is always lost 0-40).
@@ -31,5 +45,6 @@ class DeathLinkPenalty(Choice):
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
     goal_chapter: GoalChapter
+    challenge_wins: ChallengeWins
     death_link: DeathLink
     death_link_penalty: DeathLinkPenalty

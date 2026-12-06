@@ -66,6 +66,17 @@ class TestReading(unittest.TestCase):
         self.assertEqual(set(), done_locations(snapshot(story_step=10700), {gate}))
         self.assertEqual({gate}, done_locations(snapshot(story_step=10780), {gate}))
 
+    def test_challenge_tiers_leave_out_the_story_challenges(self) -> None:
+        one, three = LOCATION_NAME_TO_ID["Win 1 Challenge"], LOCATION_NAME_TO_ID["Win 3 Challenges"]
+        # Chapter 2: the gate and club room challenges of chapter 1 are in the counter (C53).
+        self.assertEqual(set(), done_locations(snapshot(story_step=20500, challenge_wins=2), {one, three}))
+        self.assertEqual({one}, done_locations(snapshot(story_step=20500, challenge_wins=3), {one, three}))
+        # Chapter 5, both Agents challenges won: 2 + 1 + 1 + 2 = 6 story challenges.
+        self.assertEqual({one, three}, done_locations(snapshot(story_step=51000, challenge_wins=9), {one, three}))
+        self.assertEqual({one}, done_locations(snapshot(story_step=51000, challenge_wins=8), {one, three}))
+        # A story challenge being played (step not reached yet) is not counted as random.
+        self.assertEqual(set(), done_locations(snapshot(story_step=10950, challenge_wins=1), {one}))
+
     def test_chapter_completions_follow_the_story_step(self) -> None:
         first = LOCATION_NAME_TO_ID["Chapter 1 Completed"]
         self.assertEqual(set(), done_locations(snapshot(story_step=19999), {first}))

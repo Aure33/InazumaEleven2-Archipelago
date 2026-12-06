@@ -71,5 +71,6 @@ class InazumaEleven2World(World):
         goal = self.options.goal_chapter.value
         # DeathLink: a defeat is a death; a received death loses the match, or else applies the penalty.
         return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal),
+                "challenge_wins": len(locations.included_challenges(goal, self.options.challenge_wins.value)),
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

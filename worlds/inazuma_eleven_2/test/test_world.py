@@ -4,7 +4,7 @@ from BaseClasses import ItemClassification
 
 from ..items import CARD_KEYS, ITEM_NAME_TO_ID, classification
 from ..location_data import CHESTS, ITEMS, POINTS
-from ..locations import (CHAPTER_ENDS, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
+from ..locations import (CHALLENGES, CHAPTER_ENDS, STORY_CHALLENGES, included_challenges, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
                          VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests, included_matches,
                          revisitable)
 from . import InazumaEleven2TestBase
@@ -17,7 +17,8 @@ class WorldContents:
         goal = self.world.options.goal_chapter.value
         names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
         expected = ({data.name for data in included_chests(goal)} | set(included_matches(goal))
-                    | set(included_chapter_ends(goal)))
+                    | set(included_chapter_ends(goal))
+                    | set(included_challenges(goal, self.world.options.challenge_wins.value)))
         self.assertEqual(expected, names)
         pool = Counter(item.name for item in self.multiworld.itempool if item.player == self.player)
         self.assertEqual(len(names), sum(pool.values()))
@@ -85,13 +86,36 @@ class TestChapterNine(InazumaEleven2TestBase):
         self.assertTrue(self.can_reach_location(GOAL_EVENT))
 
 
+class TestChallenges(WorldContents, InazumaEleven2TestBase):
+    options = {"challenge_wins": 10, "goal_chapter": 2}
+
+    def test_contents(self) -> None:
+        self.check_locations_and_pool()
+        self.assertEqual(10, self.world.fill_slot_data()["challenge_wins"])
+        for name in CHALLENGES:
+            self.assertEqual("Chapter 2", self.world.get_location(name).parent_region.name)
+
+
+class TestChallengesWithChapterOneGoal(WorldContents, InazumaEleven2TestBase):
+    options = {"challenge_wins": 5, "goal_chapter": 1}
+
+    def test_no_challenge_before_chapter_two(self) -> None:
+        self.check_locations_and_pool()
+        self.assertEqual(0, self.world.fill_slot_data()["challenge_wins"])
+
+
 class TestData(InazumaEleven2TestBase):
     run_default_tests = False
 
     def test_ids_are_unique(self) -> None:
         for table in (ITEM_NAME_TO_ID, LOCATION_NAME_TO_ID):
             self.assertEqual(len(table), len(set(table.values())))
-        self.assertEqual(len(LOCATION_NAME_TO_ID), len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS))
+        self.assertEqual(len(LOCATION_NAME_TO_ID),
+                         len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES))
+
+    def test_story_challenges_are_story_matches(self) -> None:
+        numbers = {match.number for match in STORY_MATCHES.values()}
+        self.assertLessEqual(STORY_CHALLENGES, numbers)
 
     def test_story_steps_belong_to_their_chapter(self) -> None:
         for name, match in STORY_MATCHES.items():

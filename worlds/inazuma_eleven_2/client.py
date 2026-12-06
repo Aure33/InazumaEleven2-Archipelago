@@ -19,8 +19,8 @@ from . import ram
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
 from .location_data import CHESTS, ITEMS, POINTS
-from .locations import (CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID, STORY_MATCHES,
-                        chapter_end_step)
+from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID,
+                        STORY_MATCHES, chapter_end_step, story_challenges)
 from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 
@@ -67,6 +67,8 @@ class Snapshot(NamedTuple):
     inventory: bytes
     points: dict[str, int]
     counter: int
+    challenge_wins: int = 0
+    """The game's counter of challenges won, story challenges included."""
 
 
 def release_of(header: bytes) -> ram.Release | None:
@@ -89,10 +91,22 @@ def chest_opened(chests: bytes, number: int) -> bool:
     return 0 <= number < len(chests) * 8 and chests[number // 8] >> (number % 8) & 1 == 1
 
 
+CHALLENGE_IDS = {CHALLENGE_ID_BASE + wins for wins in CHALLENGES.values()}
+
+
+def random_challenges_won(snapshot: Snapshot) -> int:
+    """Challenges won, less the story's (research/decisions.md, D35): read from the save, nothing is lost while the
+    client is closed."""
+    return max(0, snapshot.challenge_wins - story_challenges(snapshot.story_step))
+
+
 def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int]:
-    """Locations among `location_ids` that the game shows as done: chest opened, or story step reached."""
+    """Locations among `location_ids` that the game shows as done: chest opened, story step reached, or challenges
+    won."""
+    wins = random_challenges_won(snapshot)
     return {location_id for location_id in location_ids
             if (snapshot.story_step >= STORY_STEPS[location_id] if location_id in STORY_STEPS
+                else wins >= location_id - CHALLENGE_ID_BASE if location_id in CHALLENGE_IDS
                 else chest_opened(snapshot.chests, location_id - CHEST_ID_BASE))}
 
 
@@ -177,18 +191,19 @@ class InazumaEleven2Client(BizHawkClient):
         return True
 
     async def read_snapshot(self, ctx: BizHawkClientContext) -> Snapshot:
-        map_code, step, chests, inventory, points, counter = await bizhawk.read(ctx.bizhawk_ctx, [
+        map_code, step, chests, inventory, points, counter, wins = await bizhawk.read(ctx.bizhawk_ctx, [
             (self.at.current_map, 8, ram.MAIN_RAM),
             (self.at.story_step, 4, ram.MAIN_RAM),
             (self.at.opened_chests, ram.OPENED_CHESTS_SIZE, ram.MAIN_RAM),
             (self.at.inventory, ram.INVENTORY_SIZE, ram.MAIN_RAM),
             (self.at.prestige_points, 8, ram.MAIN_RAM),
             (self.at.received_items_counter, 4, ram.MAIN_RAM),
+            (self.at.challenge_wins, 4, ram.MAIN_RAM),
         ])
         return Snapshot(map_code, int.from_bytes(step, "little"), chests, inventory,
                         {"Prestige Points": int.from_bytes(points[:4], "little"),
                          "Friendship Points": int.from_bytes(points[4:], "little")},
-                        int.from_bytes(counter, "little"))
+                        int.from_bytes(counter, "little"), int.from_bytes(wins, "little"))
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:

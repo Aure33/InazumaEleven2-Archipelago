@@ -17,6 +17,8 @@ CHAPTER_ID_BASE = 3_000
 """A chapter completion's location ID is CHAPTER_ID_BASE + the chapter."""
 MATCH_ID_BASE = 5_000
 """A story match's location ID is MATCH_ID_BASE + its number in the game's match table."""
+CHALLENGE_ID_BASE = 7_000
+"""A challenge wins tier's location ID is CHALLENGE_ID_BASE + the number of wins."""
 LAST_CHAPTER = 10
 INSTITUTE_CHAPTER = 9
 """The story goes through the four security doors of the Alius Academy institute in this chapter."""
@@ -60,6 +62,28 @@ STORY_MATCHES: dict[str, StoryMatch] = {
 }
 """The final match against the Dark Emperors is the goal of the whole story, not a location."""
 
+STORY_CHALLENGES = frozenset({35, 36, 37, 38, 39, 40, 41, 42})
+"""Story matches that are challenges (mini-matches): their match table entries have the challenge layout, like the
+random ones (research/decisions.md, C53). The game counts them in its challenges won (checked for 35 and 36)."""
+CHALLENGE_WIN_TIERS = (1, 3, 5, 10, 15, 20, 25, 30, 40, 50)
+CHALLENGE_CHAPTER = 2
+"""Random challenges (met while walking around) start in chapter 2 (C51)."""
+
+
+def challenge_name(wins: int) -> str:
+    return f"Win {wins} Challenge{'s' if wins > 1 else ''}"
+
+
+CHALLENGES: dict[str, int] = {challenge_name(wins): wins for wins in CHALLENGE_WIN_TIERS}
+
+
+def story_challenges(story_step: int) -> int:
+    """Story challenges that the game's counter holds once the story step has reached `story_step`: the step moves on
+    when the challenge is won. A story challenge lost that the story lets pass would cost one challenge more."""
+    return sum(1 for match in STORY_MATCHES.values()
+               if match.number in STORY_CHALLENGES and story_step >= match.story_step)
+
+
 MISSABLE_CHESTS = frozenset({294})
 """Chests that are not locations: Umbrella's map changes during chapter 1 and this one is not on the new map."""
 VANISHING_CHESTS = frozenset({1, 2, 3, 4, 5, 11, 12, 13, 14, 41})
@@ -86,12 +110,14 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{data.name: CHEST_ID_BASE + data.number for data in CHESTS},
     **{name: CHAPTER_ID_BASE + chapter for name, chapter in CHAPTER_ENDS.items()},
     **{name: MATCH_ID_BASE + match.number for name, match in STORY_MATCHES.items()},
+    **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Chests": {data.name for data in CHESTS},
     "Story Matches": set(STORY_MATCHES),
     "Chapters": set(CHAPTER_ENDS),
+    "Challenges": set(CHALLENGES),
 }
 
 VICTORY = "Victory"
@@ -127,6 +153,13 @@ def included_chapter_ends(goal_chapter: int) -> dict[str, int]:
     return {name: chapter for name, chapter in CHAPTER_ENDS.items() if chapter < goal_chapter}
 
 
+def included_challenges(goal_chapter: int, tiers: int) -> dict[str, int]:
+    """The first `tiers` challenge wins tiers, when the goal comes after the start of chapter 2."""
+    if goal_chapter < CHALLENGE_CHAPTER:
+        return {}
+    return dict(list(CHALLENGES.items())[:tiers])
+
+
 def original_contents(goal_chapter: int) -> list[str]:
     """What the original game gives at the included chests (Firestorm contents), plus the keys needed that none of
     them holds (bought in a shop, or with no known source)."""
@@ -149,6 +182,9 @@ def create_all_locations(world: InazumaEleven2World) -> None:
     for name, match in included_matches(goal).items():
         world.get_region(chapter_region(match.chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+    if challenges := included_challenges(goal, world.options.challenge_wins.value):
+        world.get_region(chapter_region(CHALLENGE_CHAPTER)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name] for name in challenges}, InazumaEleven2Location)
     for name, chapter in included_chapter_ends(goal).items():
         world.get_region(chapter_region(chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)

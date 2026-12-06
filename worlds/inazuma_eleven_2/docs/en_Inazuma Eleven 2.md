@@ -5,8 +5,11 @@ real multiworld yet.**
 
 ## What is randomized?
 
-The contents of the treasure chests, the story matches and the chapter completions are checks. The original items of
-the chests are shuffled into the multiworld. One world serves both versions, *Firestorm* and *Blizzard*.
+The contents of the treasure chests, the story matches, the chapter completions and five story gifts are checks. The
+original items of the chests are shuffled into the multiworld, and so are two gifts, Megaton Head (chapter 4) and the
+Promise pendant (chapter 8): the client takes the gift back when the scene ends. The quest items given by the story
+(Deer crackers, Cloister Strip, Secret Scrapbook) stay with you. One world serves both versions, *Firestorm* and
+*Blizzard*.
 
 Chests that only appear after the end of the story are not locations yet.
 

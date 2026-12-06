@@ -73,7 +73,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     `test_session.luases` ; réglage `inazuma_eleven_2_settings` ajouté au `host.yaml` de Claude. **Reste : publier
     v0.2.0**.
   - #14 en cours : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts. **Pas essayé
-    en jeu au-delà du ch. 1** ; restent les dons (D29), l'essai d'un chapitre tardif et l'issue #29.
+    en jeu au-delà du ch. 1** ; dons de l'histoire faits (D36, C55 : 5 lieux, 2 dons repris par le client) ; restent l'essai d'un
+    chapitre tardif et l'issue #29.
   - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de
     `research/scripts/minimap.py`, D30), copié dans le PopTracker de Claude. **Reste : l'essayer sur une vraie seed de
     chaque version** (il faut cliquer dans PopTracker).
@@ -84,7 +85,7 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #16 fait : options de la v1 = DeathLink, paliers de Défis (#43), dons de l'histoire (D33).
   - #41 fait : **DeathLink codé et essayé en jeu** (D34, C52). Pas de fin de partie dans IE2 (C50) : une défaite
     n'est envoyée qu'au retour du contrôle à l'étape du match. Faux 2e joueur : `tools/friend.py`.
-  - #43 en cours : option `challenge_wins` codée (D35, C53 : 8 Défis dans l'histoire, retirés du compteur). Essayé avec le vrai client
+  - #43 fait : option `challenge_wins` codée (D35, C53 : 8 Défis dans l'histoire, retirés du compteur). Essayé avec le vrai client
     (C54).
   - Récap de la nuit du 2026-12-05 en tête de [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).
   - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q

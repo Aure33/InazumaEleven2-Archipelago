@@ -84,8 +84,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #16 fait : options de la v1 = DeathLink, paliers de Défis (#43), dons de l'histoire (D33).
   - #41 fait : **DeathLink codé et essayé en jeu** (D34, C52). Pas de fin de partie dans IE2 (C50) : une défaite
     n'est envoyée qu'au retour du contrôle à l'étape du match. Faux 2e joueur : `tools/friend.py`.
-  - #43 en cours : option `challenge_wins` codée (D35, C53 : 8 Défis dans l'histoire, retirés du compteur). **Reste :
-    l'essai avec le vrai client.**
+  - #43 en cours : option `challenge_wins` codée (D35, C53 : 8 Défis dans l'histoire, retirés du compteur). Essayé avec le vrai client
+    (C54).
   - Récap de la nuit du 2026-12-05 en tête de [research/nuit_2026-12-05.md](research/nuit_2026-12-05.md).
   - Tests du world : `cd ../Archipelago && AP_TEST_WORLDS=inazuma_eleven_2 .venv/bin/python -m pytest -q
     test/general test/multiworld worlds/inazuma_eleven_2` ; `python3 tools/mass_seeds.py --count 100`.

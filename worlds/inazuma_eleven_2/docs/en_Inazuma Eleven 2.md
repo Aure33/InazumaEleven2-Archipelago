@@ -22,3 +22,14 @@ the Secret warehouse key and the Lighthouse room key. A key is in your bag only 
 shop is taken back.
 
 Places you may not be able to come back to (outside Inazuma Town and the institute) never hold progression items.
+
+## What does Death Link do?
+
+With the option **Death Link**, every defeat sends a death to the other players: a match lost (you play it again) and a
+challenge lost. Running away from a challenge and the defeats the story makes you suffer send nothing.
+
+A death you receive:
+- during a match or a challenge (its Run away / Start screen included) makes you lose it 0-40. Running away from a
+  challenge then cancels the death;
+- elsewhere depends on the option **Death Link Penalty**: `points` (default), you lose 20% of your Prestige and
+  Friendship Points; `title_screen`, the game goes back to the title screen and you go on from your last save.

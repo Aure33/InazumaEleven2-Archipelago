@@ -69,4 +69,7 @@ class InazumaEleven2World(World):
     def fill_slot_data(self) -> dict[str, Any]:
         # The client sends the goal when the story step reaches goal_story_step; the tracker pack reads goal_chapter.
         goal = self.options.goal_chapter.value
-        return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal)}
+        # DeathLink: a defeat is a death; a received death loses the match, or else applies the penalty.
+        return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal),
+                "death_link": self.options.death_link.value,
+                "death_link_penalty": self.options.death_link_penalty.value}

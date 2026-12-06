@@ -16,10 +16,12 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 
 from . import ram
+from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
 from .location_data import CHESTS, ITEMS, POINTS
 from .locations import (CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID, STORY_MATCHES,
                         chapter_end_step)
+from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 
 if TYPE_CHECKING:
@@ -153,6 +155,8 @@ class InazumaEleven2Client(BizHawkClient):
         """Chests opened on this map whose original item has not been taken back yet."""
         self.sent_to_tracker: dict[str, str | int] = {}
         """Data storage key -> the value last sent for the tracker."""
+        self.death = DeathTracker()
+        self.previous_death_link = 0.0
 
     async def validate_rom(self, ctx: BizHawkClientContext) -> bool:
         try:
@@ -165,6 +169,7 @@ class InazumaEleven2Client(BizHawkClient):
         self.at = release.at
         self.chest_contents = BLIZZARD_CHESTS if release.blizzard else FIRESTORM_CHESTS
         self.previous, self.pending, self.sent_to_tracker = None, [], {}
+        self.death = DeathTracker()  # a new game: nothing seen yet
         ctx.game = self.game
         ctx.items_handling = 0b111  # every item comes from the server, own world included (chests are taken back)
         ctx.want_slot_data = True
@@ -192,6 +197,7 @@ class InazumaEleven2Client(BizHawkClient):
             snapshot = await self.read_snapshot(ctx)
             if not in_game(snapshot.map_code):
                 self.previous, self.pending = None, []
+                self.death.on_title_screen()
                 return
 
             await self.send_to_tracker(ctx, snapshot)
@@ -210,9 +216,75 @@ class InazumaEleven2Client(BizHawkClient):
                 ctx.finished_game = True
 
             snapshot = await self.give_items(ctx, snapshot)
-            self.previous = await self.enforce_keys(ctx, snapshot)
+            snapshot = await self.enforce_keys(ctx, snapshot)
+            self.previous = await self.handle_death_link(ctx, snapshot)
         except bizhawk.RequestFailedError:
             pass
+
+    def death_link_on(self, ctx: BizHawkClientContext) -> bool:
+        return bool((ctx.slot_data or {}).get("death_link"))
+
+    async def send_death(self, ctx: BizHawkClientContext) -> None:
+        await ctx.send_death(f"{ctx.player_names[ctx.slot]} lost a match.")
+        self.previous_death_link = ctx.last_death_link
+
+    async def handle_death_link(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        """Option death_link (death.py): send a death for a defeat, apply a received one."""
+        if not self.death_link_on(ctx):
+            return snapshot
+        # A seed generated without the option has no value: points, the default.
+        points_penalty = (ctx.slot_data or {}).get("death_link_penalty",
+                                                   DeathLinkPenalty.option_points) == DeathLinkPenalty.option_points
+        if "DeathLink" not in ctx.tags:
+            await ctx.update_death_link(True)
+            self.previous_death_link = ctx.last_death_link
+        if self.previous_death_link != ctx.last_death_link:
+            self.previous_death_link = ctx.last_death_link
+            self.death.receive()
+            outside = "you lose 20% of your points" if points_penalty else "you go back to your last save"
+            logger.info(f"DeathLink: you lose the match being played, or else {outside}.")
+        at = self.at
+        phase, goals, clock, losses, busy, step = await bizhawk.read(ctx.bizhawk_ctx, [
+            (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM),
+            (at.challenge_losses, 4, ram.MAIN_RAM), (at.scene_busy, 4, ram.MAIN_RAM),
+            (at.scene_step, 4, ram.MAIN_RAM)])
+        state = match_state(phase, goals, clock, snapshot.story_step, losses, busy + step)
+        send, action = self.death.in_game(state, points_penalty)
+        if send:
+            await self.send_death(ctx)
+        if action is None:
+            return snapshot
+        if action == "points":
+            return await self.take_points(ctx, snapshot)
+        writes = lose_writes(at, state) if action == "lose" else reset_writes(at)
+        guards = [(at.current_map, snapshot.map_code, ram.MAIN_RAM), (at.match_phase, phase, ram.MAIN_RAM)]
+        if action == "reset":  # a scene may have started since the reading
+            guards += [(at.scene_busy, busy, ram.MAIN_RAM), (at.scene_step, step, ram.MAIN_RAM)]
+        written = await bizhawk.guarded_write(
+            ctx.bizhawk_ctx, [(address, data, ram.MAIN_RAM) for address, data in writes], guards)
+        if action == "reset" and written:
+            await bizhawk.display_message(ctx.bizhawk_ctx, "DeathLink: back to your last save")
+        elif action == "reset":
+            self.death.receive()  # the game moved on before the write: try again at the next pass
+        return snapshot
+
+    async def take_points(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        """The points penalty of a received death: 20% of each kind, said in BizHawk."""
+        left = {kind: points_left(total) for kind, total in snapshot.points.items()}
+        lost = {kind: snapshot.points[kind] - left[kind] for kind in left}
+        addresses = points_addresses(self.at)
+        guards = [(self.at.current_map, snapshot.map_code, ram.MAIN_RAM)]
+        guards += [(addresses[kind], total.to_bytes(4, "little"), ram.MAIN_RAM)
+                   for kind, total in snapshot.points.items()]
+        writes = [(addresses[kind], total.to_bytes(4, "little"), ram.MAIN_RAM) for kind, total in left.items()]
+        if not await bizhawk.guarded_write(ctx.bizhawk_ctx, writes, guards):
+            self.death.receive()  # the points changed before the write: try again at the next pass
+            return snapshot
+        # Short: BizHawk cuts what is wider than its window.
+        message = "DeathLink: " + ", ".join(f"-{amount} {kind.removesuffix(' Points')}" for kind, amount in lost.items())
+        logger.info(message)
+        await bizhawk.display_message(ctx.bizhawk_ctx, message)
+        return snapshot._replace(points=left)
 
     async def send_to_tracker(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Store the current map and chapter in the server's data storage when they change, for the PopTracker pack."""

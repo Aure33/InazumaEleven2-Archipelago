@@ -17,6 +17,8 @@ CHAPTER_ID_BASE = 3_000
 """A chapter completion's location ID is CHAPTER_ID_BASE + the chapter."""
 MATCH_ID_BASE = 5_000
 """A story match's location ID is MATCH_ID_BASE + its number in the game's match table."""
+GIFT_ID_BASE = 6_000
+"""A story gift's location ID is GIFT_ID_BASE + the number of the item given."""
 CHALLENGE_ID_BASE = 7_000
 """A challenge wins tier's location ID is CHALLENGE_ID_BASE + the number of wins."""
 LAST_CHAPTER = 10
@@ -61,6 +63,30 @@ STORY_MATCHES: dict[str, StoryMatch] = {
     "??? Challenge (Chapter 10)": StoryMatch(27, 10, 101200),
 }
 """The final match against the Dark Emperors is the goal of the whole story, not a location."""
+
+
+class StoryGift(NamedTuple):
+    item: int
+    """Item number (its inventory slot)."""
+    chapter: int
+    story_step: int
+    """The scene gives the item, then sets the story step to this value (read in the game scripts)."""
+    shuffled: bool
+    """The item goes to the item pool and the client takes the gift back; otherwise the player keeps this quest item
+    (the story may need it) and the pool gets filler."""
+
+
+STORY_GIFTS: dict[str, StoryGift] = {
+    "Deer Crackers Gift": StoryGift(88, 2, 20400, False),
+    "Megaton Head Gift": StoryGift(743, 4, 40500, True),
+    "Cloister Strip Gift": StoryGift(92, 4, 50000, False),
+    "Secret Scrapbook Gift": StoryGift(94, 7, 70600, False),
+    "Promise Pendant Gift": StoryGift(265, 8, 90000, True),
+}
+"""Items given by story scenes (research/decisions.md, C55). Moonsault (chapter 1) depends on the order of the recruits
+and is sold in a shop, Inazuma Drop is sold too: not locations (C49, D36)."""
+GIFT_ITEM_NAMES = {743: "Megaton Head", 265: "Promise pendant"}
+"""Names in the item pool of the shuffled gifts."""
 
 STORY_CHALLENGES = frozenset({35, 36, 37, 38, 39, 40, 41, 42})
 """Story matches that are challenges (mini-matches): their match table entries have the challenge layout, like the
@@ -111,6 +137,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: CHAPTER_ID_BASE + chapter for name, chapter in CHAPTER_ENDS.items()},
     **{name: MATCH_ID_BASE + match.number for name, match in STORY_MATCHES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
+    **{name: GIFT_ID_BASE + gift.item for name, gift in STORY_GIFTS.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {
@@ -118,6 +145,7 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Story Matches": set(STORY_MATCHES),
     "Chapters": set(CHAPTER_ENDS),
     "Challenges": set(CHALLENGES),
+    "Story Gifts": set(STORY_GIFTS),
 }
 
 VICTORY = "Victory"
@@ -153,6 +181,10 @@ def included_chapter_ends(goal_chapter: int) -> dict[str, int]:
     return {name: chapter for name, chapter in CHAPTER_ENDS.items() if chapter < goal_chapter}
 
 
+def included_gifts(goal_chapter: int) -> dict[str, StoryGift]:
+    return {name: gift for name, gift in STORY_GIFTS.items() if gift.chapter <= goal_chapter}
+
+
 def included_challenges(goal_chapter: int, tiers: int) -> dict[str, int]:
     """The first `tiers` challenge wins tiers, when the goal comes after the start of chapter 2."""
     if goal_chapter < CHALLENGE_CHAPTER:
@@ -161,10 +193,11 @@ def included_challenges(goal_chapter: int, tiers: int) -> dict[str, int]:
 
 
 def original_contents(goal_chapter: int) -> list[str]:
-    """What the original game gives at the included chests (Firestorm contents), plus the keys needed that none of
-    them holds (bought in a shop, or with no known source)."""
+    """What the original game gives at the included chests (Firestorm contents) and the shuffled story gifts, plus the
+    keys needed that none of them holds (bought in a shop, or with no known source)."""
     chests = included_chests(goal_chapter)
     contents = [data.fire[0] for data in chests]
+    contents += [GIFT_ITEM_NAMES[gift.item] for gift in included_gifts(goal_chapter).values() if gift.shuffled]
     needed = dict.fromkeys(key for data in chests for key in data.keys)
     if goal_chapter >= INSTITUTE_CHAPTER:
         needed.update(dict.fromkeys(CARD_KEYS))
@@ -181,6 +214,9 @@ def create_all_locations(world: InazumaEleven2World) -> None:
         location.parent_region.locations.append(location)
     for name, match in included_matches(goal).items():
         world.get_region(chapter_region(match.chapter)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+    for name, gift in included_gifts(goal).items():
+        world.get_region(chapter_region(gift.chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
     if challenges := included_challenges(goal, world.options.challenge_wins.value):
         world.get_region(chapter_region(CHALLENGE_CHAPTER)).add_locations(

@@ -1,10 +1,11 @@
 import unittest
 
 from .. import ram
-from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, chapter_of, done_locations, given_amount,
+from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, chapter_of, done_locations,
+                      gift_take_backs, given_amount,
                       in_game, key_quantities, newly_opened, received_writes, release_of, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
-from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID
+from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_GIFTS
 from ..rom import check_header
 
 
@@ -77,6 +78,11 @@ class TestReading(unittest.TestCase):
         # A story challenge being played (step not reached yet) is not counted as random.
         self.assertEqual(set(), done_locations(snapshot(story_step=10950, challenge_wins=1), {one}))
 
+    def test_gifts_follow_the_story_step(self) -> None:
+        gift = LOCATION_NAME_TO_ID["Megaton Head Gift"]
+        self.assertEqual(set(), done_locations(snapshot(story_step=40400), {gift}))
+        self.assertEqual({gift}, done_locations(snapshot(story_step=40500), {gift}))
+
     def test_chapter_completions_follow_the_story_step(self) -> None:
         first = LOCATION_NAME_TO_ID["Chapter 1 Completed"]
         self.assertEqual(set(), done_locations(snapshot(story_step=19999), {first}))
@@ -106,6 +112,28 @@ class TestWriting(unittest.TestCase):
         inventory = bytearray(ram.INVENTORY_SIZE)
         inventory[contents.item] = 1
         self.assertEqual(1, given_amount(contents, before, snapshot(inventory=bytes(inventory))))
+
+    def test_gift_taken_back_when_the_step_is_seen_reached(self) -> None:
+        gift = STORY_GIFTS["Megaton Head Gift"]
+        bag = bytearray(ram.INVENTORY_SIZE)
+        bag[743] = 1  # one received from the multiworld
+        floors, writes = gift_take_backs({}, snapshot(story_step=40400, inventory=bytes(bag)), [gift])
+        self.assertEqual(({743: 1}, {}), (floors, writes))
+        bag[743] = 0  # used: the floor follows
+        floors, writes = gift_take_backs(floors, snapshot(story_step=40400, inventory=bytes(bag)), [gift])
+        self.assertEqual({743: 0}, floors)
+        bag[743] = 1  # the scene gives it, then sets the step
+        floors, writes = gift_take_backs(floors, snapshot(story_step=40400, inventory=bytes(bag)), [gift])
+        floors, writes = gift_take_backs(floors, snapshot(story_step=40500, inventory=bytes(bag)), [gift])
+        self.assertEqual(({}, {743: 0}), (floors, writes))
+        # Later: nothing more is taken.
+        self.assertEqual(({}, {}), gift_take_backs(floors, snapshot(story_step=40600, inventory=bytes(bag)), [gift]))
+
+    def test_gift_given_while_the_client_was_closed_is_kept(self) -> None:
+        gift = STORY_GIFTS["Promise Pendant Gift"]
+        bag = bytearray(ram.INVENTORY_SIZE)
+        bag[265] = 1
+        self.assertEqual(({}, {}), gift_take_backs({}, snapshot(story_step=90000, inventory=bytes(bag)), [gift]))
 
     def test_received_items_since_the_counter(self) -> None:
         milk = ITEM_NAME_TO_ID["Milk"]

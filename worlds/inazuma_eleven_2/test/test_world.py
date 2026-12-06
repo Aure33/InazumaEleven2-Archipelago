@@ -4,7 +4,8 @@ from BaseClasses import ItemClassification
 
 from ..items import CARD_KEYS, ITEM_NAME_TO_ID, classification
 from ..location_data import CHESTS, ITEMS, POINTS
-from ..locations import (CHALLENGES, CHAPTER_ENDS, STORY_CHALLENGES, included_challenges, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
+from ..locations import (CHALLENGES, CHAPTER_ENDS, GIFT_ITEM_NAMES, STORY_CHALLENGES, STORY_GIFTS, included_challenges,
+                         included_gifts, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
                          VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests, included_matches,
                          revisitable)
 from . import InazumaEleven2TestBase
@@ -18,11 +19,14 @@ class WorldContents:
         names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
         expected = ({data.name for data in included_chests(goal)} | set(included_matches(goal))
                     | set(included_chapter_ends(goal))
-                    | set(included_challenges(goal, self.world.options.challenge_wins.value)))
+                    | set(included_challenges(goal, self.world.options.challenge_wins.value))
+                    | set(included_gifts(goal)))
         self.assertEqual(expected, names)
         pool = Counter(item.name for item in self.multiworld.itempool if item.player == self.player)
         self.assertEqual(len(names), sum(pool.values()))
         self.assertGreaterEqual(pool, Counter(data.fire[0] for data in included_chests(goal)))
+        for gift in included_gifts(goal).values():
+            self.assertEqual(int(gift.shuffled), pool[GIFT_ITEM_NAMES.get(gift.item, "")], gift)
         for key in {key for data in included_chests(goal) for key in data.keys}:
             self.assertEqual(1, pool[key], key)
 
@@ -111,7 +115,13 @@ class TestData(InazumaEleven2TestBase):
         for table in (ITEM_NAME_TO_ID, LOCATION_NAME_TO_ID):
             self.assertEqual(len(table), len(set(table.values())))
         self.assertEqual(len(LOCATION_NAME_TO_ID),
-                         len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES))
+                         len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES) + len(STORY_GIFTS))
+
+    def test_gifts_belong_to_their_chapter(self) -> None:
+        for name, gift in STORY_GIFTS.items():
+            self.assertTrue(gift.chapter * 10_000 < gift.story_step <= (gift.chapter + 1) * 10_000, name)
+            if gift.shuffled:
+                self.assertEqual(ITEM_NAME_TO_ID[GIFT_ITEM_NAMES[gift.item]], gift.item, name)
 
     def test_story_challenges_are_story_matches(self) -> None:
         numbers = {match.number for match in STORY_MATCHES.values()}

@@ -157,10 +157,18 @@ class InazumaEleven2Location(Location):
     game = GAME_NAME
 
 
+ONE_VISIT_MAPS = frozenset({"mr12b05"})
+"""Maps the player cannot come back to. Royal Academy Redux (Ehime) is reached only from the docks map the world map
+leads to between the story steps 51100 and 60000; later the docks are another map, with the same chests and no way to
+it (research/decisions.md, C74)."""
+INSTITUTE_MAPS = "mr16i"
+"""Map codes of the institute (Alius Academy HQ): chapter 10 takes it off the world map (C75)."""
+
+
 def revisitable(data: ChestData) -> bool:
-    """Whether the player can surely come back to this chest: Inazuma Town and the institute. The other places are
-    visited during the story and it is not known yet whether they stay open: nothing needed is put there."""
-    return data.map[:4] in ("mr01", "mr02", "mr03", "mr04", "mr05", "mr06", "mr07", "mr08") or data.map[:5] == "mr16i"
+    """Whether the player can come back to this chest in every later chapter. The regions stay on the Japan map and
+    their maps do not change with the story (C73)."""
+    return data.map not in ONE_VISIT_MAPS
 
 
 def included_chests(goal_chapter: int) -> list[ChestData]:
@@ -170,7 +178,9 @@ def included_chests(goal_chapter: int) -> list[ChestData]:
 
 def holds_nothing_needed(data: ChestData, goal_chapter: int) -> bool:
     """A chest the player may no longer reach when its content is needed: no progression goes there."""
-    return not revisitable(data) or (goal_chapter >= INSTITUTE_CHAPTER and data.number in VANISHING_CHESTS)
+    return (not revisitable(data)
+            or (goal_chapter >= INSTITUTE_CHAPTER and data.number in VANISHING_CHESTS)
+            or (goal_chapter > INSTITUTE_CHAPTER and data.map.startswith(INSTITUTE_MAPS)))
 
 
 def included_matches(goal_chapter: int) -> dict[str, StoryMatch]:

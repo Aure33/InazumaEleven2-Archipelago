@@ -25,5 +25,9 @@ This file lists the notable changes to the world. Versions follow `world_version
   with a goal of chapter 9 or 10 the Raimon chests that disappear in chapter 9 never hold anything needed.
 - Fix: the Dora & Friends challenge (chapter 8) is no longer a location: the story never starts it. Challenge win
   checks no longer come one win late from chapter 8 on.
+- Progression items can now be in every region (Nara, Hokkaido, Kyoto, Ehime, Osaka, Fukuoka, Okinawa, Mount Fuji):
+  they stay open on the Japan map once visited. Royal Academy Redux, which you cannot come back to, still holds none.
+- Fix: with the goal at chapter 10, the institute's chests no longer hold progression items: the institute leaves the
+  map when chapter 10 starts.
 - The Robot Guards match (chapter 9) now needs only the first two card keys: the crystal room is behind the first two
   security doors.

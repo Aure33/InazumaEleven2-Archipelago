@@ -21,6 +21,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 - Option **Death Link**: every defeat (match or challenge) sends a death, except running away and the defeats the story
   imposes. A received death loses the match or challenge being played (0-40), or else, with **Death Link Penalty**,
   costs 20% of your Prestige and Friendship Points (default) or sends you back to the title screen.
+- Death Link: a story match lost and played again right away (talking to the opponent again) now sends a death too,
+  and the end of the first part of a match that a cutscene splits at half time no longer can.
 - Fix: the Umbrella Junior High chest that disappears during chapter 1 (Practice gloves) is no longer a location, and
   with a goal of chapter 9 or 10 the Raimon chests that disappear in chapter 9 never hold anything needed.
 - Fix: the Dora & Friends challenge (chapter 8) is no longer a location: the story never starts it. Challenge win

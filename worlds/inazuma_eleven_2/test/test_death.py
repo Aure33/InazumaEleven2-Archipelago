@@ -1,8 +1,8 @@
 import unittest
 
 from .. import ram
-from ..death import END_OF_MATCH, LOST_SCORE, OUTSIDE, DeathTracker, MatchState, lose_writes, match_state, \
-    points_left, reset_writes
+from ..death import (CONTROL_PASSES, END_OF_MATCH, LOST_SCORE, OUTSIDE, DeathTracker, MatchState, lose_writes,
+                     match_state, points_left, reset_writes)
 
 FIELD = MatchState(OUTSIDE, 0, 0, 0, 20500)
 """Free control on a map at the story step of the Secret Service match."""
@@ -23,23 +23,63 @@ class TestSendDeath(unittest.TestCase):
         """Secret Service lost 0-3: "Full Time", a scene, then the map at the same step, to play it again (C50)."""
         tracker = DeathTracker()
         results = run(tracker, state(), state(phase=MATCH, their_goals=3), state(their_goals=3, scene_running=True),
-                      state(their_goals=3), state(their_goals=3))
-        self.assertEqual([False, False, False, True, False], [send for send, _ in results])
+                      *[state(their_goals=3)] * (CONTROL_PASSES + 1))
+        self.assertEqual([False] * (CONTROL_PASSES + 2) + [True, False], [send for send, _ in results])
 
     def test_defeat_imposed_by_the_story(self) -> None:
-        """Gemini Storm, 2nd match (C40): the story goes on to the next step."""
+        """Gemini Storm, 2nd match (C40, C76): control for a few frames inside the scene, then the next step."""
         tracker = DeathTracker()
-        results = run(tracker, state(story_step=11200), state(phase=MATCH, their_goals=10, story_step=11200),
-                      state(their_goals=10, story_step=11200, scene_running=True),
-                      state(their_goals=10, story_step=11300))
+        step = 11200
+        results = run(tracker, state(story_step=step),
+                      state(phase=MATCH, their_goals=10, story_step=step, start_half=2),
+                      state(their_goals=10, story_step=step, scene_running=True, start_half=2),
+                      state(their_goals=10, story_step=step, start_half=2),
+                      state(their_goals=10, story_step=step, scene_running=True, start_half=2),
+                      *[state(their_goals=10, story_step=11300, start_half=2)] * CONTROL_PASSES)
         self.assertFalse(any(send for send, _ in results))
 
-    def test_next_match_before_control_sends_nothing(self) -> None:
-        """Gemini Storm, 1st match lost: the 2nd one starts after a scene, at the same step."""
+    def test_second_part_of_the_match_sends_nothing(self) -> None:
+        """Gemini Storm, 1st match lost: the 2nd one, which starts in the second half, follows at the same step. The
+        first half of Mary Times or of the Dark Emperors match ends the same way (C76)."""
         tracker = DeathTracker()
         results = run(tracker, state(story_step=11200), state(phase=KICK_OFF, their_goals=3, story_step=11200),
                       state(their_goals=3, story_step=11200, scene_running=True),
-                      state(phase=KICK_OFF, story_step=11200), state(phase=MATCH, their_goals=10, story_step=11200))
+                      state(their_goals=3, story_step=11200),  # control for a few frames
+                      state(phase=KICK_OFF, story_step=11200, start_half=2),
+                      state(phase=MATCH, their_goals=10, story_step=11200, start_half=2))
+        self.assertFalse(any(send for send, _ in results))
+
+    def test_match_played_again_at_once(self) -> None:
+        """Genesis (ch. 7) lost: "one more game?", yes, the same match starts again without control (C76)."""
+        tracker = DeathTracker()
+        results = run(tracker, state(phase=MATCH, their_goals=5, story_step=70800),
+                      state(their_goals=5, story_step=70800, scene_running=True),
+                      state(phase=KICK_OFF, their_goals=5, story_step=70800, scene_running=True),
+                      state(phase=MATCH, story_step=70800))
+        self.assertEqual([False, False, True, False], [send for send, _ in results])
+
+    def test_second_part_lost_then_played_again(self) -> None:
+        """Mary Times: the second part (start half 2) lost, the whole match again (start half 1); the Dark Emperors:
+        the second part again (C76)."""
+        for again in (1, 2):
+            tracker = DeathTracker()
+            results = run(tracker, state(phase=MATCH, their_goals=5, story_step=80400, start_half=2),
+                          state(their_goals=5, story_step=80400, scene_running=True, start_half=2),
+                          state(phase=KICK_OFF, story_step=80400, start_half=again))
+            self.assertEqual([False, False, True], [send for send, _ in results], again)
+
+    def test_story_goes_on_after_a_part_lost(self) -> None:
+        """Advanced Epsilon: the first match lost 0-5, the story goes on to 81300, where the next part starts (C76)."""
+        tracker = DeathTracker()
+        results = run(tracker, state(phase=MATCH, their_goals=5, story_step=81270),
+                      state(their_goals=5, story_step=81300, scene_running=True),
+                      state(phase=KICK_OFF, story_step=81300, start_half=2))
+        self.assertFalse(any(send for send, _ in results))
+
+    def test_unknown_half_sends_nothing_at_the_next_match(self) -> None:
+        tracker = DeathTracker()
+        results = run(tracker, state(phase=MATCH, their_goals=5, start_half=0), state(their_goals=5, start_half=0),
+                      state(phase=KICK_OFF, start_half=0))
         self.assertFalse(any(send for send, _ in results))
 
     def test_challenge_lost_counts_once(self) -> None:
@@ -48,13 +88,13 @@ class TestSendDeath(unittest.TestCase):
         results = run(tracker, state(phase=KICK_OFF, challenge_losses=0),
                       state(phase=KICK_OFF, their_goals=1, challenge_losses=1),
                       state(their_goals=1, challenge_losses=1, scene_running=True),
-                      state(their_goals=1, challenge_losses=1), state(their_goals=1, challenge_losses=1))
-        self.assertEqual([False, False, False, True, False], [send for send, _ in results])
+                      *[state(their_goals=1, challenge_losses=1)] * (CONTROL_PASSES + 1))
+        self.assertEqual([False] * (CONTROL_PASSES + 2) + [True, False], [send for send, _ in results])
 
     def test_challenge_lost_without_goals(self) -> None:
         tracker = DeathTracker()
-        results = run(tracker, state(phase=KICK_OFF), state(challenge_losses=1))
-        self.assertEqual([False, True], [send for send, _ in results])
+        results = run(tracker, state(phase=KICK_OFF), *[state(challenge_losses=1)] * CONTROL_PASSES)
+        self.assertEqual([False] * CONTROL_PASSES + [True], [send for send, _ in results])
 
     def test_running_away_and_winning_send_nothing(self) -> None:
         tracker = DeathTracker()
@@ -145,5 +185,5 @@ class TestWrites(unittest.TestCase):
         self.assertEqual([(0x0E0228, b"\1\0\0\0"), (0x0E0254, b"\5\0\0\0")], reset_writes(ram.FRENCH))
 
     def test_match_state(self) -> None:
-        read = match_state(b"\2", b"\0\3", (110306).to_bytes(4, "little"), 20500, b"\1\0\0\0", b"\0" * 8)
-        self.assertEqual(MatchState(2, 0, 3, 110306, 20500, 1, False), read)
+        read = match_state(b"\2", b"\0\3", (110306).to_bytes(4, "little"), 20500, b"\1\0\0\0", b"\0" * 8, b"\2\0")
+        self.assertEqual(MatchState(2, 0, 3, 110306, 20500, 1, False, 2), read)

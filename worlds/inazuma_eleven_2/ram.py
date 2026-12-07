@@ -37,6 +37,10 @@ CURRENT_MAP = 0x0D3AC8
 MATCH_PHASE = 0x0CA27D
 """u8: 0 outside a match, 1 or 2 during a match or a challenge, from its kick-off screen (Run away / Start) to its
 result screen ("Full Time") included (research/decisions.md, C50)."""
+MATCH_START_HALF = 0x0E8308
+"""u16, the half the match being played starts in: word 6 of its games.dat record, copied at 0x0E82FC when the match is
+set up (research/decisions.md, C76). 1, or 2 for the second part of a match that a scene splits at half time; the copy
+stays after the match."""
 MATCH_GOALS = 0x0C9DE8
 """2 u8, goals scored by us and by them: the score the result is decided on (C41)."""
 SCORE_SHOWN = 0x0F9A58
@@ -72,6 +76,7 @@ class Addresses(NamedTuple):
     story_step: int
     current_map: int
     match_phase: int
+    match_start_half: int
     match_goals: int
     score_shown: int
     score_shown_copy: int
@@ -90,8 +95,8 @@ class Release(NamedTuple):
 
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
-                    CURRENT_MAP, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME, CHALLENGE_LOSSES,
-                    SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS)
+                    CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
+                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

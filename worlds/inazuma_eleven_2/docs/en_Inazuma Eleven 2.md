@@ -35,8 +35,8 @@ chapter 10, the institute (it leaves the map when chapter 10 starts).
 
 ## What does Death Link do?
 
-With the option **Death Link**, every defeat sends a death to the other players: a match lost (you play it again) and a
-challenge lost. Running away from a challenge and the defeats the story makes you suffer send nothing.
+With the option **Death Link**, every defeat sends a death to the other players: a match lost (you play it again, at
+once or later) and a challenge lost. Running away from a challenge and the defeats the story makes you suffer send nothing.
 
 A death you receive:
 - during a match or a challenge (its Run away / Start screen included) makes you lose it 0-40. Running away from a

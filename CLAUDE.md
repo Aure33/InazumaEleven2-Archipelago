@@ -84,6 +84,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     imposée après le ch. 2 (C72, issue #49).
   - #50 fait (2026-12-07) : **D27 relâchée (D38)** : objets de progression dans toutes les régions (C73), sauf
     l'Académie Royale Redux (C74) et, objectif au ch. 10, l'institut, qui quitte la carte au ch. 10 (C75).
+  - #49 fait (2026-12-07) : défaites des ch. 7, 8, 10 perdues en jeu (C76). Une revanche immédiate (« one more
+    game? ») n'envoyait pas de mort ; **DeathLink corrigé (D39)** avec la fiche du match en cours (`0E82FC`).
   - #16 : proposition d'options dans [research/options.md](research/options.md), **à valider par l'utilisateur**.
   - #16 fait : options de la v1 = DeathLink, paliers de Défis (#43), dons de l'histoire (D33).
   - #41 fait : **DeathLink codé et essayé en jeu** (D34, C52). Pas de fin de partie dans IE2 (C50) : une défaite

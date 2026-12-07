@@ -5,6 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- PopTracker pack: the challenge wins tiers (option **Challenge Wins**) are in the Story tab, in the chapter 2
+  card; only the tiers of your slot show.
+
 ## 0.1.0 - 2026-12-07
 
 First version of the world: the whole story of Inazuma Eleven 2, on Firestorm and Blizzard.

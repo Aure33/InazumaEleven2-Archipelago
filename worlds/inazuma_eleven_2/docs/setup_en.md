@@ -30,6 +30,7 @@ Keep the client connected while you play, then save in the game as usual.
 Download `inazuma_eleven_2_poptracker.zip` from the release and put it in the `packs` folder of PopTracker. Load
 "Inazuma Eleven 2 Archipelago", then connect with the "AP" button (address, slot name). Found chests and received keys
 are marked automatically; the client tells the pack your story chapter and your area, and the pack opens its tab.
+The Story tab holds the matches, chapter completions, gifts and the challenge wins tiers of your slot.
 
 The minimaps of the released pack are grey boxes: they come from the game, which cannot be distributed. To get them,
 build the pack yourself from the repository with your ROM (see the top of `tools/build_poptracker.py`).

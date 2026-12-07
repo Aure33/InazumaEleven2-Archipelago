@@ -75,9 +75,9 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - **v0.1.0 publiée le 2026-12-07** : toute l'histoire, une seule version au lieu de v0.1.0 + v0.2.0 (D40).
   - #14 fait (2026-12-07) : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts, dons
     de l'histoire (D36, C55, vus en jeu C59) ; essai réel du client aux ch. 9–10, jusqu'à l'objectif (C78).
-  - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de
-    `research/scripts/minimap.py`, D30), copié dans le PopTracker de Claude. **Reste : l'essayer sur une vraie seed de
-    chaque version** (il faut cliquer dans PopTracker).
+  - #15 fait (2026-12-07) : pack PopTracker (`tools/build_poptracker.py`, points de `research/scripts/minimap.py`,
+    D30), essayé sur une seed de chaque version **sans souris** : `--ap-host` / `--ap-slot` et `winshot.ps1` (C79).
+    `tools/check_poptracker.py` compare le pack au world (CI). Paliers de Défis ajoutés au pack.
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

@@ -6,8 +6,8 @@ from ..items import CARD_KEYS, ITEM_NAME_TO_ID, classification
 from ..location_data import CHESTS, ITEMS, POINTS
 from ..locations import (CHALLENGES, CHAPTER_ENDS, GIFT_ITEM_NAMES, STORY_CHALLENGES, STORY_GIFTS, included_challenges,
                          included_gifts, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
-                         VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests, included_matches,
-                         revisitable)
+                         INSTITUTE_MAPS, VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests,
+                         included_matches, revisitable)
 from . import InazumaEleven2TestBase
 
 
@@ -60,6 +60,18 @@ class TestWholeStory(WorldContents, InazumaEleven2TestBase):
             if not revisitable(data):
                 self.assertFalse(location.item_rule(card), data.name)
 
+    def test_regions_outside_tokyo_can_hold_what_is_needed(self) -> None:
+        card = self.world.create_item("Level 1 card key")
+        nara = next(data for data in included_chests(10) if data.map.startswith("mr09"))
+        self.assertTrue(self.multiworld.get_location(nara.name, self.player).item_rule(card))
+
+    def test_the_institute_holds_nothing_needed_after_chapter_9(self) -> None:
+        card = self.world.create_item("Level 1 card key")
+        institute = [data for data in included_chests(10) if data.map.startswith(INSTITUTE_MAPS)]
+        self.assertTrue(institute)
+        for data in institute:
+            self.assertFalse(self.multiworld.get_location(data.name, self.player).item_rule(card), data.name)
+
     def test_raimon_chests_that_vanish_hold_nothing_needed(self) -> None:
         card = self.world.create_item("Level 1 card key")
         for data in included_chests(10):
@@ -96,6 +108,13 @@ class TestChapterNine(InazumaEleven2TestBase):
         self.assertFalse(self.can_reach_location(GOAL_EVENT))
         self.collect_by_name(CARD_KEYS[0])
         self.assertTrue(self.can_reach_location(GOAL_EVENT))
+
+    def test_the_institute_can_hold_what_is_needed(self) -> None:
+        # The story ends in chapter 9, while the institute is still on the world map.
+        card = self.world.create_item("Level 1 card key")
+        for data in included_chests(9):
+            if data.map.startswith(INSTITUTE_MAPS):
+                self.assertTrue(self.multiworld.get_location(data.name, self.player).item_rule(card), data.name)
 
 
 class TestChallenges(WorldContents, InazumaEleven2TestBase):

@@ -29,7 +29,9 @@ The keys: the four card keys of the Alius Academy institute (the story goes thro
 the Secret warehouse key and the Lighthouse room key. A key is in your bag only if you received it: one bought in the
 shop is taken back.
 
-Places you may not be able to come back to (outside Inazuma Town and the institute) never hold progression items.
+Every region stays open on the Japan map once visited, so progression items can be anywhere, except in places you
+cannot come back to: Royal Academy Redux in Ehime, the Raimon chests that disappear in chapter 9 and, when the goal is
+chapter 10, the institute (it leaves the map when chapter 10 starts).
 
 ## What does Death Link do?
 

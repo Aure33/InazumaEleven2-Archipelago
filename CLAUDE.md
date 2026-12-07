@@ -80,9 +80,10 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),
-    barrières confirmées (C67). Logique corrigée (D37) : Robot Guards = cartes 1–2, Défi 41 retiré. **À proposer à
-    l'utilisateur** : relâcher D27 (on peut revenir à Nara, C57, mais une seule région vérifiée). Pas vérifié : une
-    défaite imposée après le ch. 2 (C72).
+    barrières confirmées (C67). Logique corrigée (D37) : Robot Guards = cartes 1–2, Défi 41 retiré. Pas vérifié : une défaite
+    imposée après le ch. 2 (C72, issue #49).
+  - #50 fait (2026-12-07) : **D27 relâchée (D38)** : objets de progression dans toutes les régions (C73), sauf
+    l'Académie Royale Redux (C74) et, objectif au ch. 10, l'institut, qui quitte la carte au ch. 10 (C75).
   - #16 : proposition d'options dans [research/options.md](research/options.md), **à valider par l'utilisateur**.
   - #16 fait : options de la v1 = DeathLink, paliers de Défis (#43), dons de l'histoire (D33).
   - #41 fait : **DeathLink codé et essayé en jeu** (D34, C52). Pas de fin de partie dans IE2 (C50) : une défaite

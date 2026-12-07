@@ -6,6 +6,8 @@
     research/.venv/bin/python research/scripts/play.py exit <carte>     # aller à la sortie vers <carte> et la prendre
     research/.venv/bin/python research/scripts/play.py zone <n>         # entrer dans la zone n des scripts de chapitre
     research/.venv/bin/python research/scripts/play.py porte <carte>    # entrer par la porte qui mène à <carte>
+    research/.venv/bin/python research/scripts/play.py carte [japon]    # ouvrir la carte générale (et celle du Japon)
+    research/.venv/bin/python research/scripts/play.py japon <région>   # sur la carte du Japon, aller dans une région
     research/.venv/bin/python research/scripts/play.py npcs                         # personnages de la carte
     research/.venv/bin/python research/scripts/play.py talk <n°>        # parler à un personnage
     research/.venv/bin/python research/scripts/play.py goal [nous eux]  # écrire le score d'un match ou d'un Défi
@@ -108,6 +110,42 @@ def enter_zone(number: int) -> bool:
     return False
 
 
+WORLD_MAP = "globalma"
+JAPAN = {"tokyo": (204, 152), "nara": (122, 170), "hokkaido": (200, 36), "kyoto": (124, 122), "ehime": (76, 162),
+         "osaka": (116, 146), "fukuoka": (28, 154), "okinawa": (56, 54), "fuji": (164, 146)}
+"""Régions sur la carte du Japon (écran du bas), à toucher deux fois."""
+
+
+def world_map(japan: bool = False) -> bool:
+    """Aller à pied dans une sortie vers la carte générale (boîte `0x4021 (10, zone)`), choisir « Map » si le menu
+    « Map / Bus / Back » s'ouvre, puis, avec japan, toucher l'icône de la carte du Japon."""
+    name = state()[0]
+    code, _ = script(name)
+    for box, label in pairwise(code):
+        if not (box.opcode == 0x4020 and label.opcode == 0x4021 and label.args[0] == 10):
+            continue
+        x, y, z, width, _, depth = box.args[1:7]
+        for dx, dz, direction in ((0, depth + 9000, "Up"), (0, -depth - 9000, "Down"), (width + 9000, 0, "Left"),
+                                  (-width - 9000, 0, "Right")):
+            goto(x + dx, z + dz, y)
+            send([f"press {direction} 60", "wait 90"])
+            current, _, scene, _, _ = state()
+            if current == name and scene:
+                send(["touch 205 68 8", "wait 200"])  # menu « Map / Bus / Back »
+                current = state()[0]
+            if current == WORLD_MAP:
+                if japan:
+                    send(["touch 211 180 8", "wait 60", "touch 211 180 8", "wait 150"])
+                return True
+    return False
+
+
+def travel(region: str) -> None:
+    """Sur la carte du Japon : choisir une région (sa carte s'ouvre)."""
+    x, y = JAPAN[region]
+    send([f"touch {x} {y} 8", "wait 60", f"touch {x} {y} 8", "wait 300"])
+
+
 def door(target: str) -> bool:
     """Entrer par la porte qui mène à <target> : se placer de chaque côté de la boîte, marcher vers elle, appuyer sur A."""
     code, texts = script(state()[0])
@@ -195,6 +233,10 @@ def main(argv: list[str]) -> None:
         print("sortie prise" if take_exit(rest[0], int(rest[1]) if len(rest) > 1 else 0) else "sortie non prise")
     elif command == "zone":
         print("zone prise" if enter_zone(int(rest[0])) else "rien")
+    elif command == "carte":
+        print("carte ouverte" if world_map("japon" in rest) else "pas de sortie vers la carte")
+    elif command == "japon":
+        travel(rest[0])
     elif command == "porte":
         print("porte prise" if door(rest[0]) else "porte non prise")
     elif command == "talk":

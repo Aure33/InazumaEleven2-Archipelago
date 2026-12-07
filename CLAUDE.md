@@ -67,11 +67,12 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     françaises. **M2 terminé.** Suivant : M3 (#12, world minimal du chapitre 1).
   - #12 en grande partie fait : world du chapitre 1 (`worlds/inazuma_eleven_2`, données par
     `research/scripts/build_world_data.py`, relié au clone d'Archipelago), 32 coffres + 3 matchs, objectif étape
-    20000 ; tests et 100 seeds verts. **Reste : publier v0.1.0 (attend l'accord de l'utilisateur)**.
+    20000 ; tests et 100 seeds verts. Publié dans la v0.1.0 (D40).
   - #13 en grande partie fait : client (`client.py`, `ram.py`, `rom.py`, `.apie2`), essai réel réussi sur Firestorm et
     Blizzard EN (C36) ; 35 coffres au ch. 1 (C37). Essai réel : `tools/live_test.sh` (serveur, client), session
-    `test_session.luases` ; réglage `inazuma_eleven_2_settings` ajouté au `host.yaml` de Claude. **Reste : publier
-    v0.2.0**.
+    `test_session.luases` ; réglage `inazuma_eleven_2_settings` ajouté au `host.yaml` de Claude. Publié dans la
+    v0.1.0 (D40).
+  - **v0.1.0 publiée le 2026-12-07** : toute l'histoire, une seule version au lieu de v0.1.0 + v0.2.0 (D40).
   - #14 fait (2026-12-07) : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts, dons
     de l'histoire (D36, C55, vus en jeu C59) ; essai réel du client aux ch. 9–10, jusqu'à l'objectif (C78).
   - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de

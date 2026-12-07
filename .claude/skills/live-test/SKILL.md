@@ -43,6 +43,10 @@ Le modèle est IE1 : `tools/live_test.sh`, `tools/friend.py`, `tools/mass_seeds.
 - Lieu envoyé (coffre ouvert), objet reçu (inventaire), objet d'origine repris, rechargement sans doublon, lieux
   ouverts hors ligne renvoyés, objectif.
 - DeathLink : `friend.py` (faux 2e joueur), dans les deux sens, sans écho.
+- Pack PopTracker, **sans souris** (C79) : `poptracker.exe --load-pack ap_inazuma_eleven_2 --pack-variant standard
+  --ap-host localhost:38281 --ap-slot Mark` (PopTracker de Claude, sauvegarder puis remettre
+  `portable-config\PopTracker\PopTracker.json` et `pack-conf.json` : il est prêté à l'utilisateur), capture avec
+  `winshot.ps1 -Process poptracker -Title ""`. Il ouvre l'onglet de la zone envoyée par le client.
 - **Les deux versions** : refaire au moins l'essai de base sur Blizzard, et sur le français une fois les adresses
   connues.
 

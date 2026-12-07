@@ -83,3 +83,8 @@ jobs:
         run: |
           pip install pillow
           python world/tools/build_poptracker.py
+      - name: Check that the pack has the locations and the logic of the world
+        if: steps.world.outputs.exists == 'true' && hashFiles('world/tools/check_poptracker.py') != ''
+        env:
+          ARCHIPELAGO: ${{ github.workspace }}/Archipelago
+        run: python world/tools/check_poptracker.py

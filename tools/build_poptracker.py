@@ -38,6 +38,8 @@ from worlds.inazuma_eleven_2.items import CARD_KEYS, GAME_NAME, ITEM_NAME_TO_ID,
 from worlds.inazuma_eleven_2.location_data import ChestData
 from worlds.inazuma_eleven_2.locations import (
     AFTER_THE_INSTITUTE_DOORS,
+    CHALLENGE_CHAPTER,
+    CHALLENGES,
     CHAPTER_ENDS,
     INSTITUTE_CHAPTER,
     LAST_CHAPTER,
@@ -69,7 +71,7 @@ BOARDS = (("Inazuma Town", ("mr01", "mr02")), ("Raimon", ("mr07",)), ("Other Sch
           ("Institute", ("mr16i",)))
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
 PIN = 18
-STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 152
+STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 204
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -182,12 +184,23 @@ def story_board() -> Image.Image:
             draw.text((x + 18, y + 100), "Completed", font=font(15), fill=WHITE)
         if any(gift.chapter == chapter for gift in STORY_GIFTS.values()):
             draw.text((x + 18, y + 118), "+ gifts", font=font(13), fill=WHITE)
+        if chapter == CHALLENGE_CHAPTER:
+            draw.text((x + 18, y + 148), "Challenges", font=font(15), fill=WHITE)
+            for index, wins in enumerate(CHALLENGES.values()):  # under each pin, the wins it needs
+                spot = challenge_spot(index)
+                draw.text((spot[0], spot[1] + 24), str(wins), font=font(13), fill=WHITE, anchor="mm")
     return image
 
 
 def story_spot(chapter: int, row: int, index: int) -> tuple[int, int]:
     x, y = ((chapter - 1) % STORY_COLUMNS) * STORY_W, ((chapter - 1) // STORY_COLUMNS) * STORY_H
     return x + 130 + index * 36, y + 60 + row * 48
+
+
+def challenge_spot(index: int) -> tuple[int, int]:
+    """The pin of the index-th challenge wins tier, in the chapter 2 card: closer together than the other rows."""
+    x, y = story_spot(CHALLENGE_CHAPTER, 2, 0)
+    return x + index * 29, y
 
 
 def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image.Image:
@@ -199,10 +212,11 @@ def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image
 
 
 def location(name: str, chapter: int, keys: tuple[str, ...], map_name: str, spot: tuple[int, int],
-             goal: int | None = None) -> dict:
-    """`goal`: the first goal chapter that includes the location (its chapter by default)."""
+             goal: int | None = None, visibility: str | None = None) -> dict:
+    """`goal`: the first goal chapter that includes the location (its chapter by default); `visibility`: another
+    visibility rule instead."""
     rule = ",".join([f"chapter:{chapter}"] + [KEYS[key][0] for key in keys])
-    return {"name": name, "access_rules": [rule], "visibility_rules": [f"goalch:{goal or chapter}"],
+    return {"name": name, "access_rules": [rule], "visibility_rules": [visibility or f"goalch:{goal or chapter}"],
             "sections": [{"name": "Item", "item_count": 1}],
             "map_locations": [{"map": map_name, "x": spot[0], "y": spot[1]}]}
 
@@ -252,10 +266,14 @@ def build() -> None:
     for chapter, names in gifts.items():
         for index, name in enumerate(names, start=1):  # after the chapter's completion
             locations.append(location(name, chapter, (), "story", story_spot(chapter, 1, index)))
+    # A challenge wins tier shows when slot_data includes at least that many tiers (none with the goal at chapter 1).
+    for index, name in enumerate(CHALLENGES):
+        locations.append(location(name, CHALLENGE_CHAPTER, (), "story", challenge_spot(index),
+                                  visibility=f"challenges:{index + 1}"))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     expected = {LOCATION_NAME_TO_ID[data.name] for data in included_chests(LAST_CHAPTER)}
-    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS, *STORY_GIFTS)}
+    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS, *STORY_GIFTS, *CHALLENGES)}
     assert set(mapping) == expected, "every location of the world must be in the pack"
 
     for name, (code, colour, label) in KEYS.items():
@@ -273,6 +291,8 @@ def build() -> None:
          "min_quantity": 1, "max_quantity": LAST_CHAPTER, "initial_quantity": 1},
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
          "max_quantity": LAST_CHAPTER, "initial_quantity": LAST_CHAPTER},
+        {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
+         "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},
     ]
@@ -342,6 +362,7 @@ function onClear(slot_data)
         if section then section.AvailableChestCount = section.ChestCount end
     end
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
+    set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("chapter", 1)
     -- Current map and chapter, stored by the client.
     local suffix = Archipelago.TeamNumber .. "_" .. Archipelago.PlayerNumber

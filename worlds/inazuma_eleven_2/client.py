@@ -282,11 +282,11 @@ class InazumaEleven2Client(BizHawkClient):
             outside = "you lose 20% of your points" if points_penalty else "you go back to your last save"
             logger.info(f"DeathLink: you lose the match being played, or else {outside}.")
         at = self.at
-        phase, goals, clock, losses, busy, step = await bizhawk.read(ctx.bizhawk_ctx, [
+        phase, goals, clock, losses, busy, step, half = await bizhawk.read(ctx.bizhawk_ctx, [
             (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM),
             (at.challenge_losses, 4, ram.MAIN_RAM), (at.scene_busy, 4, ram.MAIN_RAM),
-            (at.scene_step, 4, ram.MAIN_RAM)])
-        state = match_state(phase, goals, clock, snapshot.story_step, losses, busy + step)
+            (at.scene_step, 4, ram.MAIN_RAM), (at.match_start_half, 2, ram.MAIN_RAM)])
+        state = match_state(phase, goals, clock, snapshot.story_step, losses, busy + step, half)
         send, action = self.death.in_game(state, points_penalty)
         if send:
             await self.send_death(ctx)

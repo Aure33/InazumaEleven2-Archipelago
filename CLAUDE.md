@@ -72,8 +72,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     Blizzard EN (C36) ; 35 coffres au ch. 1 (C37). Essai réel : `tools/live_test.sh` (serveur, client), session
     `test_session.luases` ; réglage `inazuma_eleven_2_settings` ajouté au `host.yaml` de Claude. **Reste : publier
     v0.2.0**.
-  - #14 presque fait : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts, dons de
-    l'histoire (D36, C55, vus en jeu C59). **Reste : essai du client sur un chapitre tardif.**
+  - #14 fait (2026-12-07) : world de toute l'histoire (D25–D29), option `goal_chapter`, tests et 200 seeds verts, dons
+    de l'histoire (D36, C55, vus en jeu C59) ; essai réel du client aux ch. 9–10, jusqu'à l'objectif (C78).
   - #15 en grande partie fait : pack PopTracker (`tools/build_poptracker.py`, points de
     `research/scripts/minimap.py`, D30), copié dans le PopTracker de Claude. **Reste : l'essayer sur une vraie seed de
     chaque version** (il faut cliquer dans PopTracker).

@@ -19,7 +19,7 @@ ROM lues (SHA-1 vérifiés) : `fire_en` `e4fc850fb5e574d5cce7b33ea333a4851eaea06
 | `data_iz/logic/games.dat` | fiches de 48 octets ; u16 n° 0 = équipe adverse |
 | `data_iz/logic/<langue>/team.pkh/.pkb` | `.pkh` : u32 n° d'équipe dès `0x30` ; `.pkb` : fiches de 320 octets, nom sur 32 octets |
 | `data_iz/logic/<langue>/command.dat` / `.STR` | fiches de 28 octets, u16 à l'octet 20 = case du nom dans `command.STR` (cases de 32 octets) |
-| `data_iz/logic/<langue>/JinmyakuData.dat` | réseau : nœuds terminés par u16 sorte (0 recrue, 2 fin de chapitre), u16 n°, u16 longueur, titre ; puis consignes u8 n°, u8 longueur, texte |
+| `data_iz/logic/<langue>/JinmyakuData.dat` | réseau : cases (joueurs et jalons), liens et consignes (format dans `read_network`, C88) |
 | scripts `2504xxxx` (arrivée sur une carte) | `0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel affiché sur la mini-carte |
 | `data_iz/logic/<langue>/gmapbase_01–10.dat` | 128 noms japonais (cp932) de 18 octets, n° = case ; `_01` = régions 1–9, `_02` … `_10` = zones de chaque région (n° 13 … 110) |
 | `eve25010100` (carte générale) | un cas `0x600D (2, zone)` par zone, carte d'arrivée = texte de `0x4019`, choisie selon l'étape de l'histoire (variable 65541) |
@@ -1591,7 +1591,7 @@ Source : `games.dat`, noms dans `team.pkb`. 374 fiches : 15 histoire, match prin
 
 ## Réseau (`JinmyakuData.dat`)
 
-44 recrues et 9 fins de chapitre ; 62 consignes.
+203 cases, 213 liens ; jalons : 44 recrues et 9 fins de chapitre ; 62 consignes.
 
 | Sorte | N° | Titre (EN) | Titre (FR) |
 |---|---|---|---|
@@ -1715,6 +1715,206 @@ Consignes :
 | 180 | Complete chapter 8! | Terminez le chapitre 8! |
 | 190 | Complete chapter 9! | Terminez le chapitre 9! |
 | 200 | ??? | ??? |
+
+### Recrues du réseau
+
+« carte » : case à recruter par la carte du réseau (contre des points d'amitié) ; « recherche » : jalon « X joined », le joueur vient par la recherche du vidéophone (C91). Fiche = n° du bit « a rejoint » (`ram_map.md`). Chapitre = celui de la carte (C25), **hypothèse**.
+
+| Case | Joueur | N° | Fiche | Voie | Coût | Condition | Carte | Lieu | Chapitre | Voisines |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Cory Andish | 714 | 647 | carte | 25 |  | `mr02b07` | Inazuma Station | 1 | 2, 7, 8 |
+| 2 | Sean Lavender | 353 | 286 | carte | 35 |  | `mr02b05` | Mark's Street | 1 | 1, 3 |
+| 3 | Leon Morcey | 2756 | 1889 | carte | 45 |  | `mr09b01` | Deer Park | 2 | 2, 4 |
+| 4 | Moses Pumper | 633 | 566 | carte | 90 |  | `mr09b01` | Deer Park | 2 | 3 |
+| 5 | Jim Reed | 503 | 436 | carte | 90 |  | `mr02b09` | Shopping Arcade | 1 | 6 |
+| 6 | Jimmy Mach | 301 | 234 | recherche | 80 | avoir affronté : The Nakata Allstars / The Snow Jokes / NNW-Z05 | `mr10b01` | Alpine - School | 3 | 5, 10, 26 |
+| 7 | Eugene Conwell | 2517 | 1650 | carte | 90 |  | `mr09b03` | Nara - East | 2 | 0, 1, 15 |
+| 9 | Francis Paine | 398 | 331 | carte | 55 |  | `mr02b05` | Mark's Street | 1 | 8, 11, 14 |
+| 10 | Hans Randall | 209 | 172 | recherche | 40 | niveau d'équipe ≥ 30 | `mr02b05` | Mark's Street | 1 | 6, 22, 30 |
+| 11 | George Barros | 2539 | 1672 | carte | 55 |  | `mr09b03` | Nara - East | 2 | 9, 17 |
+| 12 | Ollie Tuckney | 2543 | 1676 | carte | 35 |  | `mr09b03` | Nara - East | 2 | 13, 15 |
+| 13 | Peter Malus | 440 | 373 | carte | 35 |  | `mr02b05` | Mark's Street | 1 | 8, 12, 19 |
+| 14 | Beau Hammock | 2564 | 1697 | carte | 55 |  | `mr09b03` | Nara - East | 2 | 9, 16 |
+| 15 | Farris Stickman | 2650 | 1783 | carte | 25 |  | `mr02b08` | Shopping Area | 1 | 7, 12, 18 |
+| 16 | Ryan Ferry | 1009 | 942 | recherche | 40 | avoir affronté : The Scrappers | `mr02b04` | River Bank | 1 | 14, 20 |
+| 18 | Burt Wolf | 51 | 46 | recherche | 48 | niveau d'équipe ≥ 40 | `mr09b04` | Nara - West | 2 | 15, 19, 68 |
+| 19 | Dreama Bartle | 2827 | 1960 | carte | 55 | Get more Air players. (3) | `mr09b01` | Deer Park | 2 | 13, 18, 20, 72 |
+| 20 | Georgio Plumber | 2502 | 1635 | carte | 65 |  | `mr09b03` | Nara - East | 2 | 16, 19, 21 |
+| 21 | Horace Coop | 525 | 458 | carte | 65 |  | `mr10b04` | Snowy Street - West | 3 | 20, 70 |
+| 22 | Rupert Spiers | 309 | 242 | carte | 90 |  | `mr10b05` | Northern Ridge | 3 | 10, 17, 42 |
+| 23 | George Winters | 305 | 238 | carte | 390 | Raise your team level. (60) | `mr16b22` | Forest Maze | après la fin | 24 |
+| 24 | Mary Antoine | 2912 | 2045 | carte | 300 | Get more Wood players. (10) | `mr11b05` | Kyoto - West Street | 4 | 23, 25, 27 |
+| 25 | Dany Destiny | 2902 | 2035 | carte | 300 |  | `mr14b02` | Downtown Fukuoka | 7 | 24, 47 |
+| 26 | August Dyers | 2747 | 1880 | recherche | 50 | avoir affronté : The Red Noses | `mr09b01` | Deer Park | 2 | 6, 31 |
+| 27 | Xene | 2151 | 1406 | recherche | 70 | niveau d'équipe ≥ 60 | `mr14b01` | Fauxshore | 7 | 24, 28 |
+| 28 | Stu Hoofer | 2581 | 1714 | carte | 170 |  | `mr11b05` | Kyoto - West Street | 4 | 27, 29 |
+| 29 | Virgil Amber | 2873 | 2006 | carte | 160 |  | `mr09b01` | Deer Park | 2 | 28, 50 |
+| 30 | Paul Rush | 1083 | 1016 | carte | 90 |  | `mr10b01` | Alpine - School | 3 | 10, 36 |
+| 31 | Dotty Hickman | 2861 | 1994 | carte | 90 |  | `mr09b03` | Nara - East | 2 | 26, 32 |
+| 32 | Mark Smudge | 2535 | 1668 | recherche | 80 | avoir affronté : The Northern Souls / NNW-Z05 | `mr10b01` | Alpine - School | 3 | 31, 33 |
+| 33 | Lynne Mandel | 2754 | 1887 | carte | 120 | Get more Wood players. (4) | `mr09b01` | Deer Park | 2 | 32, 35, 54 |
+| 34 | Max Hurt | 1053 | 986 | carte | 140 |  | `mr10b05` | Northern Ridge | 3 | 35, 37 |
+| 35 | Todd Tempole | 1036 | 969 | carte | 100 |  | `mr10b05` | Northern Ridge | 3 | 33, 34 |
+| 36 | Elegance Stuckon | 2642 | 1775 | recherche | 50 | avoir affronté : The Rain Dears | `mr09b01` | Deer Park | 2 | 30, 37, 40 |
+| 37 | Penfold Pulper | 530 | 463 | recherche | 100 | avoir affronté : The Bad Habits / Advanced Occult / NNW-Z07 | `mr11b05` | Kyoto - West Street | 4 | 34, 36, 38 |
+| 38 | Flora Summars | 2615 | 1748 | carte | 170 | Get more Fire players. (4) | `mr09b03` | Nara - East | 2 | 37, 62 |
+| 39 | Percy Stent | 348 | 281 | carte | 110 |  | `mr02b07` | Inazuma Station | 1 | 40 |
+| 40 | Innes Caving | 548 | 481 | carte | 90 |  | `mr02b04` | River Bank | 1 | 36, 39 |
+| 41 | Ace Server | 354 | 287 | carte | 160 |  | `mr11b02` | Cloister | 4 | 44, 45 |
+| 43 | Beau Fort | 601 | 534 | carte | 130 |  | `mr11b05` | Kyoto - West Street | 4 | 42, 44, 94 |
+| 44 | Guy Kogan | 2718 | 1851 | carte | 130 |  | `mr09b03` | Nara - East | 2 | 41, 43 |
+| 46 | Alfie Fine | 330 | 263 | carte | 210 |  | `mr12b04` | Ehime - East Street | 5 | 45 |
+| 47 | Teal Redsky | 2869 | 2002 | carte | 310 |  | `mr09b01` | Deer Park | 2 | 25, 48 |
+| 48 | Edward Baron | 2913 | 2046 | carte | 320 | Raise your team level. (45) | `mr11b05` | Kyoto - West Street | 4 | 47, 49 |
+| 49 | Jon Izumo | 2836 | 1969 | carte | 340 | Raise your team level. (47) | `mr09b01` | Deer Park | 2 | 48 |
+| 50 | Fern Mycota | 2604 | 1737 | carte | 150 |  | `mr10b04` | Snowy Street - West | 3 | 29, 51, 54 |
+| 51 | Ralph Vance | 2569 | 1702 | recherche | 160 | avoir affronté : The Hoolig Hens | `mr14b02` | Downtown Fukuoka | 7 | 50, 52, 58 |
+| 52 | Esther Egerer | 2574 | 1707 | carte | 230 |  | `mr12b04` | Ehime - East Street | 5 | 51, 56 |
+| 53 | Irving Gusher | 2778 | 1911 | carte | 270 | Get more Wood players. (7) | `mr11b02` | Cloister | 4 | 61 |
+| 54 | Tailor Wilden | 2892 | 2025 | recherche | 120 | avoir affronté : The Sailor Souls | `mr12b04` | Ehime - East Street | 5 | 33, 50 |
+| 55 | Den Hidden | 306 | 239 | carte | 250 |  | `mr02b11` | Entertainment Alley | 1 | 56 |
+| 56 | Jay Asher | 2758 | 1891 | carte | 240 |  | `mr11b05` | Kyoto - West Street | 4 | 52, 55, 60 |
+| 57 | Braden Bakewell | 1017 | 950 | carte | 170 |  | `mr02b04` | River Bank | 1 | 62 |
+| 58 | Orville Newman | 148 | 123 | recherche | 48 | niveau d'équipe ≥ 40 | `mr14b03` | Old Park | 7 | 51, 59, 63 |
+| 59 | Skip Docker | 2572 | 1705 | carte | 250 |  | `mr02b04` | River Bank | 1 | 58, 60 |
+| 60 | Steve Squander | 2687 | 1820 | recherche | 180 | avoir affronté : The Rip Curlers / The Goal Sharks | `mr15b01` | Mary Times | 8 | 56, 59, 61 |
+| 61 | Archy Seago | 2752 | 1885 | carte | 250 |  | `mr10b04` | Snowy Street - West | 3 | 53, 60 |
+| 62 | Chloe Glazier | 2559 | 1692 | recherche | 120 | avoir affronté : The Mermaids / Cutesy B | `mr12b04` | Ehime - East Street | 5 | 38, 57, 119 |
+| 63 | Pat Lubow | 2812 | 1945 | carte | 220 |  | `mr15b03` | Okinawa | 8 | 58, 64, 122 |
+| 64 | Conrad Jacket | 2782 | 1915 | carte | 250 |  | `mr10b05` | Northern Ridge | 3 | 63 |
+| 65 | Justin Cush | 2797 | 1930 | carte | 290 | Get more Fire players. (6) | `mr11b05` | Kyoto - West Street | 4 | 67 |
+| 66 | Ben Danna | 2750 | 1883 | carte | 250 |  | `mr14b02` | Downtown Fukuoka | 7 | 67, 115 |
+| 67 | Dora Delight | 2408 | 1571 | recherche | 40 | niveau d'équipe ≥ 30 | `mr15i02` | G-Mart | 8 | 65, 66, 129 |
+| 68 | Ryder Wheeling | 809 | 742 | carte | 45 |  | `mr10b04` | Snowy Street - West | 3 | 18, 73 |
+| 69 | Max Bright | 700 | 633 | carte | 150 |  | `mr10b04` | Snowy Street - West | 3 | 70 |
+| 70 | Harry Caine | 328 | 261 | recherche | 80 | avoir affronté : The Snow Jokes / NNW-Z05 | `mr10b01` | Alpine - School | 3 | 21, 69, 71 |
+| 71 | Bill Mumm | 680 | 613 | carte | 130 |  | `mr11b05` | Kyoto - West Street | 4 | 70, 88 |
+| 72 | Chase Spoor | 2538 | 1671 | recherche | 80 | avoir affronté : The Ski Masks / Masked Men A | `mr10b04` | Snowy Street - West | 3 | 19, 74, 77 |
+| 73 | Jasmin Trier | 2867 | 2000 | recherche | 100 | avoir affronté : The Kyoto Pokes / Cutesy B | `mr11b02` | Cloister | 4 | 68, 76 |
+| 74 | Jess Winkles | 2739 | 1872 | carte | 65 |  | `mr09b03` | Nara - East | 2 | 72, 75 |
+| 75 | Ness Lockley | 526 | 459 | carte | 100 |  | `mr02b05` | Mark's Street | 1 | 74 |
+| 76 | Farrah Fairway | 2738 | 1871 | carte | 100 |  | `mr11b05` | Kyoto - West Street | 4 | 73, 77 |
+| 77 | Dom Edarry | 2757 | 1890 | recherche | 100 | avoir affronté : The Friar Ballers | `mr11b05` | Kyoto - West Street | 4 | 72, 76, 78, 81 |
+| 78 | Jay Pan | 930 | 863 | recherche | 140 | avoir affronté : The Deep Sea Divers / Team Inazuma A | `mr13b03` | Naniwa Land Ride | 6 | 77, 79, 82 |
+| 79 | Marc O'Lepsy | 946 | 879 | carte | 180 |  | `mr12b04` | Ehime - East Street | 5 | 78, 83 |
+| 80 | Sandy Beecher | 797 | 730 | carte | 120 |  | `mr02b04` | River Bank | 1 | 81, 84 |
+| 81 | James Hearson | 2683 | 1816 | carte | 110 |  | `mr10b04` | Snowy Street - West | 3 | 77, 80 |
+| 82 | Nick Turine | 945 | 878 | carte | 190 |  | `mr02b05` | Mark's Street | 1 | 78 |
+| 83 | Elinor Maven | 2844 | 1977 | carte | 220 | Get more Earth players. (5) | `mr09b03` | Nara - East | 2 | 79, 87 |
+| 84 | Phil Wingate | 126 | 105 | recherche | 48 | niveau d'équipe ≥ 40 | `mr11b04` | Kyoto - East Street | 4 | 80, 85 |
+| 85 | Gabriel Shekinah | 894 | 827 | carte | 170 |  | `mr12b04` | Ehime - East Street | 5 | 84, 86 |
+| 86 | Heath Cover | 722 | 655 | carte | 180 |  | `mr13b04` | Osaka | 6 | 85, 87 |
+| 87 | Vinny O'Gaines | 387 | 320 | recherche | 160 | avoir affronté : The Penalty Foxes | `mr14b02` | Downtown Fukuoka | 7 | 83, 86, 93, 142 |
+| 88 | Ashley Dale | 686 | 619 | carte | 140 |  | `mr11b05` | Kyoto - West Street | 4 | 71, 94 |
+| 89 | Chris Country | 2634 | 1767 | carte | 340 |  | `mr12b04` | Ehime - East Street | 5 | 90, 91 |
+| 90 | Ken Ironwall | 2301 | 1481 | recherche | 58 | niveau d'équipe ≥ 50 | `mr09b02` | Deer Park - Statue | 2 | 89, 149 |
+| 91 | Ted Autumn | 2851 | 1984 | carte | 390 | Raise your team level. (60) | `mr16b28` | Forest Maze | après la fin | 89 |
+| 92 | Vince Bull | 567 | 500 | recherche | 180 | avoir affronté : The Mexican Waves | `mr15b01` | Mary Times | 8 | 93, 98 |
+| 93 | Janus | 2110 | 1382 | recherche | 70 | niveau d'équipe ≥ 60 | `mr10b01` | Alpine - School | 3 | 87, 92, 161 |
+| 94 | Nancy Polearm | 2578 | 1711 | recherche | 120 | avoir affronté : Ehime Zing / Cutesy B / NNW-Z09 | `mr12b04` | Ehime - East Street | 5 | 43, 88, 95 |
+| 95 | Percy Verence | 1090 | 1023 | carte | 190 |  | `mr11b02` | Cloister | 4 | 94, 97 |
+| 96 | Paddy Prunus | 448 | 381 | carte | 170 |  | `mr12b04` | Ehime - East Street | 5 | 45, 105 |
+| 97 | Clark Roach | 610 | 543 | carte | 150 |  | `mr12b04` | Ehime - East Street | 5 | 95 |
+| 98 | Thomas Worth | 2588 | 1721 | carte | 240 |  | `mr13b03` | Naniwa Land Ride | 6 | 92, 99 |
+| 99 | Vick Pointer | 2571 | 1704 | carte | 250 |  | `mr14b02` | Downtown Fukuoka | 7 | 98, 100 |
+| 100 | Arvin Inkwell | 2825 | 1958 | carte | 270 | Raise your team level. (30) | `mr12b03` | Ehime - West Street | 5 | 99 |
+| 101 | Sable Tatter | 2625 | 1758 | carte | 340 | Raise your team level. (37) | `mr10b04` | Snowy Street - West | 3 | 102 |
+| 102 | Sue Sparrow | 2368 | 1539 | recherche | 48 | niveau d'équipe ≥ 40 | `mr12i02` | G-Mart | 5 | 101, 103 |
+| 103 | Sol Crater | 344 | 277 | carte | 180 |  | `mr13b02` | Naniwa Land Plaza | 6 | 102, 104, 109 |
+| 105 | Ollie Seeker | 1072 | 1005 | carte | 170 |  | `mr11b05` | Kyoto - West Street | 4 | 96, 104 |
+| 107 | Mark Izushy | 2697 | 1830 | carte | 270 |  | `mr16b18` | Road To Lab | 9 | 106 |
+| 108 | Chance Cerulean | 2871 | 2004 | carte | 230 | Raise your team level. (24) | `mr09b01` | Deer Park | 2 | 113, 136 |
+| 109 | Rick Hatter | 460 | 393 | carte | 210 |  | `mr13b04` | Osaka | 6 | 103, 165 |
+| 110 | Mac Robat | 2674 | 1807 | recherche | 120 | avoir affronté : The Quay Players | `mr12b04` | Ehime - East Street | 5 | 104, 114 |
+| 111 | Lana Service | 2599 | 1732 | carte | 290 |  | `mr14b02` | Downtown Fukuoka | 7 | 164 |
+| 112 | Scamp Shrimplin | 640 | 573 | carte | 260 |  | `mr15b03` | Okinawa | 8 | 106, 163 |
+| 113 | Hank O'Buff | 697 | 630 | carte | 160 |  | `mr12b04` | Ehime - East Street | 5 | 108, 127 |
+| 114 | Shylock Watson | 451 | 384 | carte | 210 |  | `mr12b04` | Ehime - East Street | 5 | 110, 167 |
+| 115 | Coe Dachy | 2582 | 1715 | carte | 290 |  | `mr16b17` | Road To Lab | 9 | 66, 118 |
+| 116 | Isabell Mish | 2887 | 2020 | carte | 290 |  | `mr13b03` | Naniwa Land Ride | 6 | 121 |
+| 117 | Creed Wrighter | 870 | 803 | carte | 230 |  | `mr13b02` | Naniwa Land Plaza | 6 | 136, 139 |
+| 118 | Bobbie Tomey | 2883 | 2016 | carte | 280 |  | `mr10b01` | Alpine - School | 3 | 115 |
+| 119 | Reed Harpen | 2560 | 1693 | carte | 180 |  | `mr11b05` | Kyoto - West Street | 4 | 62, 123 |
+| 120 | Christian Dear | 321 | 254 | carte | 300 |  | `mr14b02` | Downtown Fukuoka | 7 | 121 |
+| 121 | Jasmine Veile | 2733 | 1866 | carte | 290 |  | `mr13b02` | Naniwa Land Plaza | 6 | 116, 120, 126 |
+| 122 | Amy Peach | 2872 | 2005 | carte | 230 |  | `mr09b01` | Deer Park | 2 | 63, 124 |
+| 123 | Pay Chance | 484 | 417 | carte | 190 |  | `mr02b09` | Shopping Arcade | 1 | 119, 127 |
+| 124 | Terry Pinn | 2796 | 1929 | carte | 250 |  | `mr11b05` | Kyoto - West Street | 4 | 122, 125 |
+| 125 | Will Stonehead | 783 | 716 | recherche | 200 | avoir affronté : The Hatchet Men | `mr16b07` | Road To Lab | 9 | 124, 126 |
+| 126 | Hide King | 2855 | 1988 | carte | 280 |  | `mr14b02` | Downtown Fukuoka | 7 | 121, 125 |
+| 127 | Bill Dozer | 835 | 768 | recherche | 40 | avoir affronté : The Playmakers | `mr02b04` | River Bank | 1 | 113, 123 |
+| 128 | Hank Cranker | 2592 | 1725 | carte | 230 |  | `mr13b03` | Naniwa Land Ride | 6 | 129, 133 |
+| 129 | Tigh Gerwhite | 2793 | 1926 | carte | 260 |  | `mr11b05` | Kyoto - West Street | 4 | 67, 128 |
+| 130 | Hellen Hearth | 2443 | 1593 | recherche | 58 | niveau d'équipe ≥ 50 | `mr13b01` | Entrance | 6 | 131, 136 |
+| 131 | Marilyn Henshaw | 2741 | 1874 | carte | 220 |  | `mr15b01` | Mary Times | 8 | 130, 133 |
+| 132 | Cam Broadsheet | 734 | 667 | carte | 260 |  | `mr13b04` | Osaka | 6 | 138 |
+| 133 | Dave Lung | 2868 | 2001 | carte | 230 |  | `mr12b04` | Ehime - East Street | 5 | 128, 131 |
+| 134 | Becca Pilgreen | 2700 | 1833 | carte | 250 |  | `mr14b02` | Downtown Fukuoka | 7 | 137 |
+| 135 | Verne Spring | 2897 | 2030 | carte | 390 | Raise your team level. (60) | `mr16b32` | Forest Maze | après la fin | 183 |
+| 136 | Jesse Spiller | 2584 | 1717 | recherche | 180 | avoir affronté : The Rip Curlers / The Goal Sharks | `mr15b01` | Mary Times | 8 | 108, 117, 130, 137 |
+| 137 | Sabrina Carow | 2925 | 2058 | carte | 240 |  | `mr09b01` | Deer Park | 2 | 134, 136, 138 |
+| 138 | Serena Besse | 2847 | 1980 | carte | 240 |  | `mr15b03` | Okinawa | 8 | 132, 137 |
+| 139 | Shirley Stevens | 2304 | 1484 | recherche | 48 | niveau d'équipe ≥ 40 | `mr09b01` | Deer Park | 2 | 117, 182 |
+| 140 | Thomas Ediston | 1001 | 934 | carte | 250 |  | `mr13b05` | Shopping Area | 6 | 141 |
+| 141 | Glenn Broth | 2730 | 1863 | carte | 240 |  | `mr12b04` | Ehime - East Street | 5 | 140, 157 |
+| 142 | Fred Ferrell | 675 | 608 | carte | 230 |  | `mr13b02` | Naniwa Land Plaza | 6 | 87, 143 |
+| 143 | Richard Trogg | 2799 | 1932 | carte | 240 | Get more Air players. (6) | `mr11b05` | Kyoto - West Street | 4 | 142, 149 |
+| 144 | Clef Bassett | 2565 | 1698 | recherche | 120 | avoir affronté : Ehime Zing / NNW-Z09 | `mr12b04` | Ehime - East Street | 5 | 145, 146 |
+| 145 | Sandra Mudd | 2631 | 1764 | carte | 250 |  | `mr14b02` | Downtown Fukuoka | 7 | 144, 148 |
+| 146 | Rory Boomer | 315 | 248 | carte | 260 | Raise your team level. (33) | `mr14b02` | Downtown Fukuoka | 7 | 144, 156 |
+| 147 | Cerise Crane | 2794 | 1927 | carte | 270 | Get more Earth players. (7) | `mr11b05` | Kyoto - West Street | 4 | 152 |
+| 148 | Curtis Rebell | 2725 | 1858 | recherche | 160 | avoir affronté : The Hoolig Hens | `mr14b02` | Downtown Fukuoka | 7 | 145, 149 |
+| 149 | Shaun Staid | 977 | 910 | carte | 240 |  | `mr12b03` | Ehime - West Street | 5 | 90, 143, 148 |
+| 150 | Tyke Wando | 2350 | 1524 | recherche | 58 | niveau d'équipe ≥ 50 | `mr11b02` | Cloister | 4 | 151, 153 |
+| 151 | Ant Hophila | 592 | 525 | carte | 230 |  | `mr12b04` | Ehime - East Street | 5 | 150, 155, 161 |
+| 152 | Haden Safe | 2838 | 1971 | carte | 250 |  | `mr12b03` | Ehime - West Street | 5 | 147, 153 |
+| 153 | Lisle Plotter | 2839 | 1972 | carte | 250 |  | `mr15b01` | Mary Times | 8 | 150, 152 |
+| 154 | Skip Vinall | 2545 | 1678 | carte | 270 | Get more Air players. (8) | `mr13b03` | Naniwa Land Ride | 6 | 157, 158 |
+| 155 | Drancis Fake | 2382 | 1549 | recherche | 48 | niveau d'équipe ≥ 40 | `mr14b03` | Old Park | 7 | 151, 162 |
+| 156 | Billy Nomates | 327 | 260 | carte | 250 |  | `mr02b05` | Mark's Street | 1 | 146, 157 |
+| 157 | Claire Hostess | 2815 | 1948 | carte | 250 |  | `mr15b03` | Okinawa | 8 | 141, 154, 156 |
+| 158 | Jonny Strutt | 802 | 735 | recherche | 40 | avoir affronté : The Sweepers | `mr02b04` | River Bank | 1 | 154, 160 |
+| 159 | Chops Denton | 1087 | 1020 | carte | 360 | Raise your team level. (45) | `mr13b03` | Naniwa Land Ride | 6 | 160 |
+| 160 | Kurt Sermons | 2722 | 1855 | carte | 290 | Raise your team level. (35) | `mr14b02` | Downtown Fukuoka | 7 | 158, 159 |
+| 161 | Sam O'Reilly | 589 | 522 | carte | 230 |  | `mr13b02` | Naniwa Land Plaza | 6 | 93, 151 |
+| 162 | Charlie Krelborn | 983 | 916 | carte | 270 |  | `mr13b05` | Shopping Area | 6 | 155, 178 |
+| 163 | Harpo Kendrick | 2890 | 2023 | carte | 250 |  | `mr14b01` | Fauxshore | 7 | 112, 164, 168 |
+| 165 | Oscar Petty | 553 | 486 | carte | 190 |  | `mr13b02` | Naniwa Land Plaza | 6 | 109, 166 |
+| 167 | Nick Swagg | 576 | 509 | carte | 270 | Raise your team level. (35) | `mr13b02` | Naniwa Land Plaza | 6 | 114, 171 |
+| 169 | Tim Opener | 2854 | 1987 | carte | 250 |  | `mr14b02` | Downtown Fukuoka | 7 | 168, 170 |
+| 170 | Fox Copier | 648 | 581 | carte | 270 |  | `mr15b03` | Okinawa | 8 | 169 |
+| 171 | Rod Sweeper | 2550 | 1683 | recherche | 200 | avoir affronté : The Firs Eleven / NNW-Z18 | `mr16b17` | Road To Lab | 9 | 167, 177, 189 |
+| 172 | Harry Keenan | 2672 | 1805 | carte | 220 |  | `mr14b01` | Fauxshore | 7 | 168, 173 |
+| 173 | Vince Tinct | 2698 | 1831 | carte | 240 |  | `mr14b01` | Fauxshore | 7 | 172, 174 |
+| 174 | Harriet Reaching | 2608 | 1741 | carte | 210 |  | `mr14b01` | Fauxshore | 7 | 173, 175 |
+| 175 | Lyle O'Day | 820 | 753 | carte | 190 |  | `mr13b04` | Osaka | 6 | 166, 174 |
+| 176 | Alan Sumner | 2765 | 1898 | carte | 390 | Raise your team level. (60) | `mr16b24` | Forest Maze | après la fin | 181 |
+| 177 | Andy Sided | 841 | 774 | carte | 250 |  | `mr13b04` | Osaka | 6 | 171, 196 |
+| 178 | Bob Beelzy | 2926 | 2059 | carte | 290 | Raise your team level. (30) | `mr09b01` | Deer Park | 2 | 162, 180 |
+| 179 | Horace Shlock | 2744 | 1877 | carte | 270 |  | `mr10b04` | Snowy Street - West | 3 | 181, 199 |
+| 180 | Sofia Brashier | 2771 | 1904 | carte | 290 | Get more Earth players. (9) | `mr12b04` | Ehime - East Street | 5 | 178, 181 |
+| 181 | Mark Sudor | 310 | 243 | recherche | 200 | avoir affronté : The Hatchet Men | `mr16b06` | Road To Lab | 9 | 176, 179, 180 |
+| 182 | Bruce Barkley | 2662 | 1795 | carte | 310 | Get more Fire players. (8) | `mr12b04` | Ehime - East Street | 5 | 139, 183 |
+| 183 | Finn Geld | 2916 | 2049 | carte | 330 | Raise your team level. (40) | `mr12b04` | Ehime - East Street | 5 | 135, 182, 191 |
+| 184 | Roman Blac | 2637 | 1770 | carte | 250 |  | `mr15b01` | Mary Times | 8 | 185, 187, 190 |
+| 185 | Daisy Fields | 2441 | 1591 | recherche | 58 | niveau d'équipe ≥ 50 | `mr13b05` | Shopping Area | 6 | 184, 186, 188 |
+| 186 | Wilma Morgan | 2813 | 1946 | carte | 260 |  | `mr15b01` | Mary Times | 8 | 185 |
+| 187 | Carys Chaparon | 2814 | 1947 | carte | 270 |  | `mr15b03` | Okinawa | 8 | 184, 189 |
+| 188 | Olivia Twist | 2676 | 1809 | carte | 290 |  | `mr16b18` | Road To Lab | 9 | 185 |
+| 189 | Charlie Boardfield | 61 | 52 | recherche | 48 | niveau d'équipe ≥ 40 | `mr09b03` | Nara - East | 2 | 171, 187, 190, 192 |
+| 190 | Odessa Ryder | 2646 | 1779 | carte | 250 |  | `mr15b01` | Mary Times | 8 | 184, 189, 194 |
+| 191 | Trixy Wonder | 2766 | 1899 | carte | 320 |  | `mr10b01` | Alpine - School | 3 | 183, 195 |
+| 192 | Byron Love | 190 | 157 | recherche | 70 | niveau d'équipe ≥ 60 | `mr02b02` | Tower | 3 | 189, 193, 196 |
+| 193 | Ann Taisie | 2602 | 1735 | carte | 290 |  | `mr09b03` | Nara - East | 2 | 192 |
+| 194 | Owen Greenfield | 982 | 915 | carte | 250 |  | `mr13b05` | Shopping Area | 6 | 190, 201 |
+| 195 | Tom Skipper | 2929 | 2062 | carte | 350 | Raise your team level. (50) | `mr15b01` | Mary Times | 8 | 191 |
+| 196 | Truman Verdy | 2870 | 2003 | carte | 250 | Raise your team level. (29) | `mr09b01` | Deer Park | 2 | 177, 192, 200 |
+| 197 | Florian Fauna | 2547 | 1680 | carte | 270 |  | `mr14b01` | Fauxshore | 7 | 200 |
+| 198 | Sim Cebus | 2893 | 2026 | carte | 350 | Raise your team level. (50) | `mr15b01` | Mary Times | 8 | 202 |
+| 199 | Shona Shopbell | 2678 | 1811 | carte | 280 |  | `mr02b08` | Shopping Area | 1 | 179 |
+| 200 | Betty Backer | 2587 | 1720 | carte | 260 |  | `mr14b01` | Fauxshore | 7 | 196, 197, 201 |
+| 201 | Marvin Murdock | 169 | 140 | recherche | 58 | niveau d'équipe ≥ 50 | `mr09b01` | Deer Park | 2 | 194, 200, 202 |
+| 202 | Verity Soliz | 2595 | 1728 | carte | 270 |  | `mr13b03` | Naniwa Land Ride | 6 | 198, 201 |
 
 ## Objets dans les scripts d'événements
 

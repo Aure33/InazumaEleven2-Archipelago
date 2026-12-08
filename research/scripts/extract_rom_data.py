@@ -289,51 +289,77 @@ def read_command_names(data: bytes, text: bytes) -> dict[int, str]:
     return names
 
 
-_TEXT = re.compile(rb"[\x20-\x7e\xb1-\xcf]{4,}")
+NETWORK_NODE = struct.Struct("<BBHHHHHH")
+PLAYER_SIZE = 96
+RECRUIT_SCRIPT = 23_000_000  # eve23000000 + n° de joueur : sa rencontre et son recrutement (C89)
 
 
-def read_network(data: bytes) -> tuple[list[tuple[int, int, str]], list[tuple[int, str]]]:
-    """Réseau (`JinmyakuData.dat`) : titres (sorte, n°, texte) et consignes (n°, texte).
+@dataclass(frozen=True)
+class NetworkNode:
+    """Une case de la carte du réseau (C88). `player` : le joueur à recruter, ou celui du jalon « X joined »."""
 
-    Un titre = u16 sorte (0 recrue, 2 fin de chapitre), u16 n°, u16 longueur, texte ; il termine un nœud de la carte
-    du réseau (positions et liens avant, pas encore décodés). Les consignes, en fin de fichier, sont des
-    enregistrements u8 n°, u8 longueur, texte (IE1 : même forme).
+    index: int
+    page: int
+    objective: int
+    cost: int
+    player: int
+    value: int
+    kind: int | None = None  # None = joueur à recruter par la carte ; 0 = jalon « X joined » ; 2 = fin de chapitre
+    title: str = ""
+
+
+def read_network(data: bytes) -> tuple[list[NetworkNode], list[tuple[int, int]], list[tuple[int, str]]]:
+    """Réseau (`JinmyakuData.dat`) : cases, liens entre cases et consignes (n°, texte) (C88).
+
+    u16 nombre de cases ; chaque case : u8 page, u8 consigne, u16 ?, u16 coût, u16 x, u16 y, u16 joueur, u16 valeur.
+    Un jalon (joueur = 0) a son n° à la place de la valeur, puis u16 sorte, u16 n°, u16 longueur, titre. Ensuite
+    u16 nombre de liens, des paires u8, u8 nombre de consignes, puis u8 n°, u8 longueur, texte.
     """
-    titles = []
-    end = len(data)
-    i = 6
-    while i < len(data) - 2:
-        length = struct.unpack_from("<H", data, i)[0]
-        body = data[i + 2:i + 2 + length]
-        if 8 <= length <= 80 and _TEXT.fullmatch(body.rstrip(b"\0")) and len(body.rstrip(b"\0")) >= length - 1:
-            kind, number = struct.unpack_from("<HH", data, i - 4)
-            if kind in (0, 2):
-                titles.append((kind, number, decode(body)))
-                i += 2 + length
-                continue
-        if data[i:i + 1] and _objectives_at(data, i):
-            end = i
-            break
-        i += 1
+    nodes = []
+    pos = 2
+    for index in range(struct.unpack_from("<H", data)[0]):
+        page, objective, _, cost, _, _, player, value = NETWORK_NODE.unpack_from(data, pos)
+        pos += NETWORK_NODE.size
+        if player:
+            nodes.append(NetworkNode(index, page, objective, cost, player, value))
+            continue
+        kind, number, length = struct.unpack_from("<HHH", data, pos)
+        title = decode(data[pos + 6:pos + 6 + length])
+        pos += 6 + length
+        nodes.append(NetworkNode(index, page, objective, cost, number if kind == 0 else 0, number, kind, title))
+    count = struct.unpack_from("<H", data, pos)[0]
+    pos += 2
+    links = [(data[pos + 2 * k], data[pos + 2 * k + 1]) for k in range(count)]
+    pos += 2 * count
+    total = data[pos]
+    pos += 1
     objectives = []
-    i = end
-    while i + 2 <= len(data) and data[i + 1]:
-        objectives.append((data[i], decode(data[i + 2:i + 2 + data[i + 1]])))
-        i += 2 + data[i + 1]
-    return titles, objectives
+    for _ in range(total):
+        objectives.append((data[pos], decode(data[pos + 2:pos + 2 + data[pos + 1]])))
+        pos += 2 + data[pos + 1]
+    return nodes, links, objectives
 
 
-def _objectives_at(data: bytes, pos: int) -> bool:
-    """Trois consignes de suite (u8 n°, u8 longueur, texte) commencent ici."""
-    for _ in range(3):
-        if pos + 2 > len(data):
-            return False
-        length = data[pos + 1]
-        body = data[pos + 2:pos + 2 + length]
-        if length < 8 or len(body) < length or not _TEXT.fullmatch(body):
-            return False
-        pos += 2 + length
-    return True
+SEARCH_SIZE = 56  # usearch.dat : une fiche par joueur de la recherche
+MAP_ONLY_RANK = 201  # rang des joueurs de la carte du réseau : la recherche ne les propose jamais (C91)
+LOCAL_RANKS = range(221, 230)  # rang 220 + région : proposé après un match contre son équipe (C91)
+
+
+def read_search_ranks(data: bytes) -> dict[int, int]:
+    """N° de joueur → rang (`usearch.dat` : u16 n° à l'octet 42, u8 rang à l'octet 44) (C91)."""
+    return {struct.unpack_from("<H", data, i + 42)[0]: data[i + 44]
+            for i in range(0, len(data) - SEARCH_SIZE + 1, SEARCH_SIZE) if struct.unpack_from("<H", data, i + 42)[0]}
+
+
+def scout_price(data: bytes, rank: int) -> tuple[int, int]:
+    """(niveau du joueur, points d'amitié) d'un rang (`ScoutData.dat` : u16 nombre, puis 2 × u16 par rang) (C91)."""
+    return struct.unpack_from("<HH", data, 2 + (rank - 1) * 4)
+
+
+def recruit_map(texts: dict[int, list[bytes]]) -> str:
+    """Carte où trouver un joueur : le dernier code de carte cité par son script (C89)."""
+    codes = [t.rstrip(b"\0") for _, values in sorted(texts.items()) for t in values]
+    return next((c.decode() for c in reversed(codes) if re.fullmatch(rb"mr\d\d[a-z]\d\d", c)), "")
 
 
 def item_operations(code: list[Instruction]) -> list[tuple[str, int]]:
@@ -694,8 +720,27 @@ class Rom:
         return struct.unpack_from("<H", self.get("data_iz/logic/{lang}/item.dat"), item * ITEM_SIZE + ITEM_PRICE)[0]
 
     @cached_property
-    def network(self) -> tuple[list[tuple[int, int, str]], list[tuple[int, str]]]:
+    def network(self) -> tuple[list[NetworkNode], list[tuple[int, int]], list[tuple[int, str]]]:
         return read_network(self.get("data_iz/logic/{lang}/JinmyakuData.dat"))
+
+    @cached_property
+    def search_ranks(self) -> dict[int, int]:
+        return read_search_ranks(self.get("data_iz/logic/{lang}/usearch.dat"))
+
+    @cached_property
+    def team_members(self) -> dict[str, set[int]]:
+        """Nom d'équipe → les u16 de sa fiche, dont les n° de ses joueurs."""
+        data = self.get("data_iz/logic/{lang}/team.pkb")
+        return {decode(data[i:i + 32]): {v for (v,) in struct.iter_unpack("<H", data[i + 32:i + TEAM_SIZE])}
+                for i in range(0, len(data), TEAM_SIZE)}
+
+    @cached_property
+    def players(self) -> dict[int, tuple[int, str]]:
+        """N° de joueur → (fiche de `unitbase.dat`, nom). La fiche est aussi le n° du bit « a rejoint » (C89)."""
+        records_ = self.get("data_iz/logic/{lang}/unitbase.dat")
+        numbers = self.get("data_iz/logic/{lang}/unitno.dat")
+        return {number: (i, decode(records_[i * PLAYER_SIZE:i * PLAYER_SIZE + 32].split(b"\0")[0]))
+                for i, (number,) in enumerate(struct.iter_unpack("<H", numbers)) if number}
 
     def all_files(self) -> dict[str, bytes]:
         out = {}
@@ -955,8 +1000,8 @@ def formats_section() -> list[str]:
          f"{TEAM_SIZE} octets, nom sur 32 octets")),
         ("`data_iz/logic/<langue>/command.dat` / `.STR`", (f"fiches de {COMMAND_SIZE} octets, u16 à l'octet 20 = case "
          f"du nom dans `command.STR` (cases de {COMMAND_TEXT_SLOT} octets)")),
-        ("`data_iz/logic/<langue>/JinmyakuData.dat`", ("réseau : nœuds terminés par u16 sorte (0 recrue, 2 fin de "
-         "chapitre), u16 n°, u16 longueur, titre ; puis consignes u8 n°, u8 longueur, texte")),
+        ("`data_iz/logic/<langue>/JinmyakuData.dat`", ("réseau : cases (joueurs et jalons), liens et "
+         "consignes (format dans `read_network`, C88)")),
         ("scripts `2504xxxx` (arrivée sur une carte)", ("`0x4037 (1, « mrXXyYY_mn », nom du lieu, …)` : nom officiel "
          "affiché sur la mini-carte")),
         ("`data_iz/logic/<langue>/gmapbase_01–10.dat`", (f"128 noms japonais (cp932) de {AREA_RECORD} octets, n° = "
@@ -1147,17 +1192,57 @@ def matches_section(fire: Rom, fr: Rom | None) -> list[str]:
 
 
 def network_section(fire: Rom, fr: Rom | None) -> list[str]:
-    titles, objectives = fire.network
-    fr_titles, fr_objectives = fr.network if fr else ([], [])
-    fr_title = {(k, n): t for k, n, t in fr_titles}
+    nodes, links, objectives = fire.network
+    fr_nodes, _, fr_objectives = fr.network if fr else ([], [], [])
+    fr_title = {n.index: n.title for n in fr_nodes}
     fr_obj = dict(fr_objectives)
     kinds = {0: "recrue", 2: "fin de chapitre"}
-    rows = [(kinds[k], n, t, fr_title.get((k, n), "")) for k, n, t in titles]
-    count = Counter(kinds[k] for k, _, _ in titles)
-    return ["## Réseau (`JinmyakuData.dat`)", "", (f"{count['recrue']} recrues et {count['fin de chapitre']} fins de "
-            f"chapitre ; {len(objectives)} consignes."), "",
+    titled = [n for n in nodes if n.kind is not None]
+    rows = [(kinds[n.kind], n.value, n.title, fr_title.get(n.index, "")) for n in titled]
+    count = Counter(kinds[n.kind] for n in titled)
+    return ["## Réseau (`JinmyakuData.dat`)", "", (f"{len(nodes)} cases, {len(links)} liens ; jalons : "
+            f"{count['recrue']} recrues et {count['fin de chapitre']} fins de chapitre ; {len(objectives)} "
+            "consignes."), "",
             *table(["Sorte", "N°", "Titre (EN)", "Titre (FR)"], rows), "", "Consignes :", "",
-            *table(["N°", "Consigne (EN)", "Consigne (FR)"], [(n, t, fr_obj.get(n, "")) for n, t in objectives]), ""]
+            *table(["N°", "Consigne (EN)", "Consigne (FR)"], [(n, t, fr_obj.get(n, "")) for n, t in objectives]), "",
+            *recruit_section(fire)]
+
+
+def recruit_section(fire: Rom) -> list[str]:
+    nodes, links, objectives = fire.network
+    graph = graph_chapters(fire, fire.areas)
+    text = dict(objectives)
+    neighbours: dict[int, list[int]] = {}
+    for a, b in links:
+        neighbours.setdefault(a, []).append(b)
+        neighbours.setdefault(b, []).append(a)
+    rows = []
+    for node in nodes[1:]:  # case 0 : Mark, le point de départ
+        if not node.player:
+            continue
+        record, name = fire.players[node.player]
+        code = recruit_map(records(fire.evet.get(RECRUIT_SCRIPT + node.player, b"\0" * 4), 4))
+        chapter = graph.get(code, "")
+        rank = fire.search_ranks.get(node.player, 0)
+        if node.kind is None:
+            condition = "" if node.objective == 8 else f"{text[node.objective]} ({node.value})"
+            way, cost = "carte", node.cost
+        else:
+            way, cost = "recherche", scout_price(fire.get("data_iz/logic/ScoutData.dat"), rank)[1]
+            if rank in LOCAL_RANKS:
+                teams = [team for team, members in fire.team_members.items() if node.player in members]
+                condition = "avoir affronté : " + " / ".join(teams)
+            else:
+                condition = f"niveau d'équipe ≥ {rank}"
+        rows.append((node.index, name, node.player, record, way, cost, condition, f"`{code}`",
+                     fire.map_names.get(code, ""), "après la fin" if chapter == AFTER_ENDING else chapter,
+                     ", ".join(map(str, sorted(neighbours.get(node.index, []))))))
+    return ["### Recrues du réseau", "",
+            ("« carte » : case à recruter par la carte du réseau (contre des points d'amitié) ; « recherche » : jalon "
+             "« X joined », le joueur vient par la recherche du vidéophone (C91). Fiche = n° du bit « a rejoint » "
+             "(`ram_map.md`). Chapitre = celui de la carte (C25), **hypothèse**."), "",
+            *table(["Case", "Joueur", "N°", "Fiche", "Voie", "Coût", "Condition", "Carte", "Lieu", "Chapitre",
+                    "Voisines"], rows), ""]
 
 
 def script_items_section(fire: Rom) -> list[str]:

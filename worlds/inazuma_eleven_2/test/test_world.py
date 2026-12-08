@@ -7,7 +7,7 @@ from ..location_data import CHESTS, ITEMS, POINTS
 from ..locations import (CHALLENGES, CHAPTER_ENDS, GIFT_ITEM_NAMES, STORY_CHALLENGES, STORY_GIFTS, included_challenges,
                          included_gifts, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
                          INSTITUTE_MAPS, VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests,
-                         included_matches, revisitable)
+                         included_matches, revisitable, FRIENDLY_CHECKS)
 from . import InazumaEleven2TestBase
 
 
@@ -142,7 +142,8 @@ class TestData(InazumaEleven2TestBase):
         for table in (ITEM_NAME_TO_ID, LOCATION_NAME_TO_ID):
             self.assertEqual(len(table), len(set(table.values())))
         self.assertEqual(len(LOCATION_NAME_TO_ID),
-                         len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES) + len(STORY_GIFTS))
+                         len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES) + len(STORY_GIFTS)
+                         + len(FRIENDLY_CHECKS))
 
     def test_gifts_belong_to_their_chapter(self) -> None:
         for name, gift in STORY_GIFTS.items():

@@ -102,6 +102,14 @@ Dossier `ie2_research\states\` (ordres `save <nom>` / `load <nom>`). Un état pa
 | `bliz_ch01_02_rue` | Blizzard EN | 10500 | `mr02b05` Mark's Street, on a la main | |
 | `bliz_ch01_03_rue_sauvee` | Blizzard EN | 10500 | idem, après Continue | **modifié** : compteur `0DFCC0` = `DE AD BE EF`, Mineral water ×5 ; la SaveRAM de Claude (Blizzard) contient cette partie |
 
+## Matchs amicaux, « Extra Competition Route » (C82)
+
+| Donnée | Offset EN | Français | Type | Statut |
+|---|---|---|---|---|
+| Victoires et meilleure note de la case *n* | `0CA76C` + 2 × *n* | + `0x620` | u16 : victoires << 5 \| note (4 B, 8 A, 12 S) | ✅ |
+| Équipes connues (1 bit par case) | `0CA7B0` | `0CADD0` | u32 | lu |
+| Cases atteignables (1 bit par case) | `0CA7B8` | `0CADD8` | u32 | lu |
+
 ## Points d'attente des chapitres (C81)
 
 | Chapitre retenu | Étape calme | Valeur écrite pour retenir | La suite se déclenche |

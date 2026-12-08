@@ -21,6 +21,9 @@ GIFT_ID_BASE = 6_000
 """A story gift's location ID is GIFT_ID_BASE + the number of the item given."""
 CHALLENGE_ID_BASE = 7_000
 """A challenge wins tier's location ID is CHALLENGE_ID_BASE + the number of wins."""
+FRIENDLY_ID_BASE = 8_000
+"""A friendly match win's location ID is FRIENDLY_ID_BASE + the team's place on the Extra Competition Route; its grade
+locations are 100 (grade A) and 200 (grade S) further."""
 LAST_CHAPTER = 10
 INSTITUTE_CHAPTER = 9
 """The story goes through the four security doors of the Alius Academy institute in this chapter."""
@@ -110,6 +113,69 @@ def story_challenges(story_step: int) -> int:
                if match.number in STORY_CHALLENGES and story_step >= match.story_step)
 
 
+class FriendlyMatch(NamedTuple):
+    node: int
+    """Place of the team on the Extra Competition Route: the game keeps its record at ram.ROUTE_RECORDS + 2 * node."""
+    chapter: int
+    """The chapter after the one where the story first puts the team on the route."""
+
+
+FRIENDLY_TEAMS: dict[str, FriendlyMatch] = {
+    "Occult": FriendlyMatch(5, 3),
+    "Secret Service": FriendlyMatch(7, 3),
+    "Alpine": FriendlyMatch(12, 4),
+    "Gemini Storm": FriendlyMatch(3, 5),
+    "Cloister": FriendlyMatch(13, 5),
+    "Royal Academy Redux": FriendlyMatch(20, 6),
+    "Triple C": FriendlyMatch(14, 7),
+    "Epsilon": FriendlyMatch(21, 7),
+    "Fauxshore": FriendlyMatch(15, 8),
+    "Mary Times": FriendlyMatch(16, 9),
+    "Advanced Epsilon": FriendlyMatch(22, 9),
+    "Genesis": FriendlyMatch(23, 10),
+}
+"""The teams of the first route that every story brings (research/decisions.md, C82). The others of the route have to be
+met outside the story. A team also needs a win against the one before it on its branch: every such team comes earlier."""
+
+
+class FriendlyCheck(NamedTuple):
+    team: str
+    node: int
+    chapter: int
+    grade: int
+    """Least grade value the game must keep for this team: 0 for a plain win."""
+
+
+FRIENDLY_GRADES = (("", 0, 0), (" (Grade A)", 8, 100), (" (Grade S)", 12, 200))
+"""(end of the location name, least grade value, ID offset), in the order of the option's choices (C82)."""
+
+
+def friendly_name(team: str, suffix: str = "") -> str:
+    return f"Friendly Match - {team}{suffix}"
+
+
+FRIENDLY_CHECKS: dict[str, FriendlyCheck] = {
+    friendly_name(team, suffix): FriendlyCheck(team, match.node, match.chapter, grade)
+    for team, match in FRIENDLY_TEAMS.items() for suffix, grade, _ in FRIENDLY_GRADES}
+FRIENDLY_IDS: dict[str, int] = {
+    friendly_name(team, suffix): FRIENDLY_ID_BASE + offset + match.node
+    for team, match in FRIENDLY_TEAMS.items() for suffix, _, offset in FRIENDLY_GRADES}
+
+
+def included_friendlies(goal_chapter: int, matches: bool, grades: int) -> dict[str, FriendlyCheck]:
+    """The friendly match locations: none without the matches; `grades` is the option's value (0 to 2)."""
+    if not matches:
+        return {}
+    allowed = {grade for _, grade, _ in FRIENDLY_GRADES[:grades + 1]}
+    return {name: check for name, check in FRIENDLY_CHECKS.items()
+            if check.chapter <= goal_chapter and check.grade in allowed}
+
+
+def friendly_holds_nothing_needed(check: FriendlyCheck) -> bool:
+    """Grade S takes skill; the way back to the bus during the last chapter is not checked."""
+    return check.grade == FRIENDLY_GRADES[-1][1] or check.chapter == LAST_CHAPTER
+
+
 MISSABLE_CHESTS = frozenset({294})
 """Chests that are not locations: Umbrella's map changes during chapter 1 and this one is not on the new map."""
 VANISHING_CHESTS = frozenset({1, 2, 3, 4, 5, 11, 12, 13, 14, 41})
@@ -139,6 +205,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: MATCH_ID_BASE + match.number for name, match in STORY_MATCHES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: GIFT_ID_BASE + gift.item for name, gift in STORY_GIFTS.items()},
+    **FRIENDLY_IDS,
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {
@@ -147,6 +214,8 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Chapters": set(CHAPTER_ENDS),
     "Challenges": set(CHALLENGES),
     "Story Gifts": set(STORY_GIFTS),
+    "Friendly Matches": {name for name, check in FRIENDLY_CHECKS.items() if not check.grade},
+    "Friendly Match Grades": {name for name, check in FRIENDLY_CHECKS.items() if check.grade},
 }
 
 VICTORY = "Victory"
@@ -237,6 +306,13 @@ def create_all_locations(world: InazumaEleven2World) -> None:
         if world.options.progressive_chapters and goal > CHALLENGE_CHAPTER:
             for name in challenges:
                 world.get_location(name).item_rule = lambda item: not item.advancement
+    friendlies = included_friendlies(goal, bool(world.options.friendly_matches),
+                                     world.options.friendly_match_grades.value)
+    for name, check in friendlies.items():
+        world.get_region(chapter_region(check.chapter)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+        if friendly_holds_nothing_needed(check):
+            world.get_location(name).item_rule = lambda item: not item.advancement
     for name, chapter in included_chapter_ends(goal).items():
         world.get_region(chapter_region(chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)

@@ -80,6 +80,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     `tools/check_poptracker.py` compare le pack au world (CI). Paliers de Défis ajoutés au pack.
   - **v0.1.1 publiée le 2026-12-07** : pack PopTracker avec les paliers de Défis. Reste #17 (première partie à
     plusieurs, `needs-user`), puis v1.0.0.
+  - #17 commencé (2026-12-08) : **partie à plusieurs jouée par Claude** (Mark IE2 + Goku AotS, v0.1.1), finie sans
+    blocage ni erreur (C80). La v1.0.0 attend l'accord de l'utilisateur.
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

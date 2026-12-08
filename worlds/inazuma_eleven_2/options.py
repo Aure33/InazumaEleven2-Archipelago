@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range
+from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
 class GoalChapter(Range):
@@ -39,6 +39,32 @@ class ChallengeWins(Range):
     default = 0
 
 
+class FriendlyMatches(Toggle):
+    """
+    Winning a friendly match of the Extra Competition Route (offered by Mr Veteran on the Inazuma Bus) sends a check,
+    against each of the 12 teams the story puts on the route, from Occult to Genesis. A team's check belongs to the
+    chapter after the one where you first beat it.
+    """
+
+    display_name = "Friendly Matches"
+
+
+class FriendlyMatchGrades(Choice):
+    """
+    With Friendly Matches, the grade of a win sends more checks. A better grade also sends the lower ones, and the game
+    keeps your best one.
+    off: no grade checks.
+    a: one more check per team for grade A (win by 3 goals or more).
+    a_and_s: also grade S (win by 5 goals or more without conceding). Nothing needed to go on is placed there.
+    """
+
+    display_name = "Friendly Match Grades"
+    option_off = 0
+    option_a = 1
+    option_a_and_s = 2
+    default = 0
+
+
 class DeathLinkPenalty(Choice):
     """
     With Death Link, what a death received outside a match does (during a match or a challenge, it is always lost 0-40).
@@ -57,5 +83,7 @@ class InazumaEleven2Options(PerGameCommonOptions):
     goal_chapter: GoalChapter
     progressive_chapters: ProgressiveChapters
     challenge_wins: ChallengeWins
+    friendly_matches: FriendlyMatches
+    friendly_match_grades: FriendlyMatchGrades
     death_link: DeathLink
     death_link_penalty: DeathLinkPenalty

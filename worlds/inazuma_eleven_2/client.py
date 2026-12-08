@@ -20,8 +20,9 @@ from .chapters import reachable_chapter, step_to_write
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
-from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID,
-                        STORY_GIFTS, STORY_MATCHES, StoryGift, chapter_end_step, story_challenges)
+from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, FRIENDLY_CHECKS, FRIENDLY_IDS,
+                        LAST_CHAPTER, LOCATION_NAME_TO_ID, STORY_GIFTS, STORY_MATCHES, FriendlyCheck, StoryGift,
+                        chapter_end_step, story_challenges)
 from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 
@@ -73,6 +74,8 @@ class Snapshot(NamedTuple):
     counter: int
     challenge_wins: int = 0
     """The game's counter of challenges won, story challenges included."""
+    route: bytes = bytes(ram.ROUTE_RECORDS_SIZE)
+    """Wins and best grade per place of the Extra Competition Route."""
 
 
 def release_of(header: bytes) -> ram.Release | None:
@@ -104,13 +107,23 @@ def random_challenges_won(snapshot: Snapshot) -> int:
     return max(0, snapshot.challenge_wins - story_challenges(snapshot.story_step))
 
 
+FRIENDLY_BY_ID = {FRIENDLY_IDS[name]: check for name, check in FRIENDLY_CHECKS.items()}
+
+
+def friendly_done(route: bytes, check: FriendlyCheck) -> bool:
+    """At least one win against the team, with the grade the location asks for."""
+    record = int.from_bytes(route[2 * check.node:2 * check.node + 2], "little")
+    return record >> 5 >= 1 and record & 31 >= check.grade
+
+
 def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int]:
-    """Locations among `location_ids` that the game shows as done: chest opened, story step reached, or challenges
-    won."""
+    """Locations among `location_ids` that the game shows as done: chest opened, story step reached, challenges won, or
+    friendly match won."""
     wins = random_challenges_won(snapshot)
     return {location_id for location_id in location_ids
             if (snapshot.story_step >= STORY_STEPS[location_id] if location_id in STORY_STEPS
                 else wins >= location_id - CHALLENGE_ID_BASE if location_id in CHALLENGE_IDS
+                else friendly_done(snapshot.route, FRIENDLY_BY_ID[location_id]) if location_id in FRIENDLY_BY_ID
                 else chest_opened(snapshot.chests, location_id - CHEST_ID_BASE))}
 
 
@@ -220,7 +233,7 @@ class InazumaEleven2Client(BizHawkClient):
         return True
 
     async def read_snapshot(self, ctx: BizHawkClientContext) -> Snapshot:
-        map_code, step, chests, inventory, points, counter, wins = await bizhawk.read(ctx.bizhawk_ctx, [
+        map_code, step, chests, inventory, points, counter, wins, route = await bizhawk.read(ctx.bizhawk_ctx, [
             (self.at.current_map, 8, ram.MAIN_RAM),
             (self.at.story_step, 4, ram.MAIN_RAM),
             (self.at.opened_chests, ram.OPENED_CHESTS_SIZE, ram.MAIN_RAM),
@@ -228,11 +241,12 @@ class InazumaEleven2Client(BizHawkClient):
             (self.at.prestige_points, 8, ram.MAIN_RAM),
             (self.at.received_items_counter, 4, ram.MAIN_RAM),
             (self.at.challenge_wins, 4, ram.MAIN_RAM),
+            (self.at.route_records, ram.ROUTE_RECORDS_SIZE, ram.MAIN_RAM),
         ])
         return Snapshot(map_code, int.from_bytes(step, "little"), chests, inventory,
                         {"Prestige Points": int.from_bytes(points[:4], "little"),
                          "Friendship Points": int.from_bytes(points[4:], "little")},
-                        int.from_bytes(counter, "little"), int.from_bytes(wins, "little"))
+                        int.from_bytes(counter, "little"), int.from_bytes(wins, "little"), route)
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:

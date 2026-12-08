@@ -49,6 +49,9 @@ from worlds.inazuma_eleven_2.locations import (
     CHALLENGE_CHAPTER,
     CHALLENGES,
     CHAPTER_ENDS,
+    FRIENDLY_CHECKS,
+    FRIENDLY_GRADES,
+    FRIENDLY_TEAMS,
     INSTITUTE_CHAPTER,
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
@@ -192,6 +195,13 @@ def story_board() -> Image.Image:
             draw.text((x + 18, y + 100), "Completed", font=font(15), fill=WHITE)
         if any(gift.chapter == chapter for gift in STORY_GIFTS.values()):
             draw.text((x + 18, y + 118), "+ gifts", font=font(13), fill=WHITE)
+        if any(match.chapter == chapter for match in FRIENDLY_TEAMS.values()):
+            draw.text((x + 18, y + 148), "Friendlies", font=font(15), fill=WHITE)
+            for name, check in FRIENDLY_CHECKS.items():  # under each pin: win, or the grade
+                if check.chapter == chapter:
+                    spot = friendly_spot(name)
+                    label = {grade: text for (_, grade, _), text in zip(FRIENDLY_GRADES, ("win", "A", "S"))}
+                    draw.text((spot[0], spot[1] + 24), label[check.grade], font=font(13), fill=WHITE, anchor="mm")
         if chapter == CHALLENGE_CHAPTER:
             draw.text((x + 18, y + 148), "Challenges", font=font(15), fill=WHITE)
             for index, wins in enumerate(CHALLENGES.values()):  # under each pin, the wins it needs
@@ -209,6 +219,14 @@ def challenge_spot(index: int) -> tuple[int, int]:
     """The pin of the index-th challenge wins tier, in the chapter 2 card: closer together than the other rows."""
     x, y = story_spot(CHALLENGE_CHAPTER, 2, 0)
     return x + index * 29, y
+
+
+def friendly_spot(name: str) -> tuple[int, int]:
+    """In the card of its chapter: for each team, the win then its grades, side by side."""
+    check = FRIENDLY_CHECKS[name]
+    in_chapter = [other for other, c in FRIENDLY_CHECKS.items() if c.chapter == check.chapter]
+    x, y = story_spot(check.chapter, 2, 0)
+    return x + in_chapter.index(name) * 29, y
 
 
 def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image.Image:
@@ -278,10 +296,17 @@ def build() -> None:
     for index, name in enumerate(CHALLENGES):
         locations.append(location(name, CHALLENGE_CHAPTER, (), "story", challenge_spot(index),
                                   visibility=f"challenges:{index + 1}"))
+    # A friendly match shows when slot_data includes the matches, and its grade when it includes that grade.
+    for name, check in FRIENDLY_CHECKS.items():
+        needed = [grade for _, grade, _ in FRIENDLY_GRADES].index(check.grade)
+        switch = f"grades:{needed}" if needed else "friendly:1"
+        cards = CARD_KEYS if check.chapter > INSTITUTE_CHAPTER else ()
+        locations.append(location(name, check.chapter, cards, "story", friendly_spot(name),
+                                  visibility=f"{switch},goalch:{check.chapter}"))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     expected = {LOCATION_NAME_TO_ID[data.name] for data in included_chests(LAST_CHAPTER)}
-    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS, *STORY_GIFTS, *CHALLENGES)}
+    expected |= {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS, *STORY_GIFTS, *CHALLENGES, *FRIENDLY_CHECKS)}
     assert set(mapping) == expected, "every location of the world must be in the pack"
 
     for name, (code, colour, label) in KEYS.items():
@@ -304,6 +329,10 @@ def build() -> None:
          "max_quantity": LAST_CHAPTER, "initial_quantity": LAST_CHAPTER},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
+        {"name": "Friendly matches in the slot", "type": "consumable", "codes": "friendly",
+         "img": "images/items/switch.png", "max_quantity": 1, "initial_quantity": 0},
+        {"name": "Friendly match grades in the slot", "type": "consumable", "codes": "grades",
+         "img": "images/items/switch.png", "max_quantity": len(FRIENDLY_GRADES) - 1, "initial_quantity": 0},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},
     ]
@@ -375,6 +404,8 @@ function onClear(slot_data)
     end
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
     set_count("challenges", slot_data["challenge_wins"] or 0)
+    set_count("friendly", slot_data["friendly_matches"] or 0)
+    set_count("grades", slot_data["friendly_match_grades"] or 0)
     set_count("chapter", 1)
     set_count("progchapter", 0)
     -- Current map and chapter, stored by the client.

@@ -78,5 +78,8 @@ class InazumaEleven2World(World):
         return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal),
                 "progressive_chapters": self.options.progressive_chapters.value,
                 "challenge_wins": len(locations.included_challenges(goal, self.options.challenge_wins.value)),
+                "friendly_matches": self.options.friendly_matches.value,
+                "friendly_match_grades": (self.options.friendly_match_grades.value
+                                          if self.options.friendly_matches else 0),
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

@@ -5,6 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,
+  on the Inazuma Bus) is a check. Option **Friendly Match Grades**: grade A, or grades A and S, are checks too. Both
+  are off by default. The PopTracker pack shows them.
 - Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
   (9 for the whole story). The chapter starts in the Inazuma Bus, but you cannot leave until the item is received;
   the places already visited stay open. A YAML file that does not name the option now gets it: set

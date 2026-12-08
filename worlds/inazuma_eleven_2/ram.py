@@ -54,6 +54,11 @@ CHALLENGE_WINS = 0x0CA284
 changes none of the challenge counters (C41)."""
 CHALLENGE_LOSSES = CHALLENGE_WINS + 4
 """u32, saved: challenges lost. Played and fled are the u32 at -8 and +4 (C51)."""
+ROUTE_RECORDS = 0x0CA76C
+"""u16 per place of the first competition route ("Extra Competition Route"), saved: wins in the high bits (value >> 5),
+best grade in the 5 low bits (4 = B, 8 = A, 12 = S; research/decisions.md, C82). Place n at ROUTE_RECORDS + 2 * n."""
+ROUTE_RECORDS_SIZE = 48
+"""Places 0-23."""
 SCENE_MODE = 0x0DFC08
 """u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen."""
 SCENE_BUSY = 0x0DFC20
@@ -86,6 +91,7 @@ class Addresses(NamedTuple):
     scene_busy: int
     scene_step: int
     challenge_wins: int
+    route_records: int
 
 
 class Release(NamedTuple):
@@ -96,7 +102,7 @@ class Release(NamedTuple):
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
-                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS)
+                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

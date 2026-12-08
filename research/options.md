@@ -15,7 +15,7 @@ gagnés, dons de l'histoire pour la v1 ; le reste plus tard.
 | **Paliers de Défis gagnés** | Un envoi à 1, 3, 5, 10… Défis gagnés (les mini-matchs au hasard) | Petit | Le compteur est connu (`0x020CA284`). Savoir à partir de quel chapitre les Défis arrivent | **Fait** (D35, C53) |
 | **Recrues du réseau** (44) | Chaque joueur recruté via le réseau de relations envoie un envoi | Moyen à grand | Où le jeu marque un joueur recruté ; le coût et les conditions de chaque recrue (logique) | Après la première partie à plusieurs |
 | **Paliers de recrues** | Un envoi à 1, 3, 5, 10… joueurs recrutés | Petit à moyen | Où le jeu range l'équipe | Plus simple que les 44 recrues une par une |
-| **Matchs amicaux** | Gagner contre une équipe en match libre envoie un envoi | Moyen | Comment IE2 propose ces matchs, où il note la victoire | Après la première partie |
+| **Matchs amicaux** | Gagner contre une équipe en match libre envoie un envoi | Moyen | Comment IE2 propose ces matchs, où il note la victoire | **Fait** avec les notes (D42, C82) |
 | **Techniques de l'histoire bloquées** | Une technique apprise par l'histoire reste inutilisable tant qu'elle n'est pas reçue | Grand | La liste des techniques de l'histoire et la fiche des joueurs en mémoire | Plus tard |
 | **Après-jeu** (chapitre 11 et coffres « après la fin ») | Objectif au-delà des Dark Emperors | Moyen | Voir ce que l'après-jeu contient (11 coffres, matchs) | Plus tard |
 | **Contenu propre à une version** | Recrues exclusives de Firestorm ou Blizzard | Grand | Un world sans option de version a été choisi (D11) : il faudrait la lire de la ROM | Non pour l'instant |

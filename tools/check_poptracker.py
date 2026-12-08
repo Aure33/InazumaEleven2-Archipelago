@@ -1,6 +1,7 @@
 """Check that the built PopTracker pack has the same locations, ids and logic as the world (issue #15).
 
-For each goal chapter, the world is generated with 0, 3 and 10 challenge wins tiers, and the locations the pack shows
+For each goal chapter, the world is generated with 0, 3 and 10 challenge wins tiers (and friendly matches off, with
+grade A, with grades A and S), and the locations the pack shows
 are compared with the world's. With 10 tiers, for each of the 64 sets of keys and card keys and each story chapter up to
 the goal (with the Progressive Chapter items that open it), the locations the world can reach are compared with the ones
 the pack shows as available, with the story chapter set to that chapter (PopTracker
@@ -84,11 +85,14 @@ def main() -> int:
 
     checked = 0
     for goal, tiers in itertools.product(range(1, 11), (0, 3, 10)):
-        world_options = {"goal_chapter": goal, "challenge_wins": tiers}
+        grades = {0: 0, 3: 1, 10: 2}[tiers]  # friendly matches: off, with grade A, with grades A and S
+        world_options = {"goal_chapter": goal, "challenge_wins": tiers, "friendly_matches": tiers > 0,
+                         "friendly_match_grades": grades}
         multiworld = setup_multiworld(InazumaEleven2World, options=world_options)
         world_names = {location.name for location in multiworld.get_locations(1) if location.address is not None}
         slot_data = multiworld.worlds[1].fill_slot_data()
-        base = {"goalch": goal, "chapter": goal, "challenges": slot_data["challenge_wins"]}
+        base = {"goalch": goal, "chapter": goal, "challenges": slot_data["challenge_wins"],
+                "friendly": slot_data["friendly_matches"], "grades": slot_data["friendly_match_grades"]}
         shown = {name for name, entry in locations.items() if rules_met(entry.get("visibility_rules", []), base)}
         if shown != world_names:
             errors.append(f"goal {goal}, {tiers} tiers: shown, not in the world: {sorted(shown - world_names)}; "

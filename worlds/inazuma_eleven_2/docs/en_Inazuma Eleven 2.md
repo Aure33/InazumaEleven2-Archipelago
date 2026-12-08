@@ -1,7 +1,6 @@
 # Inazuma Eleven 2
 
-**Early development: the whole story is in the world, but only chapters 1 and 2 have been tried in game. Do not use it in a
-real multiworld yet.**
+**Early version: the whole story is in the world and has been tried by the developer, not yet by other players.**
 
 ## What is randomized?
 
@@ -17,6 +16,15 @@ With the option **Challenge Wins**, winning challenges (the mini-matches met at 
 chapter 2 on) is also a check, at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins: the option sets how many of these
 tiers are locations (0, the default, for none). The game's own counter is read, so wins made while the client is
 closed count too; the story's challenges are left out.
+
+With the option **Friendly Matches**, winning a match of the **Extra Competition Route** is a check, against each of
+the 12 teams the story puts on it: Occult, Secret Service, Alpine, Gemini Storm, Cloister, Royal Academy Redux, Triple
+C, Epsilon, Fauxshore, Mary Times, Advanced Epsilon and Genesis. Mr Veteran offers the route on the Inazuma Bus, also
+while a Progressive Chapter is awaited (not at the moment he asks whether you are ready to leave). The route has three
+branches here: to play a team you first beat the one before it. A team's check belongs to the chapter after the one
+where you first beat it. With **Friendly Match Grades**, the grade of your win is checked too: `a` adds grade A (win by
+3 goals or more), `a_and_s` also grade S (win by 5 goals or more without conceding). The game keeps your best grade and
+you can play a team again.
 
 ## What is the goal?
 
@@ -40,12 +48,13 @@ shop is taken back.
 Every region stays open on the Japan map once visited, so progression items can be anywhere, except in places you
 cannot come back to: Royal Academy Redux in Ehime, the Raimon chests that disappear in chapter 9 and, when the goal is
 chapter 10, the institute (it leaves the map when chapter 10 starts). With Progressive Chapters, nothing needed is
-on the Challenge Wins locations either (unless the goal is chapter 2).
+on the Challenge Wins locations either (unless the goal is chapter 2). Nothing needed is ever on a grade S, nor on the
+Genesis friendly match and its grade.
 
 ## What does Death Link do?
 
-With the option **Death Link**, every defeat sends a death to the other players: a match lost (you play it again, at
-once or later) and a challenge lost. Running away from a challenge and the defeats the story makes you suffer send nothing.
+With the option **Death Link**, every defeat sends a death to the other players: a match lost (friendly matches
+included) and a challenge lost. Running away from a challenge and the defeats the story makes you suffer send nothing.
 
 A death you receive:
 - during a match or a challenge (its Run away / Start screen included) makes you lose it 0-40. Running away from a

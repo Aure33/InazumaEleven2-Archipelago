@@ -232,6 +232,11 @@ def create_all_locations(world: InazumaEleven2World) -> None:
     if challenges := included_challenges(goal, world.options.challenge_wins.value):
         world.get_region(chapter_region(CHALLENGE_CHAPTER)).add_locations(
             {name: LOCATION_NAME_TO_ID[name] for name in challenges}, InazumaEleven2Location)
+        # As in Inazuma Eleven 1: random challenges are not checked while a later chapter waits, so nothing needed
+        # to go on may be there.
+        if world.options.progressive_chapters and goal > CHALLENGE_CHAPTER:
+            for name in challenges:
+                world.get_location(name).item_rule = lambda item: not item.advancement
     for name, chapter in included_chapter_ends(goal).items():
         world.get_region(chapter_region(chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)

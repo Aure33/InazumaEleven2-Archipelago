@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, DeathLink, PerGameCommonOptions, Range
+from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range
 
 
 class GoalChapter(Range):
@@ -13,6 +13,16 @@ class GoalChapter(Range):
     range_start = 1
     range_end = 10
     default = 10
+
+
+class ProgressiveChapters(DefaultOnToggle):
+    """
+    Each new chapter waits for one more Progressive Chapter item (9 for the whole story). The chapter starts and you
+    get the Inazuma Bus, but talking to leave does nothing until you have the item: go and look for it in the places
+    already visited, then come back. Off: the story is never held back.
+    """
+
+    display_name = "Progressive Chapters"
 
 
 class ChallengeWins(Range):
@@ -45,6 +55,7 @@ class DeathLinkPenalty(Choice):
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
     goal_chapter: GoalChapter
+    progressive_chapters: ProgressiveChapters
     challenge_wins: ChallengeWins
     death_link: DeathLink
     death_link_penalty: DeathLinkPenalty

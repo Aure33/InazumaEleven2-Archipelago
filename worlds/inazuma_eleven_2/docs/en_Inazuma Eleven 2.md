@@ -23,15 +23,24 @@ closed count too; the story's challenges are left out.
 Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the
 Dark Emperors.
 
+## What are Progressive Chapters?
+
+With the option **Progressive Chapters** (on by default), each new chapter waits for one more Progressive Chapter item,
+9 for the whole story. The chapter starts and puts you in the Inazuma Bus, but telling them you are ready to leave does
+nothing until you have the item. The Japan map still takes you to every region already visited: look there, or wait for
+another player to send it. Once it arrives, go back to the bus and leave. The client must be connected when the chapter
+starts, otherwise that chapter is not held.
+
 ## Which items are progression?
 
-The keys: the four card keys of the Alius Academy institute (the story goes through its security doors in chapter 9),
+The Progressive Chapters, and the keys: the four card keys of the Alius Academy institute (the story goes through its security doors in chapter 9),
 the Secret warehouse key and the Lighthouse room key. A key is in your bag only if you received it: one bought in the
 shop is taken back.
 
 Every region stays open on the Japan map once visited, so progression items can be anywhere, except in places you
 cannot come back to: Royal Academy Redux in Ehime, the Raimon chests that disappear in chapter 9 and, when the goal is
-chapter 10, the institute (it leaves the map when chapter 10 starts).
+chapter 10, the institute (it leaves the map when chapter 10 starts). With Progressive Chapters, nothing needed is
+on the Challenge Wins locations either (unless the goal is chapter 2).
 
 ## What does Death Link do?
 

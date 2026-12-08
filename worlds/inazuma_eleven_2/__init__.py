@@ -5,7 +5,7 @@ from BaseClasses import Tutorial
 from worlds.AutoWorld import WebWorld, World
 
 from . import client as client  # importing the module registers the BizHawk client
-from . import items, locations, regions, rules
+from . import chapters, items, locations, regions, rules
 from .options import InazumaEleven2Options
 from .rom import InazumaEleven2ProcedurePatch, InazumaEleven2Settings
 
@@ -52,7 +52,11 @@ class InazumaEleven2World(World):
         rules.set_all_rules(self)
 
     def create_items(self) -> None:
-        items.create_all_items(self, locations.original_contents(self.options.goal_chapter.value))
+        goal = self.options.goal_chapter.value
+        contents = locations.original_contents(goal)
+        if self.options.progressive_chapters:
+            contents += [items.PROGRESSIVE_CHAPTER] * chapters.items_needed(goal)
+        items.create_all_items(self, contents)
 
     def create_item(self, name: str) -> items.InazumaEleven2Item:
         return items.create_item(self, name)
@@ -70,7 +74,9 @@ class InazumaEleven2World(World):
         # The client sends the goal when the story step reaches goal_story_step; the tracker pack reads goal_chapter.
         goal = self.options.goal_chapter.value
         # DeathLink: a defeat is a death; a received death loses the match, or else applies the penalty.
+        # The client holds each new chapter until its Progressive Chapter item is received (chapters.py).
         return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal),
+                "progressive_chapters": self.options.progressive_chapters.value,
                 "challenge_wins": len(locations.included_challenges(goal, self.options.challenge_wins.value)),
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

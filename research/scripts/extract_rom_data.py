@@ -340,6 +340,22 @@ def read_network(data: bytes) -> tuple[list[NetworkNode], list[tuple[int, int]],
     return nodes, links, objectives
 
 
+SEARCH_SIZE = 56  # usearch.dat : une fiche par joueur de la recherche
+MAP_ONLY_RANK = 201  # rang des joueurs de la carte du réseau : la recherche ne les propose jamais (C91)
+LOCAL_RANKS = range(221, 230)  # rang 220 + région : proposé après un match contre son équipe (C91)
+
+
+def read_search_ranks(data: bytes) -> dict[int, int]:
+    """N° de joueur → rang (`usearch.dat` : u16 n° à l'octet 42, u8 rang à l'octet 44) (C91)."""
+    return {struct.unpack_from("<H", data, i + 42)[0]: data[i + 44]
+            for i in range(0, len(data) - SEARCH_SIZE + 1, SEARCH_SIZE) if struct.unpack_from("<H", data, i + 42)[0]}
+
+
+def scout_price(data: bytes, rank: int) -> tuple[int, int]:
+    """(niveau du joueur, points d'amitié) d'un rang (`ScoutData.dat` : u16 nombre, puis 2 × u16 par rang) (C91)."""
+    return struct.unpack_from("<HH", data, 2 + (rank - 1) * 4)
+
+
 def recruit_map(texts: dict[int, list[bytes]]) -> str:
     """Carte où trouver un joueur : le dernier code de carte cité par son script (C89)."""
     codes = [t.rstrip(b"\0") for _, values in sorted(texts.items()) for t in values]
@@ -706,6 +722,17 @@ class Rom:
     @cached_property
     def network(self) -> tuple[list[NetworkNode], list[tuple[int, int]], list[tuple[int, str]]]:
         return read_network(self.get("data_iz/logic/{lang}/JinmyakuData.dat"))
+
+    @cached_property
+    def search_ranks(self) -> dict[int, int]:
+        return read_search_ranks(self.get("data_iz/logic/{lang}/usearch.dat"))
+
+    @cached_property
+    def team_members(self) -> dict[str, set[int]]:
+        """Nom d'équipe → les u16 de sa fiche, dont les n° de ses joueurs."""
+        data = self.get("data_iz/logic/{lang}/team.pkb")
+        return {decode(data[i:i + 32]): {v for (v,) in struct.iter_unpack("<H", data[i + 32:i + TEAM_SIZE])}
+                for i in range(0, len(data), TEAM_SIZE)}
 
     @cached_property
     def players(self) -> dict[int, tuple[int, str]]:
@@ -1196,18 +1223,24 @@ def recruit_section(fire: Rom) -> list[str]:
         record, name = fire.players[node.player]
         code = recruit_map(records(fire.evet.get(RECRUIT_SCRIPT + node.player, b"\0" * 4), 4))
         chapter = graph.get(code, "")
+        rank = fire.search_ranks.get(node.player, 0)
         if node.kind is None:
             condition = "" if node.objective == 8 else f"{text[node.objective]} ({node.value})"
             way, cost = "carte", node.cost
         else:
-            condition, way, cost = "", "recherche", ""
+            way, cost = "recherche", scout_price(fire.get("data_iz/logic/ScoutData.dat"), rank)[1]
+            if rank in LOCAL_RANKS:
+                teams = [team for team, members in fire.team_members.items() if node.player in members]
+                condition = "avoir affronté : " + " / ".join(teams)
+            else:
+                condition = f"niveau d'équipe ≥ {rank}"
         rows.append((node.index, name, node.player, record, way, cost, condition, f"`{code}`",
                      fire.map_names.get(code, ""), "après la fin" if chapter == AFTER_ENDING else chapter,
                      ", ".join(map(str, sorted(neighbours.get(node.index, []))))))
     return ["### Recrues du réseau", "",
             ("« carte » : case à recruter par la carte du réseau (contre des points d'amitié) ; « recherche » : jalon "
-             "« X joined », le joueur vient par la recherche de joueurs (**hypothèse**). Fiche = n° du bit « a "
-             "rejoint » (`ram_map.md`). Chapitre = celui de la carte (C25), **hypothèse**."), "",
+             "« X joined », le joueur vient par la recherche du vidéophone (C91). Fiche = n° du bit « a rejoint » "
+             "(`ram_map.md`). Chapitre = celui de la carte (C25), **hypothèse**."), "",
             *table(["Case", "Joueur", "N°", "Fiche", "Voie", "Coût", "Condition", "Carte", "Lieu", "Chapitre",
                     "Voisines"], rows), ""]
 

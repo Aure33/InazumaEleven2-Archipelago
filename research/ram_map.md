@@ -114,6 +114,7 @@ Dossier `ie2_research\states\` (ordres `save <nom>` / `load <nom>`). Un état pa
 | Adresse DS | Taille | Contenu | Statut |
 |---|---|---|---|
 | `0x020CA47C` | 300 octets | joueur recruté : bit « fiche » de `unitbase.dat` ; français `+0x620` | ✅ |
+| `0x020CA350` | 300 octets | joueur affronté en match (« come across ») : ouvre la recherche des recrues locales (C91) | ✅ |
 | `0x020CA5A8` | 300 octets | joueurs vus (adversaires compris) | hypothèse |
 | `0x020CA75A` | octet | n° de la dernière case scoutée sur la carte du réseau | 🟡 |
 | `0x020DB8D4` / `D8` | u32 | variables 65550 (3 = joueur à aller voir) et 65551 (son n°) | 🟡 |

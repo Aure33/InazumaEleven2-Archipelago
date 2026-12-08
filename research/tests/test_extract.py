@@ -95,6 +95,14 @@ def test_recruit_map_is_the_last_map_code() -> None:
     assert ex.recruit_map({3: [b"mr02b04"], 9: [b"I heard that %s is"], 12: [b"mr09b03\0"]}) == "mr09b03"
 
 
+def test_search_rank_and_price() -> None:
+    record = bytearray(56)
+    struct.pack_into("<HB", record, 42, 301, 223)
+    assert ex.read_search_ranks(bytes(record) + bytes(56)) == {301: 223}
+    prices = struct.pack("<H", 2) + struct.pack("<HHHH", 1, 10, 18, 80)
+    assert ex.scout_price(prices, 2) == (18, 80)
+
+
 def test_item_operations_go_through_local_functions() -> None:
     code = [
         ins(1, 0x3001, (1, 15), (1, 0x200E), (1, 14), (1, 15)),  # fonction 0x200E(objet = var 14, ? = var 15)

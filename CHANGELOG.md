@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Fix, Death Link: a death received in the first half of the final match no longer comes back. The second half keeps
+  the 0-40, and losing it was sent to the other players as a new death.
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,
   on the Inazuma Bus) is a check. Option **Friendly Match Grades**: grade A, or grades A and S, are checks too. Both
   are off by default. The PopTracker pack shows them.

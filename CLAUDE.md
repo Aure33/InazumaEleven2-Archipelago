@@ -87,6 +87,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #55 fait (2026-12-08) : **option `progressive_chapters`** comme IE1 (C81, D41), essayée avec le vrai client.
   - #56 fait (2026-12-08) : **options `friendly_matches` et `friendly_match_grades`** (C82, D42), essayées avec le
     vrai client. **Reste avant la v1.0.0 : l'essai du DeathLink par l'utilisateur, puis son accord.**
+  - 2026-12-08 : partie à plusieurs rejouée avec toutes les options (C86) ; elle a trouvé une mort renvoyée à tort au
+    match final, corrigée (C87).
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

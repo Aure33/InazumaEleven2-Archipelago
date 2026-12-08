@@ -130,7 +130,9 @@ class DeathTracker:
             self.start_half = state.start_half
         if (challenge_lost or match_lost) and not self.counted:
             self.counted = True
-            if not self.forced:
+            # A final split by a scene keeps its score: the second part of a match lost to a received death is still
+            # lost by LOST_SCORE or more, and that is not a death of this player either (research/decisions.md, C87).
+            if not self.forced and not (match_lost and self.goals[1] >= LOST_SCORE[1]):
                 self.lost_at, self.control = self.match_step, 0
         if not playing:
             self.forced = False

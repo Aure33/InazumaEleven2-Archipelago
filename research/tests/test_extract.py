@@ -76,20 +76,23 @@ def test_command_names_use_their_text_slot() -> None:
     assert ex.read_command_names(bytes(data), text) == {2: "Feint"}
 
 
-def test_network_titles_and_objectives() -> None:
-    def title(kind: int, number: int, text: bytes) -> bytes:
-        return struct.pack("<HHH", kind, number, len(text)) + text + b"\0"  # longueur = texte seul (ROM)
+def test_network_nodes_links_and_objectives() -> None:
+    def node(player: int, value: int, objective: int = 8, cost: int = 90) -> bytes:
+        return struct.pack("<BBHHHHHH", 0, objective, 10, cost, 16, 24, player, value)
 
     def objective(number: int, text: bytes) -> bytes:
         return bytes([number, len(text)]) + text
-    data = (struct.pack("<I", 0xCB) + bytes(10) + title(0, 301, b"Jimmy Mach joined your team!") + bytes(6)
-            + title(2, 120, b"Chapter 2 completed!") + bytes(4)
-            + objective(1, b"You need more Friendship points.") + objective(2, b"Raise your team level.")
-            + objective(65, b"Scout Jay Pan in Naniwa Land."))
-    titles, objectives = ex.read_network(data)
-    assert titles == [(0, 301, "Jimmy Mach joined your team!"), (2, 120, "Chapter 2 completed!")]
-    assert objectives == [(1, "You need more Friendship points."), (2, "Raise your team level."),
-                          (65, "Scout Jay Pan in Naniwa Land.")]
+    title = b"Jimmy Mach joined your team!"
+    data = (struct.pack("<H", 2) + node(2517, 1) + node(0, 301, 50, 10) + struct.pack("<HHH", 0, 301, len(title))
+            + title + struct.pack("<HBBB", 1, 0, 1, 1) + objective(8, b"Get scouting!"))
+    nodes, links, objectives = ex.read_network(data)
+    assert nodes == [ex.NetworkNode(0, 0, 8, 90, 2517, 1), ex.NetworkNode(1, 0, 50, 10, 301, 301, 0, title.decode())]
+    assert links == [(0, 1)]
+    assert objectives == [(8, "Get scouting!")]
+
+
+def test_recruit_map_is_the_last_map_code() -> None:
+    assert ex.recruit_map({3: [b"mr02b04"], 9: [b"I heard that %s is"], 12: [b"mr09b03\0"]}) == "mr09b03"
 
 
 def test_item_operations_go_through_local_functions() -> None:

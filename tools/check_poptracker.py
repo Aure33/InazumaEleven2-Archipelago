@@ -1,8 +1,9 @@
 """Check that the built PopTracker pack has the same locations, ids and logic as the world (issue #15).
 
 For each goal chapter, the world is generated with 0, 3 and 10 challenge wins tiers, and the locations the pack shows
-are compared with the world's. With 10 tiers, for each of the 64 sets of keys and card keys, the locations the world can
-reach are compared with the ones the pack shows as available, with the story chapter set to the goal chapter (PopTracker
+are compared with the world's. With 10 tiers, for each of the 64 sets of keys and card keys and each story chapter up to
+the goal (with the Progressive Chapter items that open it), the locations the world can reach are compared with the ones
+the pack shows as available, with the story chapter set to that chapter (PopTracker
 rules: any rule of the list, each rule a comma-separated list of codes that are all needed, "code:n" a count of at least
 n). Also checked: the location ids of scripts/mapping.lua and the item codes.
 Run after tools/build_poptracker.py, with the Python of the Archipelago clone:
@@ -27,7 +28,7 @@ from BaseClasses import CollectionState
 from test.general import setup_multiworld
 
 from worlds.inazuma_eleven_2 import InazumaEleven2World
-from worlds.inazuma_eleven_2.items import ITEM_NAME_TO_ID, PROGRESSION_ITEMS
+from worlds.inazuma_eleven_2.items import ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER
 from worlds.inazuma_eleven_2.locations import LOCATION_NAME_TO_ID
 
 Counts = dict[str, int]
@@ -94,22 +95,22 @@ def main() -> int:
                           f"in the world, hidden: {sorted(world_names - shown)}")
         if tiers != 10:
             continue  # the logic once, with every location
-        for size in range(len(PROGRESSION_ITEMS) + 1):
+        for chapter, size in itertools.product(range(1, goal + 1), range(len(PROGRESSION_ITEMS) + 1)):
             for keys in itertools.combinations(sorted(PROGRESSION_ITEMS), size):
                 state = CollectionState(multiworld)
-                for name in keys:
+                for name in keys + (PROGRESSIVE_CHAPTER,) * (chapter - 1):
                     state.collect(multiworld.worlds[1].create_item(name), prevent_sweep=True)
                 reached = {location.name for location in multiworld.get_reachable_locations(state, 1)
                            if location.address is not None}
-                counts = base | {code_of[name]: 1 for name in keys}
+                counts = base | {"chapter": chapter} | {code_of[name]: 1 for name in keys}
                 available = {name for name in shown if rules_met(locations[name].get("access_rules", []), counts)}
                 if reached != available:
-                    errors.append(f"goal {goal}, keys {keys}: world only {sorted(reached - available)}; "
-                                  f"pack only {sorted(available - reached)}")
+                    errors.append(f"goal {goal}, chapter {chapter}, keys {keys}: world only "
+                                  f"{sorted(reached - available)}; pack only {sorted(available - reached)}")
                 checked += 1
     for error in errors[:20]:
         print(error)
-    print(f"{len(locations)} pack locations, {checked} key sets x goals compared, {len(errors)} difference(s)")
+    print(f"{len(locations)} pack locations, {checked} key sets x chapters x goals compared, {len(errors)} difference(s)")
     return 1 if errors else 0
 
 

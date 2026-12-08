@@ -16,8 +16,9 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 
 from . import ram
+from .chapters import reachable_chapter, step_to_write
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
-from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS
+from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, LAST_CHAPTER, LOCATION_NAME_TO_ID,
                         STORY_GIFTS, STORY_MATCHES, StoryGift, chapter_end_step, story_challenges)
@@ -150,6 +151,8 @@ def received_writes(snapshot: Snapshot, received_ids: list[int]) -> tuple[dict[i
         if ap_id in POINTS_BY_ID:
             kind, amount = POINTS_BY_ID[ap_id]
             points[kind] = min(points.get(kind, snapshot.points[kind]) + amount, ram.POINTS_CAP)
+        elif ap_id == PROGRESSIVE_CHAPTER_ID:
+            continue  # nothing in the game: hold_chapters counts them
         elif 0 < ap_id < len(snapshot.inventory):
             quantities[ap_id] = min(quantities.get(ap_id, snapshot.inventory[ap_id]) + 1, ram.ITEM_CAP)
         else:
@@ -161,6 +164,10 @@ def key_quantities(inventory: bytes, received_ids: list[int]) -> dict[int, int]:
     """Keys whose quantity in the bag differs from the number received: inventory slot -> the quantity to write. The
     doors check the bag, so a key bought in a shop or given by the game is taken back."""
     return {key: received_ids.count(key) for key in sorted(KEY_IDS) if inventory[key] != received_ids.count(key)}
+
+
+def chapter_items(ctx: BizHawkClientContext) -> int:
+    return sum(1 for network_item in ctx.items_received if network_item.item == PROGRESSIVE_CHAPTER_ID)
 
 
 def tracker_keys(team: int, slot: int) -> dict[str, str]:
@@ -255,9 +262,33 @@ class InazumaEleven2Client(BizHawkClient):
 
             snapshot = await self.give_items(ctx, snapshot)
             snapshot = await self.enforce_keys(ctx, snapshot)
+            # A seed generated before the option has no value: the story is not held.
+            if (ctx.slot_data or {}).get("progressive_chapters"):
+                snapshot = await self.hold_chapters(ctx, snapshot)
             self.previous = await self.handle_death_link(ctx, snapshot)
         except bizhawk.RequestFailedError:
             pass
+
+    async def hold_chapters(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        """Option progressive_chapters (chapters.py): hold the story at the start of a chapter, release it once its
+        item is received. Never while a scene runs."""
+        change = step_to_write(snapshot.story_step, chapter_items(ctx), (ctx.slot_data or {}).get("goal_chapter", 0))
+        if change is None:
+            return snapshot
+        story_step, chapter, locked = change
+        idle = bytes(4)
+        guards = [(self.at.current_map, snapshot.map_code, ram.MAIN_RAM),
+                  (self.at.story_step, snapshot.story_step.to_bytes(4, "little"), ram.MAIN_RAM),
+                  (self.at.scene_busy, idle, ram.MAIN_RAM), (self.at.scene_step, idle, ram.MAIN_RAM)]
+        writes = [(self.at.story_step, story_step.to_bytes(4, "little"), ram.MAIN_RAM)]
+        if not await bizhawk.guarded_write(ctx.bizhawk_ctx, writes, guards):
+            return snapshot  # a scene is running: try again at the next pass
+        # Short: BizHawk cuts what is wider than its window.
+        message = f"Chapter {chapter} locked: find the item" if locked else f"Chapter {chapter} open: back to the bus"
+        logger.info(f"Chapter {chapter} waits for a Progressive Chapter item." if locked else
+                    f"Chapter {chapter} is open: talk to leave in the Inazuma Bus.")
+        await bizhawk.display_message(ctx.bizhawk_ctx, message)
+        return snapshot._replace(story_step=story_step)
 
     def death_link_on(self, ctx: BizHawkClientContext) -> bool:
         return bool((ctx.slot_data or {}).get("death_link"))
@@ -327,6 +358,8 @@ class InazumaEleven2Client(BizHawkClient):
     async def send_to_tracker(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Store the current map and chapter in the server's data storage when they change, for the PopTracker pack."""
         values = {"map": snapshot.map_code.rstrip(b"\0").decode("ascii"), "chapter": chapter_of(snapshot.story_step)}
+        if (ctx.slot_data or {}).get("progressive_chapters"):
+            values["chapter"] = reachable_chapter(values["chapter"], chapter_items(ctx))
         keys = tracker_keys(ctx.team, ctx.slot)
         for name, value in values.items():
             if self.sent_to_tracker.get(keys[name]) != value:

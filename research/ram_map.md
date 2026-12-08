@@ -101,3 +101,18 @@ Dossier `ie2_research\states\` (ordres `save <nom>` / `load <nom>`). Un état pa
 | `bliz_ch01_01_chambre` | Blizzard EN | 10100 | `mr07i02` Mark's Room, dialogue d'ouverture | nom de sauvegarde « a » |
 | `bliz_ch01_02_rue` | Blizzard EN | 10500 | `mr02b05` Mark's Street, on a la main | |
 | `bliz_ch01_03_rue_sauvee` | Blizzard EN | 10500 | idem, après Continue | **modifié** : compteur `0DFCC0` = `DE AD BE EF`, Mineral water ×5 ; la SaveRAM de Claude (Blizzard) contient cette partie |
+
+## Points d'attente des chapitres (C81)
+
+| Chapitre retenu | Étape calme | Valeur écrite pour retenir | La suite se déclenche |
+|---|---|---|---|
+| 2 | 20130 | 20129 | parler à Mr Veteran (perso 1118) dans le bus `mr99i03` |
+| 3 | 30150 | 30149 | idem |
+| 4 | 40150 | 40149 | idem |
+| 5 | 50110 | 50109 | idem |
+| 6 | 60200 | 60199 | idem |
+| 7 | 70150 | 70149 | idem |
+| 8 | 80150 | 80149 | idem |
+| 9 | 90200 | 90199 | parler à Lina (perso 1301) dans le bus |
+| 10 | 100150 | 100149 | choisir une région sur la carte du Japon depuis le bus |
+

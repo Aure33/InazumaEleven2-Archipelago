@@ -5,6 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
+  (9 for the whole story). The chapter starts in the Inazuma Bus, but you cannot leave until the item is received;
+  the places already visited stay open. A YAML file that does not name the option now gets it: set
+  `progressive_chapters: false` to play as before. Games already generated are never held back. The PopTracker pack
+  shows how many you have. With the option on, nothing needed to go on is on the challenge wins locations (unless the
+  goal is chapter 2).
+
 ## 0.1.1 - 2026-12-07
 
 Fix of the PopTracker pack.

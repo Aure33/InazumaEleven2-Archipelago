@@ -89,6 +89,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     vrai client. **Reste avant la v1.0.0 : l'essai du DeathLink par l'utilisateur, puis son accord.**
   - 2026-12-08 : partie à plusieurs rejouée avec toutes les options (C86) ; elle a trouvé une mort renvoyée à tort au
     match final, corrigée (C87).
+  - **La v1.0.0 attend aussi la chaîne de relations** (choix de l'utilisateur, 2026-12-08, idée d'un joueur) : étude
+    #67, option « un lieu par recrue » #68, objectif « chaîne complète » #69.
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

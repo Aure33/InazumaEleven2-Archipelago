@@ -70,11 +70,11 @@ class TestFriendlyGrades(InazumaEleven2TestBase):
         slot_data = self.world.fill_slot_data()
         self.assertEqual((slot_data["friendly_matches"], slot_data["friendly_match_grades"]), (1, 2))
 
-    def test_nothing_needed_behind_grade_s_or_in_the_last_chapter(self) -> None:
+    def test_nothing_needed_behind_grade_s(self) -> None:
         needed = self.world.create_item(PROGRESSIVE_CHAPTER)
         self.assertEqual(needed.classification, ItemClassification.progression)
         for name, check in FRIENDLY_CHECKS.items():
-            allowed = check.grade < 12 and check.chapter < 10
+            allowed = check.grade < 12
             self.assertEqual(self.world.get_location(name).item_rule(needed), allowed, name)
 
     def test_a_team_waits_for_its_chapter(self) -> None:

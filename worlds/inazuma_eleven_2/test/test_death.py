@@ -126,6 +126,20 @@ class TestReceiveDeath(unittest.TestCase):
         results = run(tracker, state(their_goals=40, scene_running=True), state(their_goals=40))
         self.assertEqual([(False, None), (False, None)], results)
 
+    def test_forced_score_kept_by_the_second_part_sends_nothing(self) -> None:
+        """Dark Emperors: lost 0-40 to a received death in the first part, the second part keeps the score (C87)."""
+        tracker = DeathTracker()
+        tracker.in_game(state(phase=MATCH, story_step=101200))
+        tracker.receive()
+        tracker.in_game(state(phase=MATCH, story_step=101200))
+        results = run(tracker, state(their_goals=40, story_step=101200, scene_running=True),
+                      state(phase=KICK_OFF, their_goals=40, story_step=101200, start_half=2),
+                      state(phase=MATCH, their_goals=41, story_step=101200, start_half=2),
+                      state(their_goals=41, story_step=101200, scene_running=True, start_half=2),
+                      state(phase=KICK_OFF, story_step=101200, start_half=2),
+                      state(phase=MATCH, story_step=101200, start_half=2))
+        self.assertFalse(any(send for send, _ in results))
+
     def test_forced_challenge_counts_nothing(self) -> None:
         tracker = DeathTracker()
         tracker.in_game(state(phase=KICK_OFF))

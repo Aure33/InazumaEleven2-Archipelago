@@ -48,8 +48,7 @@ shop is taken back.
 Every region stays open on the Japan map once visited, so progression items can be anywhere, except in places you
 cannot come back to: Royal Academy Redux in Ehime, the Raimon chests that disappear in chapter 9 and, when the goal is
 chapter 10, the institute (it leaves the map when chapter 10 starts). With Progressive Chapters, nothing needed is
-on the Challenge Wins locations either (unless the goal is chapter 2). Nothing needed is ever on a grade S, nor on the
-Genesis friendly match and its grade.
+on the Challenge Wins locations either (unless the goal is chapter 2). Nothing needed is ever on a grade S.
 
 ## What does Death Link do?
 

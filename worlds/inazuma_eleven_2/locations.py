@@ -172,8 +172,8 @@ def included_friendlies(goal_chapter: int, matches: bool, grades: int) -> dict[s
 
 
 def friendly_holds_nothing_needed(check: FriendlyCheck) -> bool:
-    """Grade S takes skill; the way back to the bus during the last chapter is not checked."""
-    return check.grade == FRIENDLY_GRADES[-1][1] or check.chapter == LAST_CHAPTER
+    """Grade S takes skill. The route stays offered on the bus up to the final match (research/decisions.md, C85)."""
+    return check.grade == FRIENDLY_GRADES[-1][1]
 
 
 MISSABLE_CHESTS = frozenset({294})

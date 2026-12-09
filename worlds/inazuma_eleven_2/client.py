@@ -23,10 +23,11 @@ from .experience import exp_word, needs_patch
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, FRIENDLY_CHECKS, FRIENDLY_IDS,
-                        LAST_CHAPTER, LOCATION_NAME_TO_ID, STORY_GIFTS, STORY_MATCHES, FriendlyCheck, StoryGift,
-                        chapter_end_step, story_challenges)
+                        LAST_CHAPTER, LOCATION_NAME_TO_ID, SHOP_GOODS, STORY_GIFTS, STORY_MATCHES, FriendlyCheck,
+                        StoryGift, chapter_end_step, shop_location_id, story_challenges)
 from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
+from .shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
 
 if TYPE_CHECKING:
     from worlds._bizhawk.context import BizHawkClientContext
@@ -62,6 +63,8 @@ def chest_contents(item_name: str, quantity: int) -> Contents:
     return Contents(ITEMS[item_name][0], "", quantity)
 
 
+SHOP_LOCATIONS = {shop_location_id(good): good for good in SHOP_GOODS.values()}
+"""Shop good location -> the good."""
 FIRESTORM_CHESTS = {data.number: chest_contents(*data.fire) for data in CHESTS}
 BLIZZARD_CHESTS = {data.number: chest_contents(*data.blizzard) for data in CHESTS}
 """Chest number -> what it gives in the original game, which the client takes back."""
@@ -126,6 +129,7 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
             if (snapshot.story_step >= STORY_STEPS[location_id] if location_id in STORY_STEPS
                 else wins >= location_id - CHALLENGE_ID_BASE if location_id in CHALLENGE_IDS
                 else friendly_done(snapshot.route, FRIENDLY_BY_ID[location_id]) if location_id in FRIENDLY_BY_ID
+                else False if location_id in SHOP_LOCATIONS  # nothing in the save says a good was bought: check_shop
                 else chest_opened(snapshot.chests, location_id - CHEST_ID_BASE))}
 
 
@@ -219,6 +223,8 @@ class InazumaEleven2Client(BizHawkClient):
         self.chest_text_seen: tuple | None = None
         """What the chest message was last chosen from: nothing is changed while the player stands still."""
         self.scouted: tuple | None = None
+        self.renamed: set[int] = set()
+        """Items of the table whose name may not be the game's own (set_shop_names)."""
 
     async def validate_rom(self, ctx: BizHawkClientContext) -> bool:
         try:
@@ -231,6 +237,7 @@ class InazumaEleven2Client(BizHawkClient):
         self.at = release.at
         self.french = release.french
         self.chest_text_seen = None
+        self.renamed = set(ORIGINAL_NAMES[release.french])  # unknown: the first pass looks at every shop item
         self.chest_contents = BLIZZARD_CHESTS if release.blizzard else FIRESTORM_CHESTS
         self.previous, self.pending, self.sent_to_tracker = None, [], {}
         self.death = DeathTracker()  # a new game: nothing seen yet
@@ -270,6 +277,9 @@ class InazumaEleven2Client(BizHawkClient):
             await self.send_to_tracker(ctx, snapshot)
             await self.scout(ctx)
             await self.set_chest_text(ctx, snapshot)
+            if (ctx.slot_data or {}).get("shop_checks"):
+                snapshot = await self.check_shop(ctx, snapshot)
+                await self.set_shop_names(ctx, snapshot)
 
             new_checks = done_locations(snapshot, ctx.server_locations) - ctx.locations_checked
             if new_checks:
@@ -309,12 +319,69 @@ class InazumaEleven2Client(BizHawkClient):
             logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
 
     async def scout(self, ctx: BizHawkClientContext) -> None:
-        """Ask once what the chests of the slot hold, to say it in the game (no hint is made)."""
+        """Ask once what the chests and shop goods of the slot hold, to say it in the game (no hint is made)."""
         locations = sorted(location for location in ctx.server_locations
-                           if location - CHEST_ID_BASE in self.chest_contents)
+                           if location - CHEST_ID_BASE in self.chest_contents or location in SHOP_LOCATIONS)
         if self.scouted != (ctx.seed_name, ctx.slot) and locations:
             await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
             self.scouted = (ctx.seed_name, ctx.slot)
+
+    def open_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
+        """Item number -> location, for the goods still to check in the shop of this room."""
+        room = map_code[:7].decode()
+        done = ctx.checked_locations | ctx.locations_checked
+        return {good.item: location for location, good in SHOP_LOCATIONS.items()
+                if good.map == room and location in ctx.server_locations and location not in done}
+
+    async def check_shop(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        """Send the check of a good bought since the last pass in this room, and take one copy back (shops.py)."""
+        before = self.previous
+        if before is None or before.map_code != snapshot.map_code:
+            return snapshot
+        spent = before.points["Prestige Points"] - snapshot.points["Prestige Points"]
+        inventory = bytearray(snapshot.inventory)
+        for item, location in self.open_goods(ctx, snapshot.map_code).items():
+            if not bought(PRICES[item], spent, inventory[item] - before.inventory[item]):
+                continue
+            slot = self.at.inventory + item
+            if not await bizhawk.guarded_write(ctx.bizhawk_ctx,
+                                               [(slot, bytes((inventory[item] - 1,)), ram.MAIN_RAM)],
+                                               [(slot, bytes((inventory[item],)), ram.MAIN_RAM)]):
+                continue
+            inventory[item] -= 1
+            ctx.locations_checked.add(location)
+            await ctx.check_locations({location})
+            await self.tell_found_items(ctx, {location})
+        return snapshot._replace(inventory=bytes(inventory))
+
+    async def set_shop_names(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """In a shop's room, name each good still to check after what it sends; elsewhere, give back its own name."""
+        offers = self.open_goods(ctx, snapshot.map_code)
+        wanted = self.renamed | set(offers)
+        if not wanted:
+            return
+        table = int.from_bytes((await bizhawk.read(
+            ctx.bizhawk_ctx, [(self.at.item_table_pointer, 4, ram.MAIN_RAM)]))[0], "little") - ram.DS_MAIN_RAM
+        if not 0 <= table < ram.DS_MAIN_RAM_SIZE - ram.ITEM_RECORD_SIZE * ram.INVENTORY_SIZE:
+            return  # the table is not made yet
+        originals = ORIGINAL_NAMES[self.french]
+        records = await bizhawk.read(ctx.bizhawk_ctx, [
+            (table + ram.ITEM_RECORD_SIZE * item, ram.ITEM_RECORD_SIZE, ram.MAIN_RAM) for item in sorted(wanted)])
+        writes = []
+        for item, record in zip(sorted(wanted), records):
+            if int.from_bytes(record[ram.ITEM_PRICE:ram.ITEM_PRICE + 2], "little") != PRICES[item]:
+                return  # not the table we know
+            found = ctx.locations_info.get(offers.get(item, 0))
+            if found is None:
+                name = name_field(originals[item])
+            else:
+                name = offer_name(ctx.item_names.lookup_in_slot(found.item, found.player),
+                                  ctx.player_names[found.player])
+            if record[:ram.ITEM_NAME_SIZE] != name:
+                writes.append((table + ram.ITEM_RECORD_SIZE * item, name, ram.MAIN_RAM))
+        if writes:
+            await bizhawk.write(ctx.bizhawk_ctx, writes)
+        self.renamed = {item for item in sorted(wanted) if item in offers}
 
     async def set_chest_text(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Near a closed chest, the game's reward messages say what the chest really holds (chest_text.py)."""

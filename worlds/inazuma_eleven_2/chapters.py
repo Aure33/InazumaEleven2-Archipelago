@@ -13,8 +13,8 @@ QUIET_STEPS = {2: 20130, 3: 30150, 4: 40150, 5: 50110, 6: 60200, 7: 70150, 8: 80
 
 
 def items_needed(chapter: int) -> int:
-    """Progressive Chapter items needed to play chapter `chapter`."""
-    return chapter - 1
+    """Progressive Chapter items needed to play chapter `chapter` (the part after the story needs those of chapter 10)."""
+    return min(chapter, len(QUIET_STEPS) + 1) - 1
 
 
 def held_step(chapter: int) -> int:

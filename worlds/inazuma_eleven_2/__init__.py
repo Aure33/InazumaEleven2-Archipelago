@@ -44,6 +44,13 @@ class InazumaEleven2World(World):
     item_name_groups = items.ITEM_NAME_GROUPS
     location_name_groups = locations.LOCATION_NAME_GROUPS
 
+    goal_chapter: int
+    """The chapter whose region holds the goal: the Goal Chapter option, or the part after the story (11)."""
+
+    def generate_early(self) -> None:
+        premium = self.options.goal == self.options.goal.option_premium_route
+        self.goal_chapter = locations.POST_GAME if premium else self.options.goal_chapter.value
+
     def create_regions(self) -> None:
         regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
@@ -52,7 +59,7 @@ class InazumaEleven2World(World):
         rules.set_all_rules(self)
 
     def create_items(self) -> None:
-        goal = self.options.goal_chapter.value
+        goal = self.goal_chapter
         contents = locations.original_contents(goal)
         if self.options.progressive_chapters:
             contents += [items.PROGRESSIVE_CHAPTER] * chapters.items_needed(goal)
@@ -72,15 +79,17 @@ class InazumaEleven2World(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         # The client sends the goal when the story step reaches goal_story_step; the tracker pack reads goal_chapter.
-        goal = self.options.goal_chapter.value
+        goal = self.goal_chapter
+        premium = goal == locations.POST_GAME
         # DeathLink: a defeat is a death; a received death loses the match, or else applies the penalty.
         # The client holds each new chapter until its Progressive Chapter item is received (chapters.py).
-        return {"goal_chapter": goal, "goal_story_step": locations.chapter_end_step(goal),
+        return {"goal_chapter": goal, "goal_story_step": 0 if premium else locations.chapter_end_step(goal),
+                "goal_premium_route": int(premium),
                 "progressive_chapters": self.options.progressive_chapters.value,
                 "challenge_wins": len(locations.included_challenges(goal, self.options.challenge_wins.value)),
                 "friendly_matches": self.options.friendly_matches.value,
                 "friendly_match_grades": (self.options.friendly_match_grades.value
-                                          if self.options.friendly_matches else 0),
+                                          if self.options.friendly_matches or premium else 0),
                 "friendly_extra_teams": int(bool(self.options.friendly_matches and self.options.friendly_match_extra_teams)),
                 # Experience in percent: the client patches the game's gain instruction (experience.py).
                 "exp_multiplier": self.options.exp_multiplier.value,

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 def set_all_rules(world: InazumaEleven2World) -> None:
-    goal = world.options.goal_chapter.value
+    goal = world.goal_chapter
     # A chest behind a locked door or a security door needs its keys: the game checks the bag.
     for data in included_chests(goal):
         if data.keys:

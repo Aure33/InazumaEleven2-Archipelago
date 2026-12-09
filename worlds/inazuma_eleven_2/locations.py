@@ -27,6 +27,8 @@ locations are 100 (grade A) and 200 (grade S) further."""
 SHOP_ID_BASE = 12_000
 """A shop good's location ID is SHOP_ID_BASE + 10 * its shop number + its rank, cheapest first."""
 LAST_CHAPTER = 10
+POST_GAME = LAST_CHAPTER + 1
+"""The part after the end of the story: only the goal "premium_route" goes there (research/decisions.md, D45)."""
 INSTITUTE_CHAPTER = 9
 """The story goes through the four security doors of the Alius Academy institute in this chapter."""
 
@@ -122,6 +124,8 @@ class FriendlyMatch(NamedTuple):
     """The chapter after the one where the story first puts the team on the route."""
     extra: bool = False
     """A team the story does not put on the route: its captain has to be beaten on a map first (C93)."""
+    premium: bool = False
+    """A team of the Premium Competition Routes 3 and 4, offered after the end of the story (C94, C95)."""
 
 
 FRIENDLY_TEAMS: dict[str, FriendlyMatch] = {
@@ -163,38 +167,64 @@ class FriendlyCheck(NamedTuple):
     grade: int
     """Least grade value the game must keep for this team: 0 for a plain win."""
     extra: bool = False
+    premium: bool = False
 
 
 FRIENDLY_GRADES = (("", 0, 0), (" (Grade A)", 8, 100), (" (Grade S)", 12, 200))
 """(end of the location name, least grade value, ID offset), in the order of the option's choices (C82)."""
 
 
+ROUTE_STRIDE = 42
+"""Records per route in the game's memory: 84 bytes, so route k's place n is the record 42 * k + n (C95)."""
+PREMIUM_ROUTE_3 = (
+    "Neo Royal", "Masked Men B", "Team Canon / Team Blaze", "Alius A", "Front & Back Kings A", "Advanced Occult",
+    "Little Team", "Team Inazuma A", "Benchers 1", "The Card", "Raimon Subs A", "Gods And Aliens", None,
+    "Old Kirkwood", "FF Regional Pick B", "Benchers 2", "Inazuma 08", None, "Robot Guards",
+    "Prominence / Diamond Dust", "Chaos")
+PREMIUM_ROUTE_4 = (
+    "Inazuma Veterans", "Super Otaku", "Glasses B", "Strange Guys A", "New Wild", "New Brainwashing", "New Otaku",
+    "New Royal Academy", "Cutesy B", "Benchers 6", "Team Inazuma B", "Young Inazuma", None, "New Shuriken", "New Farm",
+    "New Kirkwood", "New Zeus")
+PREMIUM_TEAMS: dict[str, FriendlyMatch] = {
+    name: FriendlyMatch(ROUTE_STRIDE * route + place, POST_GAME, premium=True)
+    for route, names in ((3, PREMIUM_ROUTE_3), (4, PREMIUM_ROUTE_4))
+    for place, name in enumerate(names, 1) if name}
+"""The 19 teams of Premium Route 3 and the 16 of Route 4, by the place the game gives them on the route (the places
+without a name are the prizes). Names are the Firestorm ones, then Blizzard's where they differ (C94). Route 3 has 3
+branches: places 1-4 then 9-12, places 5-8 then 14-17, and 19-21 (Robot Guards, Prominence / Diamond Dust, Chaos)."""
+CHAOS = "Chaos"
+"""The last team of Premium Route 3's third branch: beating it is the goal "premium_route" (D45)."""
+
+
 def friendly_name(team: str, suffix: str = "") -> str:
-    return f"Friendly Match - {team}{suffix}"
+    return f"{'Premium' if team in PREMIUM_TEAMS else 'Friendly'} Match - {team}{suffix}"
 
 
+PREMIUM_ID_BASE = 10_000
+"""A Premium team's location ID is PREMIUM_ID_BASE + the grade's offset + its record number less 126 (Route 3 place 1)."""
 FRIENDLY_CHECKS: dict[str, FriendlyCheck] = {
-    friendly_name(team, suffix): FriendlyCheck(team, match.node, match.chapter, grade, match.extra)
-    for team, match in FRIENDLY_TEAMS.items() for suffix, grade, _ in FRIENDLY_GRADES}
+    friendly_name(team, suffix): FriendlyCheck(team, match.node, match.chapter, grade, match.extra, match.premium)
+    for team, match in {**FRIENDLY_TEAMS, **PREMIUM_TEAMS}.items() for suffix, grade, _ in FRIENDLY_GRADES}
 FRIENDLY_IDS: dict[str, int] = {
-    friendly_name(team, suffix): FRIENDLY_ID_BASE + offset + match.node
-    for team, match in FRIENDLY_TEAMS.items() for suffix, _, offset in FRIENDLY_GRADES}
+    friendly_name(team, suffix): (PREMIUM_ID_BASE + offset + match.node - 3 * ROUTE_STRIDE if match.premium
+                                  else FRIENDLY_ID_BASE + offset + match.node)
+    for team, match in {**FRIENDLY_TEAMS, **PREMIUM_TEAMS}.items() for suffix, _, offset in FRIENDLY_GRADES}
 
 
 def included_friendlies(goal_chapter: int, matches: bool, grades: int, extra: bool = False) -> dict[str, FriendlyCheck]:
-    """The friendly match locations: none without the matches; `grades` is the option's value (0 to 2), `extra` adds
-    the teams the story does not put on the route."""
-    if not matches:
-        return {}
+    """The friendly match locations: those of the Extra route only with the matches (`extra` adds the teams the story
+    does not put on the route); the Premium ones only when the goal is after the story. `grades` is the option's value
+    (0 to 2)."""
     allowed = {grade for _, grade, _ in FRIENDLY_GRADES[:grades + 1]}
     return {name: check for name, check in FRIENDLY_CHECKS.items()
-            if check.chapter <= goal_chapter and check.grade in allowed and (extra or not check.extra)}
+            if check.chapter <= goal_chapter and check.grade in allowed
+            and (check.premium or (matches and (extra or not check.extra)))}
 
 
 def friendly_holds_nothing_needed(check: FriendlyCheck) -> bool:
     """Grade S takes skill, and the teams met outside the story take exploring: nobody should wait after them. The
     route stays offered on the bus up to the final match (research/decisions.md, C85)."""
-    return check.extra or check.grade == FRIENDLY_GRADES[-1][1]
+    return check.extra or check.premium or check.grade == FRIENDLY_GRADES[-1][1]
 
 
 class ShopGood(NamedTuple):
@@ -238,7 +268,7 @@ def chapter_name(chapter: int) -> str:
     return f"Chapter {chapter} Completed"
 
 
-CHAPTER_ENDS: dict[str, int] = {chapter_name(chapter): chapter for chapter in range(1, LAST_CHAPTER)}
+CHAPTER_ENDS: dict[str, int] = {chapter_name(chapter): chapter for chapter in range(1, POST_GAME)}
 
 
 def chapter_end_step(chapter: int) -> int:
@@ -262,8 +292,10 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Chapters": set(CHAPTER_ENDS),
     "Challenges": set(CHALLENGES),
     "Story Gifts": set(STORY_GIFTS),
-    "Friendly Matches": {name for name, check in FRIENDLY_CHECKS.items() if not check.grade},
-    "Friendly Match Grades": {name for name, check in FRIENDLY_CHECKS.items() if check.grade},
+    "Friendly Matches": {name for name, check in FRIENDLY_CHECKS.items() if not check.grade and not check.premium},
+    "Friendly Match Grades": {name for name, check in FRIENDLY_CHECKS.items() if check.grade and not check.premium},
+    "Premium Matches": {name for name, check in FRIENDLY_CHECKS.items() if not check.grade and check.premium},
+    "Premium Match Grades": {name for name, check in FRIENDLY_CHECKS.items() if check.grade and check.premium},
     "Shops": set(SHOP_GOODS),
 }
 
@@ -291,7 +323,8 @@ def revisitable(data: ChestData) -> bool:
 
 def included_chests(goal_chapter: int) -> list[ChestData]:
     """The chests up to the goal chapter (the ones that only appear after the end are left out, and the missable ones)."""
-    return [data for data in CHESTS if data.chapter <= goal_chapter and data.number not in MISSABLE_CHESTS]
+    return [data for data in CHESTS
+            if data.chapter <= min(goal_chapter, LAST_CHAPTER) and data.number not in MISSABLE_CHESTS]
 
 
 def holds_nothing_needed(data: ChestData, goal_chapter: int) -> bool:
@@ -302,7 +335,7 @@ def holds_nothing_needed(data: ChestData, goal_chapter: int) -> bool:
 
 
 def included_matches(goal_chapter: int) -> dict[str, StoryMatch]:
-    return {name: match for name, match in STORY_MATCHES.items() if match.chapter <= goal_chapter}
+    return {name: match for name, match in STORY_MATCHES.items() if match.chapter <= min(goal_chapter, LAST_CHAPTER)}
 
 
 def included_chapter_ends(goal_chapter: int) -> dict[str, int]:
@@ -311,7 +344,7 @@ def included_chapter_ends(goal_chapter: int) -> dict[str, int]:
 
 
 def included_gifts(goal_chapter: int) -> dict[str, StoryGift]:
-    return {name: gift for name, gift in STORY_GIFTS.items() if gift.chapter <= goal_chapter}
+    return {name: gift for name, gift in STORY_GIFTS.items() if gift.chapter <= min(goal_chapter, LAST_CHAPTER)}
 
 
 def included_challenges(goal_chapter: int, tiers: int) -> dict[str, int]:
@@ -334,7 +367,7 @@ def original_contents(goal_chapter: int) -> list[str]:
 
 
 def create_all_locations(world: InazumaEleven2World) -> None:
-    goal = world.options.goal_chapter.value
+    goal = world.goal_chapter
     for data in included_chests(goal):
         location = InazumaEleven2Location(world.player, data.name, LOCATION_NAME_TO_ID[data.name],
                                           world.get_region(chapter_region(data.chapter)))

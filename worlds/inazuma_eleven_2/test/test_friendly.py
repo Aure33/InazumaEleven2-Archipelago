@@ -3,7 +3,7 @@ from BaseClasses import ItemClassification
 from .. import ram
 from ..client import Snapshot, done_locations, friendly_done
 from ..items import PROGRESSIVE_CHAPTER
-from ..locations import FRIENDLY_CHECKS, FRIENDLY_IDS, FRIENDLY_TEAMS, LOCATION_NAME_TO_ID, included_friendlies
+from ..locations import CHAOS, FRIENDLY_CHECKS, PREMIUM_TEAMS, POST_GAME, friendly_name, FRIENDLY_IDS, FRIENDLY_TEAMS, LOCATION_NAME_TO_ID, included_friendlies
 from . import InazumaEleven2TestBase
 
 
@@ -17,7 +17,8 @@ def friendly_locations(test: InazumaEleven2TestBase) -> set[str]:
     return {location.name for location in test.multiworld.get_locations(test.player)} & set(FRIENDLY_CHECKS)
 
 
-STORY_FRIENDLIES = {name for name, check in FRIENDLY_CHECKS.items() if not check.extra}
+STORY_FRIENDLIES = {name for name, check in FRIENDLY_CHECKS.items() if not check.extra and not check.premium}
+EXTRA_ROUTE = {name for name, check in FRIENDLY_CHECKS.items() if not check.premium}
 
 
 class TestFriendlyData(InazumaEleven2TestBase):
@@ -25,11 +26,12 @@ class TestFriendlyData(InazumaEleven2TestBase):
 
     def test_ids_are_unique_and_places_fit_the_records(self) -> None:
         self.assertEqual(len(LOCATION_NAME_TO_ID), len(set(LOCATION_NAME_TO_ID.values())))
-        self.assertEqual(len(FRIENDLY_IDS), 3 * len(FRIENDLY_TEAMS))
+        self.assertEqual(len(FRIENDLY_IDS), 3 * (len(FRIENDLY_TEAMS) + len(PREMIUM_TEAMS)))
         self.assertEqual(len(FRIENDLY_TEAMS), 23)
         self.assertEqual(len(FRIENDLY_TEAMS), len({match.node for match in FRIENDLY_TEAMS.values()}))
-        for match in FRIENDLY_TEAMS.values():
+        for match in (*FRIENDLY_TEAMS.values(), *PREMIUM_TEAMS.values()):
             self.assertLess(2 * match.node + 1, ram.ROUTE_RECORDS_SIZE)
+        self.assertEqual(len(PREMIUM_TEAMS), len({match.node for match in PREMIUM_TEAMS.values()}))
 
     def test_included(self) -> None:
         self.assertFalse(included_friendlies(10, False, 2))
@@ -65,7 +67,7 @@ class TestFriendlyExtraTeams(InazumaEleven2TestBase):
     options = {"friendly_matches": True, "friendly_match_grades": "a_and_s", "friendly_match_extra_teams": True}
 
     def test_every_team_is_a_location_and_holds_nothing_needed(self) -> None:
-        self.assertEqual(friendly_locations(self), set(FRIENDLY_CHECKS))
+        self.assertEqual(friendly_locations(self), EXTRA_ROUTE)
         self.assertEqual(self.world.fill_slot_data()["friendly_extra_teams"], 1)
         needed = self.world.create_item(PROGRESSIVE_CHAPTER)
         for name, check in FRIENDLY_CHECKS.items():
@@ -122,3 +124,49 @@ class TestFriendlyGrades(InazumaEleven2TestBase):
         self.assertFalse(self.can_reach_location("Friendly Match - Alpine"))
         self.collect_by_name([PROGRESSIVE_CHAPTER])
         self.assertTrue(self.can_reach_location("Friendly Match - Alpine"))
+
+
+class TestPremiumRouteGoal(InazumaEleven2TestBase):
+    options = {"goal": "premium_route", "friendly_match_grades": "a_and_s"}
+
+    def test_the_whole_story_then_the_premium_teams(self) -> None:
+        premium = {name for name, check in FRIENDLY_CHECKS.items() if check.premium}
+        self.assertEqual(len(PREMIUM_TEAMS), 35)
+        self.assertEqual(len(premium), 105)
+        self.assertEqual(friendly_locations(self), premium)  # the Extra route's teams need the option Friendly Matches
+        data = self.world.fill_slot_data()
+        self.assertEqual((data["goal_chapter"], data["goal_premium_route"], data["goal_story_step"]), (POST_GAME, 1, 0))
+        self.assertEqual(data["friendly_match_grades"], 2)
+        names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
+        self.assertIn("Chapter 10 Completed", names)
+
+    def test_nothing_needed_is_placed_in_a_premium_match(self) -> None:
+        needed = self.world.create_item(PROGRESSIVE_CHAPTER)
+        for name, check in FRIENDLY_CHECKS.items():
+            if check.premium:
+                self.assertFalse(self.world.get_location(name).item_rule(needed), name)
+
+    def test_the_premium_matches_come_after_the_story(self) -> None:
+        chaos = friendly_name(CHAOS)
+        self.assertFalse(self.can_reach_location(chaos))
+        self.collect_by_name([f"Level {level} card key" for level in range(1, 5)])
+        self.collect([self.world.create_item(PROGRESSIVE_CHAPTER) for _ in range(8)])
+        self.assertFalse(self.can_reach_location(chaos))
+        self.collect(self.world.create_item(PROGRESSIVE_CHAPTER))
+        self.assertTrue(self.can_reach_location(chaos))
+
+    def test_the_goal_is_to_beat_chaos(self) -> None:
+        chaos = FRIENDLY_CHECKS[friendly_name(CHAOS)]
+        self.assertEqual(chaos.node, 126 + 21)
+        self.assertEqual(FRIENDLY_IDS[friendly_name(CHAOS)], 10_021)
+        self.assertEqual(FRIENDLY_IDS[friendly_name("New Zeus", " (Grade S)")], 10_000 + 200 + 42 + 17)
+        self.assertFalse(friendly_done(route(chaos.node, 0, 0), chaos))
+        self.assertTrue(friendly_done(route(chaos.node, 1, 4), chaos))
+
+
+class TestPremiumGoalWithTheMatches(InazumaEleven2TestBase):
+    options = {"goal": "premium_route", "friendly_matches": True}
+
+    def test_both_routes_are_locations(self) -> None:
+        self.assertEqual(friendly_locations(self), {name for name, check in FRIENDLY_CHECKS.items()
+                                                    if not check.grade and not check.extra})

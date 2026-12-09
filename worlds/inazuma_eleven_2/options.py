@@ -78,6 +78,38 @@ class DeathLinkPenalty(Choice):
     default = 0
 
 
+class ExpMultiplier(Choice):
+    """
+    Multiplies the experience your players get from matches and challenges: x1 (the game as it is), x1_25, x1_5, x2,
+    x3, x4 or x5. Parts of a point are lost (x1_25 on 9 points gives 11). The end of match screen may still show the
+    normal amount.
+    """
+
+    display_name = "Experience Multiplier"
+    option_x1 = 100
+    option_x1_25 = 125
+    option_x1_5 = 150
+    option_x2 = 200
+    option_x3 = 300
+    option_x4 = 400
+    option_x5 = 500
+    default = 100
+
+
+class ShopChecks(Range):
+    """
+    The first purchase of a shop good sends a check, and the shop shows what you will get instead of the good's name:
+    this sets how many goods of each shop are checks, cheapest first (0 for none, 8 at most). The 25 shops with a
+    counter count: groceries, kit shops and technique manual shops. Prices stay the same; once bought, the good is sold
+    as usual. Nothing needed to go on is placed in a shop.
+    """
+
+    display_name = "Shop Checks"
+    range_start = 0
+    range_end = 8
+    default = 0
+
+
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
     goal_chapter: GoalChapter
@@ -86,4 +118,6 @@ class InazumaEleven2Options(PerGameCommonOptions):
     friendly_matches: FriendlyMatches
     friendly_match_grades: FriendlyMatchGrades
     death_link: DeathLink
+    exp_multiplier: ExpMultiplier
     death_link_penalty: DeathLinkPenalty
+    shop_checks: ShopChecks

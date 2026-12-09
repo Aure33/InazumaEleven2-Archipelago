@@ -5,6 +5,17 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Option **Shop Checks** (0 to 8 goods per shop, 0 by default): the first purchase of a good is a check, in the 25 shops
+  with a counter, cheapest goods first. In the shop, a good to check reads "item (player)" (your own items too); the
+  client takes one copy back after the purchase. Nothing needed to go on is placed in a shop. The PopTracker pack has a
+  Shops tab.
+- **Chests say what they hold**: opening one shows the Archipelago item (and the player it is for) instead of the
+  game's original item. This is in the client, so it also works in games already generated.
+- Option **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4`, `x5`; `x1` by default): matches and challenges
+  give your players more experience. The client changes the game's gain in memory while it is connected.
+- Fix, Death Link: the client misread the match state (it followed the opposing team's form, which depends on the goal
+  difference). A match lost by one or two goals sent no death; a match 3 goals behind sent one before it was over; a
+  death received while leading by 3 goals took points instead of losing the match.
 - Fix, Death Link: a death received in the first half of the final match no longer comes back. The second half keeps
   the 0-40, and losing it was sent to the other players as a new death.
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,

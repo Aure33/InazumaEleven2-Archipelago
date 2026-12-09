@@ -8,6 +8,11 @@ from typing import NamedTuple
 
 MAIN_RAM = "Main RAM"
 
+EXP_GAIN_CODE = (0x07E9E4, 0x083D8C)
+"""ARM9 code, same place in the four releases (not shifted like the data): the two `mov r5, r2` that take the experience
+gained (research/decisions.md, C96). The first is in the function that adds it to a player, the second in the one that
+gives it to the other version of the same character."""
+
 ROM_HEADER_COPY = 0x3FFE00
 """Copy of the cartridge header made at boot (DS address 0x027FFE00): title, then game code at +0x0C."""
 TITLE = b"INAZUMA11\0\0\0"
@@ -34,9 +39,10 @@ STORY_STEP = 0x0DB8B0
 CURRENT_MAP = 0x0D3AC8
 """8 bytes of text, the code of the current map (mr01b04...); empty on the title screen."""
 
-MATCH_PHASE = 0x0CA27D
-"""u8: 0 outside a match, 1 or 2 during a match or a challenge, from its kick-off screen (Run away / Start) to its
-result screen ("Full Time") included (research/decisions.md, C50)."""
+MATCH_PHASE = 0x0CA255
+"""u8: 1 while a match or a challenge is being played, from its kick-off screen (Run away / Start) to the closing of its
+result screen, 0 otherwise. Not 0x0CA27D (used before #85): that byte is the opposing team's form (2 if it leads by 3
+goals or more, 0 if it trails by 3 or more, 1 otherwise), written at each goal (research/decisions.md, C97, C98)."""
 MATCH_START_HALF = 0x0E8308
 """u16, the half the match being played starts in: word 6 of its games.dat record, copied at 0x0E82FC when the match is
 set up (research/decisions.md, C76). 1, or 2 for the second part of a match that a scene splits at half time; the copy
@@ -67,6 +73,17 @@ SCENE_STEP = 0x0DFC34
 """u32, step of the scene manager, 0 when no scene runs. Writing SCENE_MODE 1 then step 5 sends the game back to the
 title screen; never during a scene, which freezes the game (Inazuma Eleven 1, C71)."""
 
+ITEM_TABLE_POINTER = 0x0E8D20
+"""u32, the DS address of the table of the items (research/decisions.md, C100): the records of the game's items, 48 bytes
+each, item n at the pointer + 48 * n. A shop draws the name and the price of its goods from it when its list opens."""
+ITEM_RECORD_SIZE = 48
+ITEM_NAME_SIZE = 32
+"""Name of an item, at the start of its record."""
+ITEM_PRICE = 36
+"""u16 of a record: its price in a shop."""
+DS_MAIN_RAM = 0x02000000
+DS_MAIN_RAM_SIZE = 0x400000
+
 POINTS_CAP = 999_999
 ITEM_CAP = 99
 
@@ -92,23 +109,51 @@ class Addresses(NamedTuple):
     scene_step: int
     challenge_wins: int
     route_records: int
+    characters: int
+    item_table_pointer: int
+
+
+CHARACTERS = 0x187324
+"""Characters of the current map: X, Y, Z (s32) at the start of each record, the first being the one the player
+controls during the story (research/decisions.md, C99)."""
+CHARACTER_SIZE = 0xD4
+CHARACTER_COUNT = 16
+
+
+class ChestText(NamedTuple):
+    """The reward messages (research/decisions.md, C99): ARM9 data, whose places differ between English and French."""
+    pointers: int
+    """Six pointers in a row: manual, formation card, battle card, prestige points, friendship points, item."""
+    originals: tuple[int, ...]
+    buffer: int
+    """A long Nintendo Wi-Fi Connection message (service discontinued), reused for our text."""
+    buffer_size: int
+
+
+CHEST_TEXTS = {
+    False: ChestText(0x0B57D0, (0x020B3510, 0x020B397C, 0x020B37C4, 0x020B378C, 0x020B389C, 0x020B311C), 0x0B569C, 171),
+    True: ChestText(0x0B5DEC, (0x020B3AB0, 0x020B4BC8, 0x020B4A18, 0x020B3DC8, 0x020B3900, 0x020B3290), 0x0B5CA0, 194),
+}
+"""French release? -> its reward messages. The two Firestorm and Blizzard releases of a language share them."""
 
 
 class Release(NamedTuple):
     at: Addresses
     blizzard: bool
     """True for Blizzard, whose chests differ in a few places."""
+    french: bool = False
 
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
-                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS)
+                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS, CHARACTERS,
+                    ITEM_TABLE_POINTER)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {
     b"BEEP": Release(ENGLISH, False),
     b"BEBP": Release(ENGLISH, True),
-    b"BEEF": Release(FRENCH, False),
-    b"BEBF": Release(FRENCH, True),
+    b"BEEF": Release(FRENCH, False, True),
+    b"BEBF": Release(FRENCH, True, True),
 }
 """Game code (header copy +0x0C) -> that release."""

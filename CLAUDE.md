@@ -103,6 +103,9 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - #76 fait (2026-12-09) : 11 autres équipes sur le parcours Extra (capitaine à battre sur sa carte), 67 équipes
     Premium après la fin (C93, C94, [research/matchs_amicaux.md](research/matchs_amicaux.md)). **Option à choisir par
     l'utilisateur.** Suivant : #73. Pas de BizHawk tant que la conversation d'IE1 n'a pas fini son issue.
+  - 2026-12-09 : #73 (`exp_multiplier`), #74 (coffres qui annoncent leur objet) et #85 (vrais indicateurs de match du
+    DeathLink) fusionnés ; #75 (`shop_checks`, 25 boutiques, C100, D47) codé et essayé en jeu. Restent #80 (essai du
+    capitaine en jeu, PR #82) et #81 (but « battre Chaos », recherche PR #83).
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

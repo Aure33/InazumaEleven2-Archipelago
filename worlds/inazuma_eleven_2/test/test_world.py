@@ -7,7 +7,7 @@ from ..location_data import CHESTS, ITEMS, POINTS
 from ..locations import (CHALLENGES, CHAPTER_ENDS, GIFT_ITEM_NAMES, STORY_CHALLENGES, STORY_GIFTS, included_challenges,
                          included_gifts, GOAL_EVENT, LOCATION_NAME_TO_ID, MISSABLE_CHESTS, STORY_MATCHES,
                          INSTITUTE_MAPS, VANISHING_CHESTS, VICTORY, included_chapter_ends, included_chests,
-                         included_matches, revisitable, FRIENDLY_CHECKS)
+                         included_matches, included_shop_goods, revisitable, FRIENDLY_CHECKS, SHOP_GOODS)
 from . import InazumaEleven2TestBase
 
 
@@ -20,7 +20,8 @@ class WorldContents:
         expected = ({data.name for data in included_chests(goal)} | set(included_matches(goal))
                     | set(included_chapter_ends(goal))
                     | set(included_challenges(goal, self.world.options.challenge_wins.value))
-                    | set(included_gifts(goal)))
+                    | set(included_gifts(goal))
+                    | set(included_shop_goods(goal, self.world.options.shop_checks.value)))
         self.assertEqual(expected, names)
         pool = Counter(item.name for item in self.multiworld.itempool if item.player == self.player)
         self.assertEqual(len(names), sum(pool.values()))
@@ -143,7 +144,7 @@ class TestData(InazumaEleven2TestBase):
             self.assertEqual(len(table), len(set(table.values())))
         self.assertEqual(len(LOCATION_NAME_TO_ID),
                          len(CHESTS) + len(STORY_MATCHES) + len(CHAPTER_ENDS) + len(CHALLENGES) + len(STORY_GIFTS)
-                         + len(FRIENDLY_CHECKS))
+                         + len(FRIENDLY_CHECKS) + len(SHOP_GOODS))
 
     def test_gifts_belong_to_their_chapter(self) -> None:
         for name, gift in STORY_GIFTS.items():

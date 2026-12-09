@@ -1,11 +1,16 @@
+import struct
 import unittest
 
 from .. import ram
 from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, chapter_of, done_locations,
                       gift_take_backs, given_amount,
                       in_game, key_quantities, newly_opened, received_writes, release_of, tracker_keys)
+from ..chest_text import WORDS, chest_in_reach, message, player_position
+from ..experience import EXP_WORDS, exp_word, needs_patch
 from ..items import ITEM_NAME_TO_ID
+from ..location_data import CHEST_POSITIONS, CHESTS
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_GIFTS
+from ..options import ExpMultiplier
 from ..rom import check_header
 
 
@@ -50,6 +55,50 @@ class TestTracker(unittest.TestCase):
 
     def test_keys_are_per_slot(self) -> None:
         self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
+
+
+class TestChestText(unittest.TestCase):
+    def test_the_player_is_the_first_character(self) -> None:
+        table = struct.pack("<3i", 5, 6, 7) + bytes(ram.CHARACTER_SIZE - 12)
+        self.assertEqual((5, 7), player_position(table))
+
+    def test_the_nearest_closed_chest_of_the_map(self) -> None:
+        chest = CHESTS[0]
+        x, z = CHEST_POSITIONS[chest.number][chest.map]
+        closed = bytes(ram.OPENED_CHESTS_SIZE)
+        wanted = {chest.number}
+        self.assertEqual(chest.number, chest_in_reach(chest.map, (x, z + 3000), closed, 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z + 30_000), closed, 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z), with_chest(chest.number), 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z), closed, chest.chapter - 1, wanted))
+        self.assertIsNone(chest_in_reach("mr99x99", (x, z), closed, 11, wanted))
+
+    def test_the_message_fits_its_room(self) -> None:
+        self.assertEqual(b"Item found:\nGym key!\0", message(WORDS[False], "Gym key", None, 171))
+        self.assertEqual(b"Item found:\nSenzu Bean\nfor Goku!\0", message(WORDS[False], "Senzu Bean", "Goku", 171))
+        self.assertEqual(b"Vous obtenez:\nShield\npour Goku!\0", message(WORDS[True], "Shield", "Goku", 194))
+        long = message(WORDS[False], "A very long item name that goes on and on % \u00e9 forever " * 3, "Name" * 20, 171)
+        self.assertLessEqual(len(long), 171)
+        self.assertNotIn(b"%", long)
+        self.assertTrue(all(len(line) <= 31 for line in long.rstrip(b"\0").split(b"\n")))
+
+    def test_every_chest_has_a_position_and_every_language_a_message(self) -> None:
+        self.assertEqual([], [data.name for data in CHESTS if data.map not in CHEST_POSITIONS.get(data.number, {})])
+        self.assertEqual({False, True}, set(ram.CHEST_TEXTS))
+        self.assertEqual({False, True}, set(WORDS))
+        self.assertEqual({False, True}, {release.french for release in ram.RELEASES.values()})
+
+
+class TestExperience(unittest.TestCase):
+    def test_every_choice_has_its_instruction(self) -> None:
+        self.assertEqual(set(ExpMultiplier.name_lookup), set(EXP_WORDS))
+
+    def test_only_known_code_is_replaced(self) -> None:
+        self.assertTrue(needs_patch(exp_word(100), 150))
+        self.assertTrue(needs_patch(exp_word(500), 100))  # another seed was played: back to the game's own
+        self.assertFalse(needs_patch(exp_word(150), 150))
+        self.assertFalse(needs_patch(exp_word(100), 100))
+        self.assertFalse(needs_patch(bytes(4), 150))
 
 
 class TestReading(unittest.TestCase):

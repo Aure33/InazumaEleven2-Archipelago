@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Option **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4`, `x5`; `x1` by default): matches and challenges
+  give your players more experience. The client changes the game's gain in memory while it is connected.
 - Fix, Death Link: a death received in the first half of the final match no longer comes back. The second half keeps
   the 0-40, and losing it was sent to the other players as a new death.
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,

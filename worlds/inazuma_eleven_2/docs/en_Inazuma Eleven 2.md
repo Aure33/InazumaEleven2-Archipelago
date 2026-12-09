@@ -26,6 +26,10 @@ where you first beat it. With **Friendly Match Grades**, the grade of your win i
 3 goals or more), `a_and_s` also grade S (win by 5 goals or more without conceding). The game keeps your best grade and
 you can play a team again.
 
+With **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4` or `x5`; `x1` by default), matches and challenges give
+your players that much more experience, and they level up as usual. It works while the client is connected; parts of a
+point are lost, and the end of match screen may still show the normal amount.
+
 ## What is the goal?
 
 Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the

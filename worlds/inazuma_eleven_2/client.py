@@ -18,6 +18,7 @@ from worlds._bizhawk.client import BizHawkClient
 from . import ram
 from .chapters import reachable_chapter, step_to_write
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
+from .experience import exp_word, needs_patch
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, FRIENDLY_CHECKS, FRIENDLY_IDS,
@@ -252,6 +253,7 @@ class InazumaEleven2Client(BizHawkClient):
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:
             return
         try:
+            await self.set_exp_multiplier(ctx)
             snapshot = await self.read_snapshot(ctx)
             if not in_game(snapshot.map_code):
                 self.previous, self.pending, self.gift_floors = None, [], {}
@@ -282,6 +284,20 @@ class InazumaEleven2Client(BizHawkClient):
             self.previous = await self.handle_death_link(ctx, snapshot)
         except bizhawk.RequestFailedError:
             pass
+
+    async def set_exp_multiplier(self, ctx: BizHawkClientContext) -> None:
+        """Option exp_multiplier (experience.py). Checked at every pass: a reboot puts the original code back. A seed
+        without the option gets the original, in case another seed was played since the last reboot."""
+        percent = (ctx.slot_data or {}).get("exp_multiplier", 100)
+        found = await bizhawk.read(ctx.bizhawk_ctx, [(address, 4, ram.MAIN_RAM) for address in ram.EXP_GAIN_CODE])
+        stale = [(address, current) for address, current in zip(ram.EXP_GAIN_CODE, found)
+                 if needs_patch(current, percent)]
+        if not stale:
+            return
+        if await bizhawk.guarded_write(ctx.bizhawk_ctx,
+                                       [(address, exp_word(percent), ram.MAIN_RAM) for address, _ in stale],
+                                       [(address, current, ram.MAIN_RAM) for address, current in stale]):
+            logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
 
     async def hold_chapters(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
         """Option progressive_chapters (chapters.py): hold the story at the start of a chapter, release it once its

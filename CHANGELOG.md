@@ -5,6 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Fix, Death Link: the client misread the match state (it followed the opposing team's form, which depends on the goal
+  difference). A match lost by one or two goals sent no death; a match 3 goals behind sent one before it was over; a
+  death received while leading by 3 goals took points instead of losing the match.
 - Fix, Death Link: a death received in the first half of the final match no longer comes back. The second half keeps
   the 0-40, and losing it was sent to the other players as a new death.
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,

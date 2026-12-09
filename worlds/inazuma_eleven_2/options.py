@@ -96,6 +96,20 @@ class ExpMultiplier(Choice):
     default = 100
 
 
+class ShopChecks(Range):
+    """
+    The first purchase of a shop good sends a check, and the shop shows what you will get instead of the good's name:
+    this sets how many goods of each shop are checks, cheapest first (0 for none, 8 at most). The 25 shops with a
+    counter count: groceries, kit shops and technique manual shops. Prices stay the same; once bought, the good is sold
+    as usual. Nothing needed to go on is placed in a shop.
+    """
+
+    display_name = "Shop Checks"
+    range_start = 0
+    range_end = 8
+    default = 0
+
+
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
     goal_chapter: GoalChapter
@@ -106,3 +120,4 @@ class InazumaEleven2Options(PerGameCommonOptions):
     death_link: DeathLink
     exp_multiplier: ExpMultiplier
     death_link_penalty: DeathLinkPenalty
+    shop_checks: ShopChecks

@@ -38,3 +38,17 @@ Zeus (Old pin badge) et Genesis (Tsunami Boost).
 
 `GameClear` (`0x020DB8C8`) passe à 1 à la fin de l'histoire (C71). Ces parcours viennent donc **après l'objectif** de
 la partie : leurs victoires n'enverraient plus rien d'utile aux autres joueurs.
+
+## Où le jeu range les parcours (C95)
+Un bloc sauvegardé de 420 octets à `0x020CA76C` (`0CA76C` en offset Main RAM) = 5 parcours de **84 octets** (`0x54`) :
+parcours *k* = `0CA76C + 84 × k`, 0 = Extra, 1–4 = Premium. Dans chaque parcours : u16 par case (victoires << 5 | note),
+masque « équipes connues » à +`0x44`, masque « cases jouables » à +`0x4C`. Lu dans le code (la fonction de chargement
+de la sauvegarde copie 26 × 16 + 4 octets ; les lecteurs de l'écran des parcours font `adresse + parcours × 0x54`).
+**Pas encore essayé en jeu** : le n° de case des Premium (257 + *n* dans la table) donne-t-il l'indice *n* ?
+
+## Ce que demande le parcours 3 (celui de la branche Chaos)
+- L'hôte (Mary Times Coach, à Mary Times) n'apparaît qu'avec `GameClear` ≥ 1, donc après la fin de l'histoire.
+- Sa 3e branche (Robot Guards → Prominence / Diamond Dust → **Chaos**) s'ouvre par les scènes du chapitre 11
+  (`22501102` / `22511102` ouvre Prominence, `22110900` ouvre Chaos) : il faut avancer dans l'après-jeu.
+- Chaos est la dernière équipe de cette branche, puis une case de récompense.
+

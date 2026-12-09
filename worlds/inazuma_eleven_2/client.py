@@ -18,6 +18,7 @@ from worlds._bizhawk.client import BizHawkClient
 from . import ram
 from .chapters import reachable_chapter, step_to_write
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
+from .chest_text import WORDS, chest_in_reach, message, player_position, pointer_bytes
 from .experience import exp_word, needs_patch
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
@@ -214,6 +215,10 @@ class InazumaEleven2Client(BizHawkClient):
         """Data storage key -> the value last sent for the tracker."""
         self.death = DeathTracker()
         self.previous_death_link = 0.0
+        self.french = False
+        self.chest_text_seen: tuple | None = None
+        """What the chest message was last chosen from: nothing is changed while the player stands still."""
+        self.scouted: tuple | None = None
 
     async def validate_rom(self, ctx: BizHawkClientContext) -> bool:
         try:
@@ -224,6 +229,8 @@ class InazumaEleven2Client(BizHawkClient):
         if release is None:
             return False
         self.at = release.at
+        self.french = release.french
+        self.chest_text_seen = None
         self.chest_contents = BLIZZARD_CHESTS if release.blizzard else FIRESTORM_CHESTS
         self.previous, self.pending, self.sent_to_tracker = None, [], {}
         self.death = DeathTracker()  # a new game: nothing seen yet
@@ -261,6 +268,8 @@ class InazumaEleven2Client(BizHawkClient):
                 return
 
             await self.send_to_tracker(ctx, snapshot)
+            await self.scout(ctx)
+            await self.set_chest_text(ctx, snapshot)
 
             new_checks = done_locations(snapshot, ctx.server_locations) - ctx.locations_checked
             if new_checks:
@@ -298,6 +307,45 @@ class InazumaEleven2Client(BizHawkClient):
                                        [(address, exp_word(percent), ram.MAIN_RAM) for address, _ in stale],
                                        [(address, current, ram.MAIN_RAM) for address, current in stale]):
             logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
+
+    async def scout(self, ctx: BizHawkClientContext) -> None:
+        """Ask once what the chests of the slot hold, to say it in the game (no hint is made)."""
+        locations = sorted(location for location in ctx.server_locations
+                           if location - CHEST_ID_BASE in self.chest_contents)
+        if self.scouted != (ctx.seed_name, ctx.slot) and locations:
+            await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
+            self.scouted = (ctx.seed_name, ctx.slot)
+
+    async def set_chest_text(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """Near a closed chest, the game's reward messages say what the chest really holds (chest_text.py)."""
+        chests = {location - CHEST_ID_BASE for location in ctx.server_locations
+                  if location - CHEST_ID_BASE in self.chest_contents}
+        release = ram.CHEST_TEXTS[self.french]
+        characters, pointers = await bizhawk.read(ctx.bizhawk_ctx, [
+            (self.at.characters, ram.CHARACTER_SIZE * ram.CHARACTER_COUNT, ram.MAIN_RAM),
+            (release.pointers, 4 * len(release.originals), ram.MAIN_RAM)])
+        ours, originals = pointer_bytes(release, True), pointer_bytes(release, False)
+        if pointers not in (ours, originals):  # not the code we know
+            return
+        position = player_position(characters)
+        # The message is made when the chest opens: while the player stands still, it is left as it is.
+        seen = (snapshot.map_code, position, len(ctx.locations_info))
+        if seen == self.chest_text_seen:
+            return
+        number = chest_in_reach(snapshot.map_code[:7].decode(), position, snapshot.chests,
+                                chapter_of(snapshot.story_step), chests)
+        found = None if number is None else ctx.locations_info.get(CHEST_ID_BASE + number)
+        if found is None:
+            writes = [(release.pointers, originals, ram.MAIN_RAM)] if pointers != originals else []
+        else:
+            other = None if ctx.slot_concerns_self(found.player) else ctx.player_names[found.player]
+            text = message(WORDS[self.french], ctx.item_names.lookup_in_slot(found.item, found.player), other,
+                           release.buffer_size)
+            writes = [(release.buffer, text, ram.MAIN_RAM), (release.pointers, ours, ram.MAIN_RAM)]
+        if writes and not await bizhawk.guarded_write(ctx.bizhawk_ctx, writes,
+                                                      [(release.pointers, pointers, ram.MAIN_RAM)]):
+            return
+        self.chest_text_seen = seen
 
     async def hold_chapters(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
         """Option progressive_chapters (chapters.py): hold the story at the start of a chapter, release it once its

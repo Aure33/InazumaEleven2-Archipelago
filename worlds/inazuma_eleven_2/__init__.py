@@ -84,5 +84,7 @@ class InazumaEleven2World(World):
                 "friendly_extra_teams": int(bool(self.options.friendly_matches and self.options.friendly_match_extra_teams)),
                 # Experience in percent: the client patches the game's gain instruction (experience.py).
                 "exp_multiplier": self.options.exp_multiplier.value,
+                # Goods per shop that are checks (shops.py); the PopTracker pack shows those.
+                "shop_checks": self.options.shop_checks.value,
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

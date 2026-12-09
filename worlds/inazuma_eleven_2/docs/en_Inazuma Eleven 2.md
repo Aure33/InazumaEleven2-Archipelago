@@ -38,6 +38,14 @@ With **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4` or `x5`; `x1` 
 your players that much more experience, and they level up as usual. It works while the client is connected; parts of a
 point are lost, and the end of match screen may still show the normal amount.
 
+With **Shop Checks** (0 to 8, 0 by default), the first purchase of a good is a check, in each of the 25 shops that have
+a counter (groceries, kit shops and technique manual shops), the cheapest goods first. In the shop, a good still to
+check reads "item (player)" (your own items too), with the usual price; buy it and the check is sent. The game's
+own good is not kept: one copy is taken back (if you buy several, the others stay). Afterwards the good is sold under
+its own name as usual. The description under the list is still the original good's. Nothing needed to go on is placed
+in a shop, and a good bought while the client is closed does not count. Shops only count from the chapter where you
+can reach them (Inazuma Town in chapter 1, then one town per chapter).
+
 When you open a chest, the game says what it really holds, and for whom when the item is another player's. This is
 done by the client: the chest has to be opened while it is connected.
 

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from BaseClasses import ItemClassification, Location
 
 from .items import CARD_KEYS, GAME_NAME, InazumaEleven2Item
-from .location_data import CHESTS, ChestData
+from .location_data import CHESTS, SHOPS, ChestData
 from .regions import chapter_region
 
 if TYPE_CHECKING:
@@ -24,6 +24,8 @@ CHALLENGE_ID_BASE = 7_000
 FRIENDLY_ID_BASE = 8_000
 """A friendly match win's location ID is FRIENDLY_ID_BASE + the team's place on the Extra Competition Route; its grade
 locations are 100 (grade A) and 200 (grade S) further."""
+SHOP_ID_BASE = 12_000
+"""A shop good's location ID is SHOP_ID_BASE + 10 * its shop number + its rank, cheapest first."""
 LAST_CHAPTER = 10
 INSTITUTE_CHAPTER = 9
 """The story goes through the four security doors of the Alius Academy institute in this chapter."""
@@ -195,6 +197,32 @@ def friendly_holds_nothing_needed(check: FriendlyCheck) -> bool:
     return check.extra or check.grade == FRIENDLY_GRADES[-1][1]
 
 
+class ShopGood(NamedTuple):
+    shop: int
+    map: str
+    chapter: int
+    rank: int
+    """0 for the cheapest good of its shop: the option shop_checks keeps the ranks below its value."""
+    item: int
+    price: int
+
+
+# Option shop_checks (research/decisions.md, C100): buying a good the first time sends a check.
+SHOP_GOODS: dict[str, ShopGood] = {
+    f"{shop.name} - Buy {names[1].decode()}": ShopGood(shop.number, shop.map, shop.chapter, rank, item, price)
+    for shop in SHOPS for rank, (item, price, *names) in enumerate(shop.goods)
+}
+
+
+def shop_location_id(good: ShopGood) -> int:
+    return SHOP_ID_BASE + 10 * good.shop + good.rank
+
+
+def included_shop_goods(goal_chapter: int, checks: int) -> dict[str, ShopGood]:
+    """Option shop_checks: that many goods of each shop that opens before the goal."""
+    return {name: good for name, good in SHOP_GOODS.items() if good.rank < checks and good.chapter <= goal_chapter}
+
+
 MISSABLE_CHESTS = frozenset({294})
 """Chests that are not locations: Umbrella's map changes during chapter 1 and this one is not on the new map."""
 VANISHING_CHESTS = frozenset({1, 2, 3, 4, 5, 11, 12, 13, 14, 41})
@@ -225,6 +253,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: GIFT_ID_BASE + gift.item for name, gift in STORY_GIFTS.items()},
     **FRIENDLY_IDS,
+    **{name: shop_location_id(good) for name, good in SHOP_GOODS.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {
@@ -235,6 +264,7 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {
     "Story Gifts": set(STORY_GIFTS),
     "Friendly Matches": {name for name, check in FRIENDLY_CHECKS.items() if not check.grade},
     "Friendly Match Grades": {name for name, check in FRIENDLY_CHECKS.items() if check.grade},
+    "Shops": set(SHOP_GOODS),
 }
 
 VICTORY = "Victory"
@@ -333,6 +363,10 @@ def create_all_locations(world: InazumaEleven2World) -> None:
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
         if friendly_holds_nothing_needed(check):
             world.get_location(name).item_rule = lambda item: not item.advancement
+    for name, good in included_shop_goods(goal, world.options.shop_checks.value).items():
+        world.get_region(chapter_region(good.chapter)).add_locations(
+            {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)
+        world.get_location(name).item_rule = lambda item: not item.advancement  # a purchase costs points to earn first
     for name, chapter in included_chapter_ends(goal).items():
         world.get_region(chapter_region(chapter)).add_locations(
             {name: LOCATION_NAME_TO_ID[name]}, InazumaEleven2Location)

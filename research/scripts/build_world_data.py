@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from extract_rom_data import POINT_NAMES, REPO, Rom, graph_chapters, load, read_chests
+from extract_rom_data import ITEM_SIZE, POINT_NAMES, REPO, Rom, graph_chapters, load, read_chests
 from minimap import chest_positions
 
 OUT = REPO / "worlds" / "inazuma_eleven_2" / "location_data.py"
@@ -30,6 +30,35 @@ CHEST_KEYS = {
 }
 """Coffres derrière les 2 portes à clé (rom_names.md, « Portes fermées à clé ») et derrière les barrières de l'institut
 (carte k = passages précédents compris ; hypothèse C22, issue #29)."""
+
+
+SHOP_GOODS = 8
+"""Articles retenus par boutique, les moins chers d'abord (option shop_checks, 0 à 8 ; C100)."""
+SHOP_UNLOCK = 41
+"""item.dat : octet 41 d'un objet, 0 = en vente dès le départ, sinon l'article arrive plus tard (C100)."""
+SHOP_STREETS = {1: "Shopping Area", 2: "Shopping Arcade"}
+"""Deux boutiques d'Inazuma portent le même nom (Kool Kit - Inazuma) : la rue les distingue."""
+
+
+def raw_name(rom: Rom, item: int) -> bytes:
+    """Nom d'un objet tel que le jeu le range dans item.dat (octets, jusqu'au premier zéro)."""
+    return rom.get("data_iz/logic/{lang}/item.dat")[item * ITEM_SIZE:item * ITEM_SIZE + 32].split(b"\0")[0]
+
+
+def shop_lines(fire: Rom, fr: Rom) -> list[str]:
+    """Les boutiques à comptoir : (n° d'objet, prix, nom français, nom anglais) des articles en vente dès le départ."""
+    data = fire.get("data_iz/logic/{lang}/item.dat")
+    lines = []
+    for number, (name, places, items) in fire.shops.items():
+        if not places:
+            continue  # sans comptoir dans les scripts de carte : ouverte autrement (rom_names.md)
+        goods = sorted(((item, fire.price(item), raw_name(fr, item), raw_name(fire, item)) for item in items
+                        if not data[item * ITEM_SIZE + SHOP_UNLOCK]), key=lambda good: good[1])[:SHOP_GOODS]
+        title = f"{name} ({SHOP_STREETS[number]})" if number in SHOP_STREETS else name
+        lines.append(f"    ShopData({number}, {places[0]!r}, {title!r}, {fire.chapters[places[0]]}, (")
+        lines += [f"        {good!r}," for good in goods]
+        lines.append("    )),")
+    return lines
 
 
 SEEN_IN_GAME = {"mr02b04": 1}
@@ -53,6 +82,7 @@ def item_names(rom: Rom, numbers: set[int]) -> dict[int, str]:
 
 def build() -> str:
     fire = load("fire_en")
+    fr = load("fire_fr")
     chests = read_chests(fire)
     placed = [c for c in chests.values() if c.maps and c.fire]
     graph = graph_chapters(fire, fire.areas)
@@ -104,6 +134,19 @@ def build() -> str:
         "from typing import NamedTuple",
         "",
         "",
+        "class ShopData(NamedTuple):",
+        "    number: int",
+        '    """Number of the shop in shop.dat (the line of its name in ShopName.dat)."""',
+        "    map: str",
+        '    """The room of its counter."""',
+        "    name: str",
+        "    chapter: int",
+        '    """Story chapter from which the room can be reached."""',
+        "    goods: tuple[tuple[int, int, bytes, bytes], ...]",
+        ('    """The goods on sale from the start, cheapest first: (item number, price, French name, English name), '
+         'names as the game keeps them."""'),
+        "",
+        "",
         "class ChestData(NamedTuple):",
         "    name: str",
         "    number: int",
@@ -131,6 +174,10 @@ def build() -> str:
         "",
         "CHESTS: tuple[ChestData, ...] = (",
         *chest_lines,
+        ")",
+        "",
+        "SHOPS: tuple[ShopData, ...] = (",
+        *shop_lines(fire, fr),
         ")",
         "",
         "CHEST_POSITIONS: dict[int, dict[str, tuple[int, int]]] = {",

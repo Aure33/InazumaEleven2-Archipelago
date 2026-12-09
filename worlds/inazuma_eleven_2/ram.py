@@ -73,6 +73,17 @@ SCENE_STEP = 0x0DFC34
 """u32, step of the scene manager, 0 when no scene runs. Writing SCENE_MODE 1 then step 5 sends the game back to the
 title screen; never during a scene, which freezes the game (Inazuma Eleven 1, C71)."""
 
+ITEM_TABLE_POINTER = 0x0E8D20
+"""u32, the DS address of the table of the items (research/decisions.md, C100): the records of the game's items, 48 bytes
+each, item n at the pointer + 48 * n. A shop draws the name and the price of its goods from it when its list opens."""
+ITEM_RECORD_SIZE = 48
+ITEM_NAME_SIZE = 32
+"""Name of an item, at the start of its record."""
+ITEM_PRICE = 36
+"""u16 of a record: its price in a shop."""
+DS_MAIN_RAM = 0x02000000
+DS_MAIN_RAM_SIZE = 0x400000
+
 POINTS_CAP = 999_999
 ITEM_CAP = 99
 
@@ -99,6 +110,7 @@ class Addresses(NamedTuple):
     challenge_wins: int
     route_records: int
     characters: int
+    item_table_pointer: int
 
 
 CHARACTERS = 0x187324
@@ -134,7 +146,8 @@ class Release(NamedTuple):
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
-                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS, CHARACTERS)
+                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS, CHARACTERS,
+                    ITEM_TABLE_POINTER)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

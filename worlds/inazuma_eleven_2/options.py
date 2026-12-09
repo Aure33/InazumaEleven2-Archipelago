@@ -65,6 +65,17 @@ class FriendlyMatchGrades(Choice):
     default = 0
 
 
+class FriendlyMatchExtraTeams(Toggle):
+    """
+    With Friendly Matches, also the 11 teams of the Extra Competition Route that the story does not bring: Umbrella,
+    Inazuma Kids FC, Street Sally's, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood and Zeus. Each
+    one appears on the route after you beat its captain on a map, one after the other. Nothing needed to go on is
+    placed there.
+    """
+
+    display_name = "Friendly Match Extra Teams"
+
+
 class DeathLinkPenalty(Choice):
     """
     With Death Link, what a death received outside a match does (during a match or a challenge, it is always lost 0-40).
@@ -85,5 +96,6 @@ class InazumaEleven2Options(PerGameCommonOptions):
     challenge_wins: ChallengeWins
     friendly_matches: FriendlyMatches
     friendly_match_grades: FriendlyMatchGrades
+    friendly_match_extra_teams: FriendlyMatchExtraTeams
     death_link: DeathLink
     death_link_penalty: DeathLinkPenalty

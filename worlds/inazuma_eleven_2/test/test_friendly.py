@@ -17,12 +17,16 @@ def friendly_locations(test: InazumaEleven2TestBase) -> set[str]:
     return {location.name for location in test.multiworld.get_locations(test.player)} & set(FRIENDLY_CHECKS)
 
 
+STORY_FRIENDLIES = {name for name, check in FRIENDLY_CHECKS.items() if not check.extra}
+
+
 class TestFriendlyData(InazumaEleven2TestBase):
     run_default_tests = False
 
     def test_ids_are_unique_and_places_fit_the_records(self) -> None:
         self.assertEqual(len(LOCATION_NAME_TO_ID), len(set(LOCATION_NAME_TO_ID.values())))
         self.assertEqual(len(FRIENDLY_IDS), 3 * len(FRIENDLY_TEAMS))
+        self.assertEqual(len(FRIENDLY_TEAMS), 23)
         self.assertEqual(len(FRIENDLY_TEAMS), len({match.node for match in FRIENDLY_TEAMS.values()}))
         for match in FRIENDLY_TEAMS.values():
             self.assertLess(2 * match.node + 1, ram.ROUTE_RECORDS_SIZE)
@@ -31,6 +35,9 @@ class TestFriendlyData(InazumaEleven2TestBase):
         self.assertFalse(included_friendlies(10, False, 2))
         self.assertEqual(len(included_friendlies(10, True, 0)), 12)
         self.assertEqual(len(included_friendlies(10, True, 2)), 36)
+        self.assertEqual(len(included_friendlies(10, True, 0, True)), 23)
+        self.assertEqual(len(included_friendlies(10, True, 2, True)), 69)
+        self.assertEqual(len(included_friendlies(9, True, 0, True)), 20)  # Genesis, Kirkwood and Zeus wait for chapter 10
         self.assertEqual(set(included_friendlies(3, True, 1)),
                          {f"Friendly Match - {team}{grade}" for team in ("Occult", "Secret Service")
                           for grade in ("", " (Grade A)")})
@@ -54,6 +61,40 @@ class TestFriendlyData(InazumaEleven2TestBase):
                           FRIENDLY_IDS["Friendly Match - Secret Service (Grade A)"]})
 
 
+class TestFriendlyExtraTeams(InazumaEleven2TestBase):
+    options = {"friendly_matches": True, "friendly_match_grades": "a_and_s", "friendly_match_extra_teams": True}
+
+    def test_every_team_is_a_location_and_holds_nothing_needed(self) -> None:
+        self.assertEqual(friendly_locations(self), set(FRIENDLY_CHECKS))
+        self.assertEqual(self.world.fill_slot_data()["friendly_extra_teams"], 1)
+        needed = self.world.create_item(PROGRESSIVE_CHAPTER)
+        for name, check in FRIENDLY_CHECKS.items():
+            if check.extra:
+                self.assertFalse(self.world.get_location(name).item_rule(needed), name)
+
+    def test_a_team_waits_for_its_chapter(self) -> None:
+        self.assertFalse(self.can_reach_location("Friendly Match - Kirkwood"))
+        self.collect_by_name([PROGRESSIVE_CHAPTER] * 8)
+        self.assertFalse(self.can_reach_location("Friendly Match - Kirkwood"))
+        self.collect_by_name([PROGRESSIVE_CHAPTER] + [f"Level {level} card key" for level in range(1, 5)])
+        self.assertTrue(self.can_reach_location("Friendly Match - Kirkwood"))
+
+
+class TestFriendlyExtraTeamsNeedTheMatches(InazumaEleven2TestBase):
+    options = {"friendly_match_extra_teams": True}
+
+    def test_nothing_without_the_matches(self) -> None:
+        self.assertFalse(friendly_locations(self))
+        self.assertEqual(self.world.fill_slot_data()["friendly_extra_teams"], 0)
+
+
+class TestFriendlyExtraTeamsOff(InazumaEleven2TestBase):
+    options = {"friendly_matches": True}
+
+    def test_only_the_story_teams(self) -> None:
+        self.assertEqual(len(friendly_locations(self)), 12)
+
+
 class TestFriendlyOff(InazumaEleven2TestBase):
     options = {"friendly_match_grades": "a_and_s"}
 
@@ -66,15 +107,15 @@ class TestFriendlyGrades(InazumaEleven2TestBase):
     options = {"friendly_matches": True, "friendly_match_grades": "a_and_s"}
 
     def test_locations_and_slot_data(self) -> None:
-        self.assertEqual(friendly_locations(self), set(FRIENDLY_CHECKS))
+        self.assertEqual(friendly_locations(self), STORY_FRIENDLIES)
         slot_data = self.world.fill_slot_data()
         self.assertEqual((slot_data["friendly_matches"], slot_data["friendly_match_grades"]), (1, 2))
 
     def test_nothing_needed_behind_grade_s(self) -> None:
         needed = self.world.create_item(PROGRESSIVE_CHAPTER)
         self.assertEqual(needed.classification, ItemClassification.progression)
-        for name, check in FRIENDLY_CHECKS.items():
-            allowed = check.grade < 12
+        for name in STORY_FRIENDLIES:
+            allowed = FRIENDLY_CHECKS[name].grade < 12
             self.assertEqual(self.world.get_location(name).item_rule(needed), allowed, name)
 
     def test_a_team_waits_for_its_chapter(self) -> None:

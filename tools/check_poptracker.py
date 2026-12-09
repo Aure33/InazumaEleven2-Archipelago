@@ -87,12 +87,13 @@ def main() -> int:
     for goal, tiers in itertools.product(range(1, 11), (0, 3, 10)):
         grades = {0: 0, 3: 1, 10: 2}[tiers]  # friendly matches: off, with grade A, with grades A and S
         world_options = {"goal_chapter": goal, "challenge_wins": tiers, "friendly_matches": tiers > 0,
-                         "friendly_match_grades": grades}
+                         "friendly_match_grades": grades, "friendly_match_extra_teams": tiers == 10}
         multiworld = setup_multiworld(InazumaEleven2World, options=world_options)
         world_names = {location.name for location in multiworld.get_locations(1) if location.address is not None}
         slot_data = multiworld.worlds[1].fill_slot_data()
         base = {"goalch": goal, "chapter": goal, "challenges": slot_data["challenge_wins"],
-                "friendly": slot_data["friendly_matches"], "grades": slot_data["friendly_match_grades"]}
+                "friendly": slot_data["friendly_matches"], "grades": slot_data["friendly_match_grades"],
+                "extra": slot_data["friendly_extra_teams"]}
         shown = {name for name, entry in locations.items() if rules_met(entry.get("visibility_rules", []), base)}
         if shown != world_names:
             errors.append(f"goal {goal}, {tiers} tiers: shown, not in the world: {sorted(shown - world_names)}; "

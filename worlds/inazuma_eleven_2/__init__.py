@@ -81,5 +81,6 @@ class InazumaEleven2World(World):
                 "friendly_matches": self.options.friendly_matches.value,
                 "friendly_match_grades": (self.options.friendly_match_grades.value
                                           if self.options.friendly_matches else 0),
+                "friendly_extra_teams": int(bool(self.options.friendly_matches and self.options.friendly_match_extra_teams)),
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

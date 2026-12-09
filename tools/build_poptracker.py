@@ -66,6 +66,7 @@ PINS = json.loads((REPO / "tools/poptracker_pins.json").read_text())
 """Per map: the minimap it shows and its useful frame (pixels); per chest and map: its pixel on that minimap."""
 VERSION = json.loads((REPO / "worlds/inazuma_eleven_2/archipelago.json").read_text())["world_version"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FRIENDLY_PER_ROW = 9
 BACKGROUND, GOLD, WHITE = (24, 24, 30), (245, 215, 120), (235, 235, 235)
 
 # Keys (progression, rules.py): PopTracker code, colour of the generated icon, short label.
@@ -82,7 +83,7 @@ BOARDS = (("Inazuma Town", ("mr01", "mr02")), ("Raimon", ("mr07",)), ("Other Sch
           ("Institute", ("mr16i",)))
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
 PIN = 18
-STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 204
+STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 244
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -226,7 +227,8 @@ def friendly_spot(name: str) -> tuple[int, int]:
     check = FRIENDLY_CHECKS[name]
     in_chapter = [other for other, c in FRIENDLY_CHECKS.items() if c.chapter == check.chapter]
     x, y = story_spot(check.chapter, 2, 0)
-    return x + in_chapter.index(name) * 29, y
+    index = in_chapter.index(name)
+    return x + (index % FRIENDLY_PER_ROW) * 29, y + (index // FRIENDLY_PER_ROW) * 40  # a second row under the first
 
 
 def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image.Image:
@@ -301,8 +303,9 @@ def build() -> None:
         needed = [grade for _, grade, _ in FRIENDLY_GRADES].index(check.grade)
         switch = f"grades:{needed}" if needed else "friendly:1"
         cards = CARD_KEYS if check.chapter > INSTITUTE_CHAPTER else ()
+        extra = ",extra:1" if check.extra else ""
         locations.append(location(name, check.chapter, cards, "story", friendly_spot(name),
-                                  visibility=f"{switch},goalch:{check.chapter}"))
+                                  visibility=f"{switch}{extra},goalch:{check.chapter}"))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     expected = {LOCATION_NAME_TO_ID[data.name] for data in included_chests(LAST_CHAPTER)}
@@ -330,6 +333,8 @@ def build() -> None:
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
         {"name": "Friendly matches in the slot", "type": "consumable", "codes": "friendly",
+         "img": "images/items/switch.png", "max_quantity": 1, "initial_quantity": 0},
+        {"name": "Friendly match extra teams in the slot", "type": "consumable", "codes": "extra",
          "img": "images/items/switch.png", "max_quantity": 1, "initial_quantity": 0},
         {"name": "Friendly match grades in the slot", "type": "consumable", "codes": "grades",
          "img": "images/items/switch.png", "max_quantity": len(FRIENDLY_GRADES) - 1, "initial_quantity": 0},
@@ -406,6 +411,7 @@ function onClear(slot_data)
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("friendly", slot_data["friendly_matches"] or 0)
     set_count("grades", slot_data["friendly_match_grades"] or 0)
+    set_count("extra", slot_data["friendly_extra_teams"] or 0)
     set_count("chapter", 1)
     set_count("progchapter", 0)
     -- Current map and chapter, stored by the client.

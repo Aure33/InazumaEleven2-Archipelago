@@ -26,6 +26,14 @@ where you first beat it. With **Friendly Match Grades**, the grade of your win i
 3 goals or more), `a_and_s` also grade S (win by 5 goals or more without conceding). The game keeps your best grade and
 you can play a team again.
 
+With the option **Friendly Match Extra Teams**, the 11 other teams of the route are checks too: Umbrella, Inazuma Kids
+FC and Street Sally's (the first branch), then Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood and
+Zeus (the second branch, from Occult). The story does not bring them: you find each team's captain on a map (Umbrella
+Junior High, River Bank Pitch, Shopping Area Pitch, Deer Park - Statue, Northern Ridge, the Maid Cafe, the Royal
+Academy gate from chapter 6, Kyoto - Main Street, Old Park, the Forest Entrance), beat him in a match, and the team
+appears on the route; the captains come one after the other. Zeus comes with the story, behind Kirkwood. These checks
+never hold something you need to go on.
+
 ## What is the goal?
 
 Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the

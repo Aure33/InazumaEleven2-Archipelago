@@ -10,6 +10,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,
   on the Inazuma Bus) is a check. Option **Friendly Match Grades**: grade A, or grades A and S, are checks too. Both
   are off by default. The PopTracker pack shows them.
+- Option **Friendly Match Extra Teams**: the 11 other teams of the Extra Competition Route (Umbrella, Inazuma Kids FC,
+  Street Sally's, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood, Zeus) are checks too, with their
+  grades. Beat each captain on his map first. Nothing needed to go on is placed there. Off by default.
 - Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
   (9 for the whole story). The chapter starts in the Inazuma Bus, but you cannot leave until the item is received;
   the places already visited stay open. A YAML file that does not name the option now gets it: set

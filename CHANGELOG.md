@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- **Chests say what they hold**: opening one shows the Archipelago item (and the player it is for) instead of the
+  game's original item. This is in the client, so it also works in games already generated.
 - Option **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4`, `x5`; `x1` by default): matches and challenges
   give your players more experience. The client changes the game's gain in memory while it is connected.
 - Fix, Death Link: the client misread the match state (it followed the opposing team's form, which depends on the goal

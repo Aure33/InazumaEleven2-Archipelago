@@ -98,23 +98,49 @@ class Addresses(NamedTuple):
     scene_step: int
     challenge_wins: int
     route_records: int
+    characters: int
+
+
+CHARACTERS = 0x187324
+"""Characters of the current map: X, Y, Z (s32) at the start of each record, the first being the one the player
+controls during the story (research/decisions.md, C99)."""
+CHARACTER_SIZE = 0xD4
+CHARACTER_COUNT = 16
+
+
+class ChestText(NamedTuple):
+    """The reward messages (research/decisions.md, C99): ARM9 data, whose places differ between English and French."""
+    pointers: int
+    """Six pointers in a row: manual, formation card, battle card, prestige points, friendship points, item."""
+    originals: tuple[int, ...]
+    buffer: int
+    """A long Nintendo Wi-Fi Connection message (service discontinued), reused for our text."""
+    buffer_size: int
+
+
+CHEST_TEXTS = {
+    False: ChestText(0x0B57D0, (0x020B3510, 0x020B397C, 0x020B37C4, 0x020B378C, 0x020B389C, 0x020B311C), 0x0B569C, 171),
+    True: ChestText(0x0B5DEC, (0x020B3AB0, 0x020B4BC8, 0x020B4A18, 0x020B3DC8, 0x020B3900, 0x020B3290), 0x0B5CA0, 194),
+}
+"""French release? -> its reward messages. The two Firestorm and Blizzard releases of a language share them."""
 
 
 class Release(NamedTuple):
     at: Addresses
     blizzard: bool
     """True for Blizzard, whose chests differ in a few places."""
+    french: bool = False
 
 
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
-                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS)
+                    CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS, CHARACTERS)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {
     b"BEEP": Release(ENGLISH, False),
     b"BEBP": Release(ENGLISH, True),
-    b"BEEF": Release(FRENCH, False),
-    b"BEBF": Release(FRENCH, True),
+    b"BEEF": Release(FRENCH, False, True),
+    b"BEBF": Release(FRENCH, True, True),
 }
 """Game code (header copy +0x0C) -> that release."""

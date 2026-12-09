@@ -30,6 +30,9 @@ With **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4` or `x5`; `x1` 
 your players that much more experience, and they level up as usual. It works while the client is connected; parts of a
 point are lost, and the end of match screen may still show the normal amount.
 
+When you open a chest, the game says what it really holds, and for whom when the item is another player's. This is
+done by the client: the chest has to be opened while it is connected.
+
 ## What is the goal?
 
 Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the

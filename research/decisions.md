@@ -269,3 +269,8 @@ Accord de l'utilisateur pour relâcher D27 après vérification de chaque régio
 | N° | Décision | Pourquoi |
 |---|---|---|
 | D43 | **Chaîne de relations (#68, #69) repoussée après la v1.0.0.** L'étude (#67, C88–C92) reste acquise ; l'aide aux points d'amitié sera décidée à ce moment-là | Choix de l'utilisateur (2026-12-08) |
+
+| N° | Constat | Source |
+|---|---|---|
+| C93 | **Équipes du parcours Extra hors de l'histoire** (#76) : `0x40BE (case, parcours, 0)` ajoute l'équipe au parcours, `(case, parcours, 1)` la rend jouable (début de branche). L'histoire ajoute les cases 3, 7, 12–16, 19–23 ; les scripts `25030700`–`710` ajoutent les 11 autres (et Occult) après une victoire contre le capitaine (fiches 77–87), placé par le script d'arrivée de sa carte (`2504xxxx`) selon les drapeaux de la variable 65590. Occult confirmé en jeu : case 5 apparue à l'étape 20800 avec la recrue obligatoire (photos mémoire `n13` / `r17`) ; le reste pas essayé. [matchs_amicaux.md](matchs_amicaux.md) | ROM, photos mémoire existantes |
+| C94 | **Parcours Premium = après la fin** (#76) : leurs hôtes ne sont placés que si la variable 65547 (`GameClear`, `0x020DB8C8`) vaut au moins 1 (2 pour le parcours 1) ; le parcours 2 suit le 1. Lu, pas essayé | ROM (scripts `2502xxxx`, `2504xxxx`, `25130480`) |

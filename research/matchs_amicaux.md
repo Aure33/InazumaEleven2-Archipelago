@@ -1,0 +1,40 @@
+# Les autres équipes des parcours de matchs amicaux (#76)
+
+Lu dans la ROM anglaise le 2026-12-09 (C93, C94), **pas encore essayé en jeu**, sauf Occult (C93). Les 5 tables
+`PracticeGame0..4` sont identiques sur Firestorm et Blizzard, sauf 2 équipes du parcours Premium 3.
+
+## Parcours « Extra » : 23 équipes, dont 12 déjà dans le world
+Les 11 autres, en 2 branches. Pour qu'une équipe apparaisse sur le parcours, on parle à son capitaine sur sa carte et
+on le bat (script `250307xx`). Chaque capitaine n'est là qu'après la victoire sur le précédent de sa branche, à partir
+de l'étape 20550 (ch. 2). Pour jouer l'équipe sur le parcours, il faut aussi avoir battu la précédente sur le parcours.
+
+| Branche | Case | Équipe | Capitaine | Carte | Au plus tôt |
+|---|---|---|---|---|---|
+| A | 2 | Umbrella | Joe Ingram | Umbrella Junior High | ch. 3 |
+| A | 1 | Inazuma Kids FC | Millie Moonlight | River Bank Pitch | ch. 3 |
+| A | 6 | Street Sally's | Samantha Moonlight | Shopping Area Pitch | ch. 3 |
+| B | 4 | Wild | Hugo Tallgeese | Deer Park - Statue | ch. 3 |
+| B | 8 | Brainwashing | Thomas Feldt | Northern Ridge | ch. 3 |
+| B | 9 | Otaku | Sam Idol | Maid Café | ch. 3 |
+| B | 10 | Royal Academy | Peter Drent | Royal Academy Gate | ch. 6 (refuse avant) |
+| B | 11 | Shuriken | Sail Bluesea | Kyoto - Main Street | ch. 6 |
+| B | 17 | Farm | Albert Green | Old Park | ch. 7 |
+| B | 18 | Kirkwood | Tyler Murdock | Forest Entrance | ch. 9 |
+| B | 19 | Zeus | (mise par l'histoire au ch. 9) | — | ch. 10 |
+
+La branche B part d'Occult (case 5), que la recrue obligatoire du ch. 2 fait battre. « Au plus tôt » = chapitre de la
+carte et de l'équipe précédente, avec la règle du world (le parcours à partir du ch. 3).
+
+Le parcours a aussi 4 cases de récompense (pas des matchs) : après Street Sally's, Mary Times (Inazuma bracelet),
+Zeus (Old pin badge) et Genesis (Tsunami Boost).
+
+## Parcours « Premium » : 4 parcours, 67 équipes, tous après la fin
+| Parcours | Équipes | Proposé par | Condition lue |
+|---|---|---|---|
+| 1 | 16 | Alpine coach (Alpine - School) | `GameClear` ≥ 2 |
+| 2 | 16 | Sue's mother (crêperie d'Osaka) | après le parcours 1 |
+| 3 | 19 | Mary Times Coach (Mary Times) | `GameClear` ≥ 1 |
+| 4 | 16 | Manny Artic (Secret Warehouse) | `GameClear` ≥ 1 |
+
+`GameClear` (`0x020DB8C8`) passe à 1 à la fin de l'histoire (C71). Ces parcours viennent donc **après l'objectif** de
+la partie : leurs victoires n'enverraient plus rien d'utile aux autres joueurs.

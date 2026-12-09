@@ -19,6 +19,7 @@ gagnés, dons de l'histoire pour la v1 ; le reste plus tard.
 | **Techniques de l'histoire bloquées** | Une technique apprise par l'histoire reste inutilisable tant qu'elle n'est pas reçue | Grand | La liste des techniques de l'histoire et la fiche des joueurs en mémoire | Plus tard |
 | **Après-jeu** (chapitre 11 et coffres « après la fin ») | Objectif au-delà des Dark Emperors | Moyen | Voir ce que l'après-jeu contient (11 coffres, matchs) | Plus tard |
 | **Contenu propre à une version** | Recrues exclusives de Firestorm ou Blizzard | Grand | Un world sans option de version a été choisi (D11) : il faudrait la lire de la ROM | Non pour l'instant |
+| **Autres équipes des matchs amicaux** (#76, 2026-12-09) | Les 11 autres équipes du parcours Extra deviennent des lieux (22 avec la note A, 33 avec S), aucun objet nécessaire dessus. Il faut d'abord battre chaque capitaine sur sa carte ([matchs_amicaux.md](matchs_amicaux.md)) | Petit à moyen | Essai en jeu d'une rencontre | **À choisir** : à ajouter, en option désactivée par défaut. Les 67 équipes Premium viennent après la fin : non |
 
 ## Réponses de l'utilisateur (2026-12-06)
 1. Options de la v1 : **DeathLink** (#41), **paliers de Défis gagnés**, **dons de l'histoire** (#14). D33.

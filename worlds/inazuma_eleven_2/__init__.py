@@ -82,5 +82,7 @@ class InazumaEleven2World(World):
                 "friendly_match_grades": (self.options.friendly_match_grades.value
                                           if self.options.friendly_matches else 0),
                 "friendly_extra_teams": int(bool(self.options.friendly_matches and self.options.friendly_match_extra_teams)),
+                # Experience in percent: the client patches the game's gain instruction (experience.py).
+                "exp_multiplier": self.options.exp_multiplier.value,
                 "death_link": self.options.death_link.value,
                 "death_link_penalty": self.options.death_link_penalty.value}

@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections import Counter
 
 from extract_rom_data import POINT_NAMES, REPO, Rom, graph_chapters, load, read_chests
+from minimap import chest_positions
 
 OUT = REPO / "worlds" / "inazuma_eleven_2" / "location_data.py"
 POINTS = {512: "Friendship Points", 513: "Prestige Points"}
@@ -90,6 +91,8 @@ def build() -> str:
             f"    ChestData({name!r}, {chest.number}, {chest.maps[0]!r}, {chapter},\n"
             f"              ({item_fire!r}, {quantity_fire}), ({item_bliz!r}, {quantity_bliz}), {keys!r}),")
 
+    positions = chest_positions(fire)
+
     def kind(number: int) -> str:
         return KINDS[fire.items[number].category]
 
@@ -129,6 +132,11 @@ def build() -> str:
         "CHESTS: tuple[ChestData, ...] = (",
         *chest_lines,
         ")",
+        "",
+        "CHEST_POSITIONS: dict[int, dict[str, tuple[int, int]]] = {",
+        "    # chest number: {map: (x, z)}, same frame as the player's position (research/decisions.md, C99)",
+        *[f"    {c.number}: {dict(sorted(positions[c.number].items()))!r}," for c in placed if c.number in positions],
+        "}",
         "",
     ]
     return "\n".join(lines)

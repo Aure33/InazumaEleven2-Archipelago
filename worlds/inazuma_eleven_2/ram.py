@@ -8,6 +8,11 @@ from typing import NamedTuple
 
 MAIN_RAM = "Main RAM"
 
+EXP_GAIN_CODE = (0x07E9E4, 0x083D8C)
+"""ARM9 code, same place in the four releases (not shifted like the data): the two `mov r5, r2` that take the experience
+gained (research/decisions.md, C96). The first is in the function that adds it to a player, the second in the one that
+gives it to the other version of the same character."""
+
 ROM_HEADER_COPY = 0x3FFE00
 """Copy of the cartridge header made at boot (DS address 0x027FFE00): title, then game code at +0x0C."""
 TITLE = b"INAZUMA11\0\0\0"

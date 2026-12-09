@@ -4,8 +4,10 @@ from .. import ram
 from ..client import (BLIZZARD_CHESTS, FIRESTORM_CHESTS, Contents, Snapshot, chapter_of, done_locations,
                       gift_take_backs, given_amount,
                       in_game, key_quantities, newly_opened, received_writes, release_of, tracker_keys)
+from ..experience import EXP_WORDS, exp_word, needs_patch
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_GIFTS
+from ..options import ExpMultiplier
 from ..rom import check_header
 
 
@@ -50,6 +52,18 @@ class TestTracker(unittest.TestCase):
 
     def test_keys_are_per_slot(self) -> None:
         self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
+
+
+class TestExperience(unittest.TestCase):
+    def test_every_choice_has_its_instruction(self) -> None:
+        self.assertEqual(set(ExpMultiplier.name_lookup), set(EXP_WORDS))
+
+    def test_only_known_code_is_replaced(self) -> None:
+        self.assertTrue(needs_patch(exp_word(100), 150))
+        self.assertTrue(needs_patch(exp_word(500), 100))  # another seed was played: back to the game's own
+        self.assertFalse(needs_patch(exp_word(150), 150))
+        self.assertFalse(needs_patch(exp_word(100), 100))
+        self.assertFalse(needs_patch(bytes(4), 150))
 
 
 class TestReading(unittest.TestCase):

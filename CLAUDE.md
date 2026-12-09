@@ -96,7 +96,10 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     niveau d'équipe). ~14 points d'amitié par match pour ~36 000 points à payer : **aide aux points à décider avec
     l'utilisateur avant #68**.
   - 2026-12-08 : **chaîne de relations repoussée après la v1.0.0** (choix de l'utilisateur, D43) : #68 et #69 sortis du
-    jalon M8. **La v1.0.0 n'attend plus que son essai du DeathLink (#17) et son accord.**
+    jalon M8.
+  - 2026-12-09 : **la v1.0.0 attend aussi 4 nouveautés reprises d'IE1** (demande de l'utilisateur) : #73 `exp_multiplier`,
+    #74 coffres qui annoncent leur objet, #75 `shop_checks`, #76 autres équipes des matchs amicaux. Puis son essai du
+    DeathLink (#17) et son accord.
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

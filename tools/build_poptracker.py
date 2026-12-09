@@ -55,6 +55,9 @@ from worlds.inazuma_eleven_2.locations import (
     INSTITUTE_CHAPTER,
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
+    POST_GAME,
+    PREMIUM_TEAMS,
+    ROUTE_STRIDE,
     SHOP_GOODS,
     STORY_GIFTS,
     STORY_MATCHES,
@@ -67,6 +70,7 @@ PINS = json.loads((REPO / "tools/poptracker_pins.json").read_text())
 """Per map: the minimap it shows and its useful frame (pixels); per chest and map: its pixel on that minimap."""
 VERSION = json.loads((REPO / "worlds/inazuma_eleven_2/archipelago.json").read_text())["world_version"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FRIENDLY_PER_ROW = 9
 BACKGROUND, GOLD, WHITE = (24, 24, 30), (245, 215, 120), (235, 235, 235)
 
 # Keys (progression, rules.py): PopTracker code, colour of the generated icon, short label.
@@ -83,8 +87,13 @@ BOARDS = (("Inazuma Town", ("mr01", "mr02")), ("Raimon", ("mr07",)), ("Other Sch
           ("Institute", ("mr16i",)))
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
 PIN = 18
-STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 204
+STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 244
 SHOP_W, SHOP_H = 700, 64
+PREMIUM_BRANCHES = (("Route 3, branch 1", 3, (1, 2, 3, 4, 9, 10, 11, 12)), ("Route 3, branch 2", 3, (5, 6, 7, 8, 14, 15, 16, 17)),
+                    ("Route 3, branch 3", 3, (19, 20, 21)), ("Route 4, branch 1", 4, (1, 2, 3, 4, 9, 10, 11, 12)),
+                    ("Route 4, branch 2", 4, (5, 6, 7, 8, 14, 15, 16, 17)))
+"""The branches of the Premium routes by place (research/matchs_amicaux.md): one line of the Premium board each."""
+PREMIUM_LABEL_W, PREMIUM_CELL_W, PREMIUM_H = 150, 130, 96
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -193,8 +202,7 @@ def story_board() -> Image.Image:
                                width=3)
         draw.text((x + 18, y + 12), f"Chapter {chapter}", font=font(22), fill=GOLD)
         draw.text((x + 18, y + 52), "Matches", font=font(15), fill=WHITE)
-        if chapter < LAST_CHAPTER:
-            draw.text((x + 18, y + 100), "Completed", font=font(15), fill=WHITE)
+        draw.text((x + 18, y + 100), "Completed", font=font(15), fill=WHITE)
         if any(gift.chapter == chapter for gift in STORY_GIFTS.values()):
             draw.text((x + 18, y + 118), "+ gifts", font=font(13), fill=WHITE)
         if any(match.chapter == chapter for match in FRIENDLY_TEAMS.values()):
@@ -228,7 +236,8 @@ def friendly_spot(name: str) -> tuple[int, int]:
     check = FRIENDLY_CHECKS[name]
     in_chapter = [other for other, c in FRIENDLY_CHECKS.items() if c.chapter == check.chapter]
     x, y = story_spot(check.chapter, 2, 0)
-    return x + in_chapter.index(name) * 29, y
+    index = in_chapter.index(name)
+    return x + (index % FRIENDLY_PER_ROW) * 29, y + (index // FRIENDLY_PER_ROW) * 40  # a second row under the first
 
 
 def shop_board() -> Image.Image:
@@ -240,6 +249,38 @@ def shop_board() -> Image.Image:
         draw.rounded_rectangle((6, y + 6, SHOP_W - 6, y + SHOP_H - 6), radius=10, outline=(200, 160, 60), width=3)
         draw.text((18, y + SHOP_H // 2), shop.name, font=font(16), fill=GOLD, anchor="lm")
     return image
+
+
+def premium_teams_by_node() -> dict[tuple[int, int], str]:
+    """(route, place) -> team name."""
+    return {(match.node // ROUTE_STRIDE, match.node % ROUTE_STRIDE): team for team, match in PREMIUM_TEAMS.items()}
+
+
+def premium_board() -> Image.Image:
+    """One line per branch of the Premium routes: each team is a cell with its win, then its grades (A, S)."""
+    teams = premium_teams_by_node()
+    width = PREMIUM_LABEL_W + 8 * PREMIUM_CELL_W
+    image = Image.new("RGB", (width, len(PREMIUM_BRANCHES) * PREMIUM_H), BACKGROUND)
+    draw = ImageDraw.Draw(image)
+    for row, (title, route, places) in enumerate(PREMIUM_BRANCHES):
+        y = row * PREMIUM_H
+        draw.rounded_rectangle((6, y + 6, width - 6, y + PREMIUM_H - 6), radius=10, outline=(200, 160, 60), width=3)
+        draw.text((18, y + PREMIUM_H // 2), title, font=font(16), fill=GOLD, anchor="lm")
+        for index, place in enumerate(places):
+            x = PREMIUM_LABEL_W + index * PREMIUM_CELL_W
+            draw.text((x + PREMIUM_CELL_W // 2, y + 18), teams[route, place], font=font(11), fill=WHITE, anchor="mm")
+            for (_, grade, _), text, dx in zip(FRIENDLY_GRADES, ("win", "A", "S"), (-36, 0, 36)):
+                draw.text((x + PREMIUM_CELL_W // 2 + dx, y + 76), text, font=font(11), fill=WHITE, anchor="mm")
+    return image
+
+
+def premium_spot(name: str) -> tuple[int, int]:
+    check = FRIENDLY_CHECKS[name]
+    route, place = divmod(check.node, ROUTE_STRIDE)
+    row, index = next((row, places.index(place)) for row, (_, r, places) in enumerate(PREMIUM_BRANCHES)
+                      if r == route and place in places)
+    dx = {grade: offset for (_, grade, _), offset in zip(FRIENDLY_GRADES, (-36, 0, 36))}[check.grade]
+    return PREMIUM_LABEL_W + index * PREMIUM_CELL_W + PREMIUM_CELL_W // 2 + dx, row * PREMIUM_H + 52
 
 
 def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image.Image:
@@ -310,12 +351,20 @@ def build() -> None:
         locations.append(location(name, CHALLENGE_CHAPTER, (), "story", challenge_spot(index),
                                   visibility=f"challenges:{index + 1}"))
     # A friendly match shows when slot_data includes the matches, and its grade when it includes that grade.
+    premium_board().save(OUT / "images/maps/premium.png")
+    maps.append({"name": "premium", "location_size": 28, "location_border_thickness": 3,
+                 "img": "images/maps/premium.png"})
     for name, check in FRIENDLY_CHECKS.items():
         needed = [grade for _, grade, _ in FRIENDLY_GRADES].index(check.grade)
-        switch = f"grades:{needed}" if needed else "friendly:1"
+        grade = f",grades:{needed}" if needed else ""
+        if check.premium:  # the goal premium_route: it adds the teams of Premium routes 3 and 4
+            locations.append(location(name, LAST_CHAPTER, CARD_KEYS, "premium", premium_spot(name),
+                                      visibility=f"premium:1{grade}"))
+            continue
         cards = CARD_KEYS if check.chapter > INSTITUTE_CHAPTER else ()
+        extra = ",extra:1" if check.extra else ""
         locations.append(location(name, check.chapter, cards, "story", friendly_spot(name),
-                                  visibility=f"{switch},goalch:{check.chapter}"))
+                                  visibility=f"friendly:1{grade}{extra},goalch:{check.chapter}"))
     shop_board().save(OUT / "images/maps/shops.png")
     maps.append({"name": "shops", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/shops.png"})
     rows_of_shops = {shop.number: row for row, shop in enumerate(SHOPS)}
@@ -346,10 +395,14 @@ def build() -> None:
         {"name": PROGRESSIVE_CHAPTER, "type": "consumable", "codes": "progchapter",
          "img": "images/items/progchapter.png", "max_quantity": items_needed(LAST_CHAPTER), "initial_quantity": 0},
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
-         "max_quantity": LAST_CHAPTER, "initial_quantity": LAST_CHAPTER},
+         "max_quantity": POST_GAME, "initial_quantity": POST_GAME},
+        {"name": "Goal: premium route", "type": "consumable", "codes": "premium", "img": "images/items/switch.png",
+         "max_quantity": 1, "initial_quantity": 0},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
         {"name": "Friendly matches in the slot", "type": "consumable", "codes": "friendly",
+         "img": "images/items/switch.png", "max_quantity": 1, "initial_quantity": 0},
+        {"name": "Friendly match extra teams in the slot", "type": "consumable", "codes": "extra",
          "img": "images/items/switch.png", "max_quantity": 1, "initial_quantity": 0},
         {"name": "Friendly match grades in the slot", "type": "consumable", "codes": "grades",
          "img": "images/items/switch.png", "max_quantity": len(FRIENDLY_GRADES) - 1, "initial_quantity": 0},
@@ -362,6 +415,7 @@ def build() -> None:
 
     tabs = [{"title": "Story", "content": {"type": "map", "maps": ["story"]}}]
     tabs += [{"title": title, "content": {"type": "map", "maps": [map_id(title)]}} for title, _ in BOARDS]
+    tabs.append({"title": "Premium", "content": {"type": "map", "maps": ["premium"]}})
     tabs.append({"title": "Shops", "content": {"type": "map", "maps": ["shops"]}})
     grid = [["chapter", "progchapter"] + [code for code, _, _ in KEYS.values()] + ["followmap"]]
     files = {
@@ -427,9 +481,11 @@ function onClear(slot_data)
         if section then section.AvailableChestCount = section.ChestCount end
     end
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
+    set_count("premium", slot_data["goal_premium_route"] or 0)
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("friendly", slot_data["friendly_matches"] or 0)
     set_count("grades", slot_data["friendly_match_grades"] or 0)
+    set_count("extra", slot_data["friendly_extra_teams"] or 0)
     set_count("shops", slot_data["shop_checks"] or 0)
     set_count("chapter", 1)
     set_count("progchapter", 0)

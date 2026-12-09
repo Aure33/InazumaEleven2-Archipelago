@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Option **Goal**: `premium_route` is a goal for a very long game: play the whole story, then beat **Chaos** at the end
+  of the third branch of Premium Competition Route 3 (after the end of the story). Every team of Premium Routes 3 and 4
+  (35) is a check, with grade A and S checks from Friendly Match Grades; "Chapter 10 Completed" is a check too. Nothing
+  needed to go on is placed there. The PopTracker pack has a Premium tab.
 - Option **Shop Checks** (0 to 8 goods per shop, 0 by default): the first purchase of a good is a check, in the 25 shops
   with a counter, cheapest goods first. In the shop, a good to check reads "item (player)" (your own items too); the
   client takes one copy back after the purchase. Nothing needed to go on is placed in a shop. The PopTracker pack has a
@@ -21,6 +25,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 - Option **Friendly Matches**: winning against each of the 12 story teams of the Extra Competition Route (Mr Veteran,
   on the Inazuma Bus) is a check. Option **Friendly Match Grades**: grade A, or grades A and S, are checks too. Both
   are off by default. The PopTracker pack shows them.
+- Option **Friendly Match Extra Teams**: the 11 other teams of the Extra Competition Route (Umbrella, Inazuma Kids FC,
+  Street Sally's, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood, Zeus) are checks too, with their
+  grades. Beat each captain on his map first. Nothing needed to go on is placed there. Off by default.
 - Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
   (9 for the whole story). The chapter starts in the Inazuma Bus, but you cannot leave until the item is received;
   the places already visited stay open. A YAML file that does not name the option now gets it: set

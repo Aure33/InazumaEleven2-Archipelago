@@ -26,6 +26,14 @@ where you first beat it. With **Friendly Match Grades**, the grade of your win i
 3 goals or more), `a_and_s` also grade S (win by 5 goals or more without conceding). The game keeps your best grade and
 you can play a team again.
 
+With the option **Friendly Match Extra Teams**, the 11 other teams of the route are checks too: Umbrella, Inazuma Kids
+FC and Street Sally's (the first branch), then Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood and
+Zeus (the second branch, from Occult). The story does not bring them: you find each team's captain on a map (Umbrella
+Junior High, River Bank Pitch, Shopping Area Pitch, Deer Park - Statue, Northern Ridge, the Maid Cafe, the Royal
+Academy gate from chapter 6, Kyoto - Main Street, Old Park, the Forest Entrance), beat him in a match, and the team
+appears on the route; the captains come one after the other. Zeus comes with the story, behind Kirkwood. These checks
+never hold something you need to go on.
+
 With **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4` or `x5`; `x1` by default), matches and challenges give
 your players that much more experience, and they level up as usual. It works while the client is connected; parts of a
 point are lost, and the end of match screen may still show the normal amount.
@@ -43,8 +51,16 @@ done by the client: the chest has to be opened while it is connected.
 
 ## What is the goal?
 
-Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the
-Dark Emperors.
+By default (option **Goal** `chapter`), finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the
+default, is the whole story: beat the Dark Emperors.
+
+With **Goal** `premium_route`, for a very long game, you play the whole story and then the friendly matches that the
+game offers after its end. Talk to the Mary Times coach in Mary Times: **Premium Competition Route 3** has three
+branches, and the goal is to beat **Chaos** at the end of the third one (Robot Guards, Prominence or Diamond Dust,
+Chaos). The scenes after the end of the story open that branch. Every team of Premium Routes 3 and 4 (35 teams) is a
+check ("Premium Match - ..."), and with **Friendly Match Grades** so are grades A and S. Nothing needed to go on is
+placed in them. The "Chapter 10 Completed" check, the end of the story, is a location too. The Premium Routes 1 and 2
+need the game to be finished twice and are not part of this.
 
 ## What are Progressive Chapters?
 

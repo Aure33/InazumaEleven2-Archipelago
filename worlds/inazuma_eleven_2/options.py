@@ -3,9 +3,25 @@ from dataclasses import dataclass
 from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
+class Goal(Choice):
+    """
+    What wins the game.
+    chapter: the end of the chapter set by Goal Chapter (10 is the whole story: beat the Dark Emperors).
+    premium_route: for a very long game. The whole story, then the friendly matches played after it: beat Chaos at the
+    end of the third branch of Premium Competition Route 3 (offered by the Mary Times coach in Mary Times). Each team of
+    Premium Routes 3 and 4 (35 teams) is a check, with grade A and S checks if Friendly Match Grades has them. Goal
+    Chapter is ignored. Nothing needed to go on is placed in the Premium matches.
+    """
+
+    display_name = "Goal"
+    option_chapter = 0
+    option_premium_route = 1
+    default = 0
+
+
 class GoalChapter(Range):
     """
-    The chapter whose end wins the game. Only the locations up to that chapter are included.
+    With the goal "chapter": the chapter whose end wins the game. Only the locations up to that chapter are included.
     10 is the whole story: beat the Dark Emperors.
     """
 
@@ -51,7 +67,7 @@ class FriendlyMatches(Toggle):
 
 class FriendlyMatchGrades(Choice):
     """
-    With Friendly Matches, the grade of a win sends more checks. A better grade also sends the lower ones, and the game
+    With Friendly Matches or the goal "premium_route", the grade of a win sends more checks. A better grade also sends the lower ones, and the game
     keeps your best one.
     off: no grade checks.
     a: one more check per team for grade A (win by 3 goals or more).
@@ -63,6 +79,17 @@ class FriendlyMatchGrades(Choice):
     option_a = 1
     option_a_and_s = 2
     default = 0
+
+
+class FriendlyMatchExtraTeams(Toggle):
+    """
+    With Friendly Matches, also the 11 teams of the Extra Competition Route that the story does not bring: Umbrella,
+    Inazuma Kids FC, Street Sally's, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood and Zeus. Each
+    one appears on the route after you beat its captain on a map, one after the other. Nothing needed to go on is
+    placed there.
+    """
+
+    display_name = "Friendly Match Extra Teams"
 
 
 class DeathLinkPenalty(Choice):
@@ -112,11 +139,13 @@ class ShopChecks(Range):
 
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
+    goal: Goal
     goal_chapter: GoalChapter
     progressive_chapters: ProgressiveChapters
     challenge_wins: ChallengeWins
     friendly_matches: FriendlyMatches
     friendly_match_grades: FriendlyMatchGrades
+    friendly_match_extra_teams: FriendlyMatchExtraTeams
     death_link: DeathLink
     exp_multiplier: ExpMultiplier
     death_link_penalty: DeathLinkPenalty

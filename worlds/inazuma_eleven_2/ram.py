@@ -39,9 +39,10 @@ STORY_STEP = 0x0DB8B0
 CURRENT_MAP = 0x0D3AC8
 """8 bytes of text, the code of the current map (mr01b04...); empty on the title screen."""
 
-MATCH_PHASE = 0x0CA27D
-"""u8: 0 outside a match, 1 or 2 during a match or a challenge, from its kick-off screen (Run away / Start) to its
-result screen ("Full Time") included (research/decisions.md, C50)."""
+MATCH_PHASE = 0x0CA255
+"""u8: 1 while a match or a challenge is being played, from its kick-off screen (Run away / Start) to the closing of its
+result screen, 0 otherwise. Not 0x0CA27D (used before #85): that byte is the opposing team's form (2 if it leads by 3
+goals or more, 0 if it trails by 3 or more, 1 otherwise), written at each goal (research/decisions.md, C97, C98)."""
 MATCH_START_HALF = 0x0E8308
 """u16, the half the match being played starts in: word 6 of its games.dat record, copied at 0x0E82FC when the match is
 set up (research/decisions.md, C76). 1, or 2 for the second part of a match that a scene splits at half time; the copy

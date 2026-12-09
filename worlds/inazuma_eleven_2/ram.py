@@ -62,9 +62,10 @@ CHALLENGE_LOSSES = CHALLENGE_WINS + 4
 """u32, saved: challenges lost. Played and fled are the u32 at -8 and +4 (C51)."""
 ROUTE_RECORDS = 0x0CA76C
 """u16 per place of the first competition route ("Extra Competition Route"), saved: wins in the high bits (value >> 5),
-best grade in the 5 low bits (4 = B, 8 = A, 12 = S; research/decisions.md, C82). Place n at ROUTE_RECORDS + 2 * n."""
-ROUTE_RECORDS_SIZE = 48
-"""Places 0-23."""
+best grade in the 5 low bits (4 = B, 8 = A, 12 = S; research/decisions.md, C82). Place n at ROUTE_RECORDS + 2 * n.
+The 4 Premium routes follow, 84 bytes (42 places) each: route k's place n at ROUTE_RECORDS + 84 * k + 2 * n (C95)."""
+ROUTE_RECORDS_SIZE = 420
+"""The 5 routes."""
 SCENE_MODE = 0x0DFC08
 """u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen."""
 SCENE_BUSY = 0x0DFC20

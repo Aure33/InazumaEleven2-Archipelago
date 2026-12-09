@@ -3,9 +3,25 @@ from dataclasses import dataclass
 from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
+class Goal(Choice):
+    """
+    What wins the game.
+    chapter: the end of the chapter set by Goal Chapter (10 is the whole story: beat the Dark Emperors).
+    premium_route: for a very long game. The whole story, then the friendly matches played after it: beat Chaos at the
+    end of the third branch of Premium Competition Route 3 (offered by the Mary Times coach in Mary Times). Each team of
+    Premium Routes 3 and 4 (35 teams) is a check, with grade A and S checks if Friendly Match Grades has them. Goal
+    Chapter is ignored. Nothing needed to go on is placed in the Premium matches.
+    """
+
+    display_name = "Goal"
+    option_chapter = 0
+    option_premium_route = 1
+    default = 0
+
+
 class GoalChapter(Range):
     """
-    The chapter whose end wins the game. Only the locations up to that chapter are included.
+    With the goal "chapter": the chapter whose end wins the game. Only the locations up to that chapter are included.
     10 is the whole story: beat the Dark Emperors.
     """
 
@@ -51,7 +67,7 @@ class FriendlyMatches(Toggle):
 
 class FriendlyMatchGrades(Choice):
     """
-    With Friendly Matches, the grade of a win sends more checks. A better grade also sends the lower ones, and the game
+    With Friendly Matches or the goal "premium_route", the grade of a win sends more checks. A better grade also sends the lower ones, and the game
     keeps your best one.
     off: no grade checks.
     a: one more check per team for grade A (win by 3 goals or more).
@@ -123,6 +139,7 @@ class ShopChecks(Range):
 
 @dataclass
 class InazumaEleven2Options(PerGameCommonOptions):
+    goal: Goal
     goal_chapter: GoalChapter
     progressive_chapters: ProgressiveChapters
     challenge_wins: ChallengeWins

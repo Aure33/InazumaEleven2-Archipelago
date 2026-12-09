@@ -22,9 +22,9 @@ from .chest_text import WORDS, chest_in_reach, message, player_position, pointer
 from .experience import exp_word, needs_patch
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSION_ITEMS, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS
-from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, FRIENDLY_CHECKS, FRIENDLY_IDS,
+from .locations import (CHAOS, CHALLENGE_ID_BASE, CHALLENGES, CHAPTER_ENDS, CHEST_ID_BASE, FRIENDLY_CHECKS, FRIENDLY_IDS,
                         LAST_CHAPTER, LOCATION_NAME_TO_ID, SHOP_GOODS, STORY_GIFTS, STORY_MATCHES, FriendlyCheck,
-                        StoryGift, chapter_end_step, shop_location_id, story_challenges)
+                        StoryGift, chapter_end_step, friendly_name, shop_location_id, story_challenges)
 from .options import DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 from .shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
@@ -291,7 +291,9 @@ class InazumaEleven2Client(BizHawkClient):
             snapshot = await self.take_back_gifts(ctx, snapshot)
 
             goal_step = (ctx.slot_data or {}).get("goal_story_step", 0)
-            if not ctx.finished_game and goal_step and snapshot.story_step >= goal_step:
+            beaten_chaos = ((ctx.slot_data or {}).get("goal_premium_route")
+                            and friendly_done(snapshot.route, FRIENDLY_CHECKS[friendly_name(CHAOS)]))
+            if not ctx.finished_game and (beaten_chaos or goal_step and snapshot.story_step >= goal_step):
                 await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
                 ctx.finished_game = True
 

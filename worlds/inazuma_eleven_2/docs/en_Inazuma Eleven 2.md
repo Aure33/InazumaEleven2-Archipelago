@@ -51,8 +51,16 @@ done by the client: the chest has to be opened while it is connected.
 
 ## What is the goal?
 
-Finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the default, is the whole story: beat the
-Dark Emperors.
+By default (option **Goal** `chapter`), finish the chapter chosen by the option **Goal Chapter** (1 to 10). 10, the
+default, is the whole story: beat the Dark Emperors.
+
+With **Goal** `premium_route`, for a very long game, you play the whole story and then the friendly matches that the
+game offers after its end. Talk to the Mary Times coach in Mary Times: **Premium Competition Route 3** has three
+branches, and the goal is to beat **Chaos** at the end of the third one (Robot Guards, Prominence or Diamond Dust,
+Chaos). The scenes after the end of the story open that branch. Every team of Premium Routes 3 and 4 (35 teams) is a
+check ("Premium Match - ..."), and with **Friendly Match Grades** so are grades A and S. Nothing needed to go on is
+placed in them. The "Chapter 10 Completed" check, the end of the story, is a location too. The Premium Routes 1 and 2
+need the game to be finished twice and are not part of this.
 
 ## What are Progressive Chapters?
 

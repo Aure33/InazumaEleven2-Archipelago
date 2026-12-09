@@ -84,18 +84,19 @@ def main() -> int:
         errors.append(f"in locations.json, not mapped: {sorted(set(locations) - set(location_mapping.values()))}")
 
     checked = 0
-    for goal, tiers in itertools.product(range(1, 11), (0, 3, 10)):
+    for goal, tiers in itertools.product(range(1, 12), (0, 3, 10)):  # goal 11: the Premium routes
         grades = {0: 0, 3: 1, 10: 2}[tiers]  # friendly matches: off, with grade A, with grades A and S
         shops = {0: 0, 3: 3, 10: 8}[tiers]  # goods per shop
-        world_options = {"goal_chapter": goal, "challenge_wins": tiers, "friendly_matches": tiers > 0,
+        world_options = {"goal_chapter": min(goal, 10), "goal": "premium_route" if goal == 11 else "chapter",
+                         "challenge_wins": tiers, "friendly_matches": tiers > 0,
                          "friendly_match_grades": grades, "friendly_match_extra_teams": tiers == 10,
                          "shop_checks": shops}
         multiworld = setup_multiworld(InazumaEleven2World, options=world_options)
         world_names = {location.name for location in multiworld.get_locations(1) if location.address is not None}
         slot_data = multiworld.worlds[1].fill_slot_data()
-        base = {"goalch": goal, "chapter": goal, "challenges": slot_data["challenge_wins"],
+        base = {"goalch": goal, "chapter": min(goal, 10), "challenges": slot_data["challenge_wins"],
                 "friendly": slot_data["friendly_matches"], "grades": slot_data["friendly_match_grades"],
-                "extra": slot_data["friendly_extra_teams"],
+                "extra": slot_data["friendly_extra_teams"], "premium": slot_data["goal_premium_route"],
                 "shops": slot_data["shop_checks"]}
         shown = {name for name, entry in locations.items() if rules_met(entry.get("visibility_rules", []), base)}
         if shown != world_names:
@@ -103,7 +104,7 @@ def main() -> int:
                           f"in the world, hidden: {sorted(world_names - shown)}")
         if tiers != 10:
             continue  # the logic once, with every location
-        for chapter, size in itertools.product(range(1, goal + 1), range(len(PROGRESSION_ITEMS) + 1)):
+        for chapter, size in itertools.product(range(1, min(goal, 10) + 1), range(len(PROGRESSION_ITEMS) + 1)):
             for keys in itertools.combinations(sorted(PROGRESSION_ITEMS), size):
                 state = CollectionState(multiworld)
                 for name in keys + (PROGRESSIVE_CHAPTER,) * (chapter - 1):

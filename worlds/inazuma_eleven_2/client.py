@@ -222,7 +222,8 @@ class InazumaEleven2Client(BizHawkClient):
         self.french = False
         self.chest_text_seen: tuple | None = None
         """What the chest message was last chosen from: nothing is changed while the player stands still."""
-        self.scouted: tuple | None = None
+        self.scouted: dict | None = None
+        """The context's scouted items when they were asked for: a disconnection replaces that dictionary."""
         self.renamed: set[int] = set()
         """Items of the table whose name may not be the game's own (set_shop_names)."""
 
@@ -323,12 +324,13 @@ class InazumaEleven2Client(BizHawkClient):
             logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
 
     async def scout(self, ctx: BizHawkClientContext) -> None:
-        """Ask once what the chests and shop goods of the slot hold, to say it in the game (no hint is made)."""
+        """Ask once per connection what the chests and shop goods of the slot hold, to say it in the game (no hint is
+        made)."""
         locations = sorted(location for location in ctx.server_locations
                            if location - CHEST_ID_BASE in self.chest_contents or location in SHOP_LOCATIONS)
-        if self.scouted != (ctx.seed_name, ctx.slot) and locations:
+        if self.scouted is not ctx.locations_info and locations:
             await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
-            self.scouted = (ctx.seed_name, ctx.slot)
+            self.scouted = ctx.locations_info
 
     def open_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
         """Item number -> location, for the goods still to check in the shop of this room."""

@@ -106,8 +106,11 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - 2026-12-09 : #73 (`exp_multiplier`), #74 (coffres qui annoncent leur objet) et #85 (vrais indicateurs de match du
     DeathLink) fusionnés ; #75 (`shop_checks`, 25 boutiques, C100, D47) codé et essayé en jeu. Restent #80 (essai du
     capitaine en jeu, PR #82) et #81 (but « battre Chaos », recherche PR #83).
-  - #80 codé : option `friendly_match_extra_teams` (D44), PR #82 ; l'essai en jeu d'un capitaine manque encore.
-  - #81 codé (2026-12-09) : option `goal` = `premium_route` (battre Chaos, parcours Premium 3 ; D48, C101), essayé en jeu avec le vrai client.
+  - #80 fait : option `friendly_match_extra_teams` (D44), capitaine d'Umbrella battu en jeu (C102).
+  - #81 fait (2026-12-09) : option `goal` = `premium_route` (battre Chaos, parcours Premium 3 ; D48, C101).
+  - 2026-12-10 : #90 corrigé (**Chaos attendait une connexion sans fil**, le client la remplace, C103) et #92 (noms
+    perdus après une reconnexion, C104) ; boutiques vues sur Blizzard et en français. **Reste avant la v1.0.0 : l'essai
+    du DeathLink par l'utilisateur (#17), puis son accord.**
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

@@ -56,7 +56,7 @@ default, is the whole story: beat the Dark Emperors.
 
 With **Goal** `premium_route`, for a very long game, you play the whole story and then the friendly matches that the
 game offers after its end. Talk to the Mary Times coach in Mary Times: **Premium Competition Route 3** has three
-branches, and the goal is to beat **Chaos** at the end of the third one (Robot Guards, Prominence or Diamond Dust,
+branches, and the goal is to beat **Chaos** at the end of the middle one (Robot Guards, Prominence or Diamond Dust,
 Chaos). To open that branch, after the story:
 
 1. Talk to the person waiting in the Warehouse (Inazuma Town), then follow the story to the Fuji Forest.

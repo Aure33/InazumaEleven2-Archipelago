@@ -193,7 +193,7 @@ PREMIUM_TEAMS: dict[str, FriendlyMatch] = {
 without a name are the prizes). Names are the Firestorm ones, then Blizzard's where they differ (C94). Route 3 has 3
 branches: places 1-4 then 9-12, places 5-8 then 14-17, and 19-21 (Robot Guards, Prominence / Diamond Dust, Chaos)."""
 CHAOS = "Chaos"
-"""The last team of Premium Route 3's third branch: beating it is the goal "premium_route" (D45)."""
+"""The last team of Premium Route 3's middle branch: beating it is the goal "premium_route" (D45)."""
 
 
 def friendly_name(team: str, suffix: str = "") -> str:

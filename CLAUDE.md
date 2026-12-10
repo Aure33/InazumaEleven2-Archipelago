@@ -111,6 +111,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   - 2026-12-10 : #90 corrigé (**Chaos attendait une connexion sans fil**, le client la remplace, C103) et #92 (noms
     perdus après une reconnexion, C104) ; boutiques vues sur Blizzard et en français. **Reste avant la v1.0.0 : l'essai
     du DeathLink par l'utilisateur (#17), puis son accord.**
+  - 2026-12-10 : but `premium_route` joué de bout en bout (C105), messages des lieux réparés (#94, C106), docs des
+    joueurs à jour (#96).
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),

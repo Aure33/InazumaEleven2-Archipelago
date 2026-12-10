@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-10
+
+New options (progressive chapters, friendly matches, shop checks, experience multiplier, a long goal against Chaos),
+chests that say what they hold, and fixes of Death Link and of the client.
+
 - PopTracker pack: readable labels in the Story, Shops and Premium tabs; the Premium branches are numbered as on the
   game's screen.
 - Fix: the message in BizHawk after a check ("Sent X to Y") was missing for matches, chapter completions, gifts,

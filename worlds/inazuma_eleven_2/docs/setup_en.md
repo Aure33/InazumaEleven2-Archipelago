@@ -1,7 +1,5 @@
 # Inazuma Eleven 2 Setup Guide
 
-**Early development: only chapters 1 and 2 have been tried in game.**
-
 ## What you need
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or newer.
@@ -22,8 +20,8 @@
 2. In the client, type the address of the room and your slot name.
 3. Start a **new game** and play.
 
-A chest still shows its original item: the client takes it back right after and gives the item of the multiworld.
-Keep the client connected while you play, then save in the game as usual.
+A chest says what it really holds: the client takes the original item back right after and gives the items of the
+multiworld. Keep the client connected while you play, then save in the game as usual.
 
 ## PopTracker pack
 

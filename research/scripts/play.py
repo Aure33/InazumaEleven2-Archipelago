@@ -29,7 +29,7 @@ STORY_STEP = 0x0DB8B0
 CURRENT_MAP = 0x0D3AC8
 POSITION = 0x187324
 SCENE_STEP = 0x0DFC34
-MATCH_PHASE = 0x0CA27D
+IN_MATCH = 0x0CA255  # 1 de l'avant-match à la fin des résultats (C98)
 CHARACTER_SIZE = 0xD4
 CHARACTER_ID = -0x64  # u16, n° de personne, avant la position
 MAX_CHARACTERS = 24
@@ -45,7 +45,7 @@ def reads(*ranges: tuple[int, int]) -> list[bytes]:
 
 def state() -> tuple[str, int, int, int, tuple[int, int, int]]:
     """(carte, étape de l'histoire, étape de scène, phase de match, position)."""
-    name, step, scene, phase, position = reads((CURRENT_MAP, 8), (STORY_STEP, 4), (SCENE_STEP, 4), (MATCH_PHASE, 1),
+    name, step, scene, phase, position = reads((CURRENT_MAP, 8), (STORY_STEP, 4), (SCENE_STEP, 4), (IN_MATCH, 1),
                                                (POSITION, 12))
     return (name.split(b"\0")[0].decode("latin-1"), int.from_bytes(step, "little"), int.from_bytes(scene, "little"),
             phase[0], struct.unpack("<3i", position))

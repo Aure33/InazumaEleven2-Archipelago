@@ -8,7 +8,7 @@ class Goal(Choice):
     What wins the game.
     chapter: the end of the chapter set by Goal Chapter (10 is the whole story: beat the Dark Emperors).
     premium_route: for a very long game. The whole story, then the friendly matches played after it: beat Chaos at the
-    end of the third branch of Premium Competition Route 3 (offered by the Mary Times coach in Mary Times). Each team of
+    end of the middle branch of Premium Competition Route 3 (offered by the Mary Times coach in Mary Times). Each team of
     Premium Routes 3 and 4 (35 teams) is a check, with grade A and S checks if Friendly Match Grades has them. Goal
     Chapter is ignored. Nothing needed to go on is placed in the Premium matches.
     """

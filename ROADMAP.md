@@ -22,8 +22,11 @@ Decided from the feasibility study (issue #3, `research/faisabilite.md`, decisio
 - **Firestorm and Blizzard**: one world for both, **no version option**. The only location that differs is named
   after both teams ("Exclusive Match (Prominence / Diamond Dust)"), and the client accepts the four ROMs.
 
-Options after v1 (milestone M7), to be chosen later: network recruits, recruitment tiers, challenge tiers, post-game,
-locked story techniques, DeathLink, random-encounter teams (the only content that differs between the versions).
+Options of v1.0, chosen along the way (milestone M7 and after): DeathLink, challenge wins tiers, Progressive Chapters,
+friendly matches with their grades and extra teams, the goal at the end of Premium Competition Route 3, shop checks and
+an experience multiplier. Chests also say in the game what they hold.
+
+After v1.0: the connection network (issues #68 and #69).
 
 ## Milestones
 

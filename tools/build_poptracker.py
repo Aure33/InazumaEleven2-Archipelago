@@ -88,12 +88,13 @@ BOARDS = (("Inazuma Town", ("mr01", "mr02")), ("Raimon", ("mr07",)), ("Other Sch
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
 PIN = 18
 STORY_COLUMNS, STORY_W, STORY_H = 2, 420, 244
-SHOP_W, SHOP_H = 700, 64
-PREMIUM_BRANCHES = (("Route 3, branch 1", 3, (1, 2, 3, 4, 9, 10, 11, 12)), ("Route 3, branch 2", 3, (5, 6, 7, 8, 14, 15, 16, 17)),
-                    ("Route 3, branch 3", 3, (19, 20, 21)), ("Route 4, branch 1", 4, (1, 2, 3, 4, 9, 10, 11, 12)),
+SHOP_W, SHOP_H, SHOP_PINS_X = 790, 64, 440
+PREMIUM_BRANCHES = (("Route 3, branch 1", 3, (1, 2, 3, 4, 9, 10, 11, 12)), ("Route 3, branch 2", 3, (19, 20, 21)),
+                    ("Route 3, branch 3", 3, (5, 6, 7, 8, 14, 15, 16, 17)),
+                    ("Route 4, branch 1", 4, (1, 2, 3, 4, 9, 10, 11, 12)),
                     ("Route 4, branch 2", 4, (5, 6, 7, 8, 14, 15, 16, 17)))
 """The branches of the Premium routes by place (research/matchs_amicaux.md): one line of the Premium board each."""
-PREMIUM_LABEL_W, PREMIUM_CELL_W, PREMIUM_H = 150, 130, 96
+PREMIUM_LABEL_W, PREMIUM_CELL_W, PREMIUM_H = 200, 140, 96
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -237,7 +238,7 @@ def friendly_spot(name: str) -> tuple[int, int]:
     in_chapter = [other for other, c in FRIENDLY_CHECKS.items() if c.chapter == check.chapter]
     x, y = story_spot(check.chapter, 2, 0)
     index = in_chapter.index(name)
-    return x + (index % FRIENDLY_PER_ROW) * 29, y + (index // FRIENDLY_PER_ROW) * 40  # a second row under the first
+    return x + (index % FRIENDLY_PER_ROW) * 29, y + (index // FRIENDLY_PER_ROW) * 48  # a second row under the first
 
 
 def shop_board() -> Image.Image:
@@ -268,7 +269,10 @@ def premium_board() -> Image.Image:
         draw.text((18, y + PREMIUM_H // 2), title, font=font(16), fill=GOLD, anchor="lm")
         for index, place in enumerate(places):
             x = PREMIUM_LABEL_W + index * PREMIUM_CELL_W
-            draw.text((x + PREMIUM_CELL_W // 2, y + 18), teams[route, place], font=font(11), fill=WHITE, anchor="mm")
+            size = 11
+            while size > 8 and draw.textlength(teams[route, place], font=font(size)) > PREMIUM_CELL_W - 10:
+                size -= 1
+            draw.text((x + PREMIUM_CELL_W // 2, y + 18), teams[route, place], font=font(size), fill=WHITE, anchor="mm")
             for (_, grade, _), text, dx in zip(FRIENDLY_GRADES, ("win", "A", "S"), (-36, 0, 36)):
                 draw.text((x + PREMIUM_CELL_W // 2 + dx, y + 76), text, font=font(11), fill=WHITE, anchor="mm")
     return image
@@ -369,7 +373,7 @@ def build() -> None:
     maps.append({"name": "shops", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/shops.png"})
     rows_of_shops = {shop.number: row for row, shop in enumerate(SHOPS)}
     for name, good in SHOP_GOODS.items():  # a good shows when slot_data includes at least its rank + 1 goods
-        spot = (330 + good.rank * 42, rows_of_shops[good.shop] * SHOP_H + SHOP_H // 2)
+        spot = (SHOP_PINS_X + good.rank * 42, rows_of_shops[good.shop] * SHOP_H + SHOP_H // 2)
         locations.append(location(name, good.chapter, (), "shops", spot,
                                   visibility=f"shops:{good.rank + 1},goalch:{good.chapter}"))
     for entry in locations:

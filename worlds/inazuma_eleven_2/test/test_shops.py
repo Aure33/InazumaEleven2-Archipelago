@@ -1,5 +1,10 @@
+import asyncio
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import AsyncMock
+
 from .. import ram
-from ..client import SHOP_LOCATIONS, Snapshot, done_locations
+from ..client import SHOP_LOCATIONS, InazumaEleven2Client, Snapshot, done_locations
 from ..location_data import SHOPS
 from ..locations import LOCATION_NAME_TO_ID, SHOP_GOODS, SHOP_ID_BASE, included_shop_goods
 from ..shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
@@ -82,3 +87,16 @@ class TestShopsBeforeTheGoal(InazumaEleven2TestBase):
     def test_only_the_shops_that_open_before_the_goal(self) -> None:
         self.assertEqual(shop_locations(self), set(included_shop_goods(2, 8)))
         self.assertTrue({good.chapter for name, good in SHOP_GOODS.items() if name in shop_locations(self)} <= {1, 2})
+
+
+class TestScout(TestCase):
+    def test_once_per_connection_and_again_after_a_reconnection(self) -> None:
+        client = InazumaEleven2Client()
+        client.chest_contents = {}
+        ctx = SimpleNamespace(server_locations=set(SHOP_LOCATIONS), locations_info={}, send_msgs=AsyncMock())
+        asyncio.run(client.scout(ctx))
+        asyncio.run(client.scout(ctx))
+        self.assertEqual(1, ctx.send_msgs.await_count)
+        ctx.locations_info = {}  # what the context does on a disconnection
+        asyncio.run(client.scout(ctx))
+        self.assertEqual(2, ctx.send_msgs.await_count)

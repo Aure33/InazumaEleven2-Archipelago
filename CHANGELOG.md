@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Fix: after a reconnection to the server, shops kept their original names and chests their original message until the
+  client was restarted.
 - Fix, Goal `premium_route`: Chaos could not be reached, as the game waits for a DS wireless connection before it. The
   client now stands in for it. This also works in games already generated.
 - Option **Goal**: `premium_route` is a goal for a very long game: play the whole story, then beat **Chaos** at the end

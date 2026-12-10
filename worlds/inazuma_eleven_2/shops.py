@@ -24,8 +24,8 @@ def name_field(name: bytes) -> bytes:
 
 def offer_name(item: str, player: str) -> bytes:
     """The name a good takes: the item of the check and its player, ours too, so that an item of this game does not
-    read like a normal good."""
-    return name_field(f"{plain(item)} ({plain(player)})".encode("ascii"))
+    read like a normal good. The list is narrow: points lose the word "Points"."""
+    return name_field(f"{plain(item).removesuffix(' Points')} ({plain(player)})".encode("ascii"))
 
 
 def bought(price: int, spent: int, added: int) -> bool:

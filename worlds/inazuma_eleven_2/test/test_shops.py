@@ -6,7 +6,8 @@ from unittest.mock import AsyncMock
 from .. import ram
 from ..client import SHOP_LOCATIONS, InazumaEleven2Client, Snapshot, done_locations
 from ..location_data import SHOPS
-from ..locations import LOCATION_NAME_TO_ID, SHOP_GOODS, SHOP_ID_BASE, included_shop_goods
+from ..locations import (CHAPTER_ENDS, LOCATION_NAME_TO_ID, SHOP_GOODS, SHOP_ID_BASE, STORY_MATCHES,
+                         included_shop_goods)
 from ..shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
 from . import InazumaEleven2TestBase
 
@@ -89,10 +90,21 @@ class TestShopsBeforeTheGoal(InazumaEleven2TestBase):
         self.assertTrue({good.chapter for name, good in SHOP_GOODS.items() if name in shop_locations(self)} <= {1, 2})
 
 
+class TestOfferName(TestCase):
+    def test_points_are_short_enough_for_the_list(self) -> None:
+        self.assertEqual(b"35 Friendship (Mark)", offer_name("35 Friendship Points", "Mark").rstrip(b"\0"))
+
+
 class TestScout(TestCase):
+    def test_every_location_of_the_slot(self) -> None:
+        """Matches and chapters too: the message of a check needs what they hold."""
+        ids = {LOCATION_NAME_TO_ID[name] for name in (*STORY_MATCHES, *CHAPTER_ENDS)} | set(SHOP_LOCATIONS)
+        ctx = SimpleNamespace(server_locations=ids, locations_info={}, send_msgs=AsyncMock())
+        asyncio.run(InazumaEleven2Client().scout(ctx))
+        self.assertEqual(sorted(ids), ctx.send_msgs.await_args.args[0][0]["locations"])
+
     def test_once_per_connection_and_again_after_a_reconnection(self) -> None:
         client = InazumaEleven2Client()
-        client.chest_contents = {}
         ctx = SimpleNamespace(server_locations=set(SHOP_LOCATIONS), locations_info={}, send_msgs=AsyncMock())
         asyncio.run(client.scout(ctx))
         asyncio.run(client.scout(ctx))

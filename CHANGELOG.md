@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Fix, Goal `premium_route`: Chaos could not be reached, as the game waits for a DS wireless connection before it. The
+  client now stands in for it. This also works in games already generated.
 - Option **Goal**: `premium_route` is a goal for a very long game: play the whole story, then beat **Chaos** at the end
   of the third branch of Premium Competition Route 3 (after the end of the story). Every team of Premium Routes 3 and 4
   (35) is a check, with grade A and S checks from Friendly Match Grades; "Chapter 10 Completed" is a check too. Nothing

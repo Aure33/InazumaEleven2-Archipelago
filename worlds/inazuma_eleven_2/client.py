@@ -289,6 +289,8 @@ class InazumaEleven2Client(BizHawkClient):
 
             snapshot = await self.take_back_original_items(ctx, snapshot)
             snapshot = await self.take_back_gifts(ctx, snapshot)
+            if (ctx.slot_data or {}).get("goal_premium_route"):
+                await self.open_chaos(ctx, snapshot)
 
             goal_step = (ctx.slot_data or {}).get("goal_story_step", 0)
             beaten_chaos = ((ctx.slot_data or {}).get("goal_premium_route")
@@ -415,6 +417,14 @@ class InazumaEleven2Client(BizHawkClient):
                                                       [(release.pointers, pointers, ram.MAIN_RAM)]):
             return
         self.chest_text_seen = seen
+
+    async def open_chaos(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """Goal premium_route: after the match against Prominence / Diamond Dust, the game waits for a DS wireless
+        connection before the Chaos players show up. The client stands in for it (ram.CHAOS_UNLOCK)."""
+        waiting, ready = bytes([1]), bytes([2])
+        guards = [(self.at.current_map, snapshot.map_code, ram.MAIN_RAM), (self.at.chaos_unlock, waiting, ram.MAIN_RAM)]
+        if await bizhawk.guarded_write(ctx.bizhawk_ctx, [(self.at.chaos_unlock, ready, ram.MAIN_RAM)], guards):
+            logger.info("Chaos is waiting at the Royal Academy Gate (enter the map again if you are on it).")
 
     async def hold_chapters(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
         """Option progressive_chapters (chapters.py): hold the story at the start of a chapter, release it once its

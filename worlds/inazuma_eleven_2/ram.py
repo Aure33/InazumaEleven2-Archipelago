@@ -82,6 +82,11 @@ ITEM_NAME_SIZE = 32
 """Name of an item, at the start of its record."""
 ITEM_PRICE = 36
 """u16 of a record: its price in a shop."""
+CHAOS_UNLOCK = 0x0D3B59
+"""u8, saved: the Chaos players wait at the Royal Academy Gate when it is 2. The match against Prominence (Diamond Dust
+in Blizzard) after the story sets 1; in the game, only the title screen's Connect menu (DS wireless) makes it 2
+(research/decisions.md, C103)."""
+
 DS_MAIN_RAM = 0x02000000
 DS_MAIN_RAM_SIZE = 0x400000
 
@@ -112,6 +117,7 @@ class Addresses(NamedTuple):
     route_records: int
     characters: int
     item_table_pointer: int
+    chaos_unlock: int
 
 
 CHARACTERS = 0x187324
@@ -148,7 +154,7 @@ class Release(NamedTuple):
 ENGLISH = Addresses(INVENTORY, PRESTIGE_POINTS, FRIENDSHIP_POINTS, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER, STORY_STEP,
                     CURRENT_MAP, MATCH_PHASE, MATCH_START_HALF, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
                     CHALLENGE_LOSSES, SCENE_MODE, SCENE_BUSY, SCENE_STEP, CHALLENGE_WINS, ROUTE_RECORDS, CHARACTERS,
-                    ITEM_TABLE_POINTER)
+                    ITEM_TABLE_POINTER, CHAOS_UNLOCK)
 FRENCH_SHIFT = 0x620
 FRENCH = Addresses(*(address + FRENCH_SHIFT for address in ENGLISH))
 RELEASES = {

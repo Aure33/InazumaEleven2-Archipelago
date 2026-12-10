@@ -57,7 +57,15 @@ default, is the whole story: beat the Dark Emperors.
 With **Goal** `premium_route`, for a very long game, you play the whole story and then the friendly matches that the
 game offers after its end. Talk to the Mary Times coach in Mary Times: **Premium Competition Route 3** has three
 branches, and the goal is to beat **Chaos** at the end of the third one (Robot Guards, Prominence or Diamond Dust,
-Chaos). The scenes after the end of the story open that branch. Every team of Premium Routes 3 and 4 (35 teams) is a
+Chaos). To open that branch, after the story:
+
+1. Talk to the person waiting in the Warehouse (Inazuma Town), then follow the story to the Fuji Forest.
+2. Beat Prominence (Diamond Dust in Blizzard) in the Deep Forest Cave: they join the route.
+3. Go to the Royal Academy Gate and beat the players waiting there: Chaos joins the route. The original game also asks
+   for a DS wireless connection here; the client does it for you, so keep it connected. If nobody is there, leave the
+   map and come back.
+
+Every team of Premium Routes 3 and 4 (35 teams) is a
 check ("Premium Match - ..."), and with **Friendly Match Grades** so are grades A and S. Nothing needed to go on is
 placed in them. The "Chapter 10 Completed" check, the end of the story, is a location too. The Premium Routes 1 and 2
 need the game to be finished twice and are not part of this.

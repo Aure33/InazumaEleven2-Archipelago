@@ -324,12 +324,11 @@ class InazumaEleven2Client(BizHawkClient):
             logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
 
     async def scout(self, ctx: BizHawkClientContext) -> None:
-        """Ask once per connection what the chests and shop goods of the slot hold, to say it in the game (no hint is
-        made)."""
-        locations = sorted(location for location in ctx.server_locations
-                           if location - CHEST_ID_BASE in self.chest_contents or location in SHOP_LOCATIONS)
-        if self.scouted is not ctx.locations_info and locations:
-            await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
+        """Ask once per connection what every location of the slot holds, to say it in the game: in the chest message, in
+        the shop and once a check is sent (no hint is made)."""
+        if self.scouted is not ctx.locations_info and ctx.server_locations:
+            await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0,
+                                  "locations": sorted(ctx.server_locations)}])
             self.scouted = ctx.locations_info
 
     def open_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
@@ -527,11 +526,8 @@ class InazumaEleven2Client(BizHawkClient):
                 self.sent_to_tracker[keys[name]] = value
 
     async def tell_found_items(self, ctx: BizHawkClientContext, location_ids: set[int]) -> None:
-        """Say in BizHawk what each new check held and for whom: the game itself shows its original item."""
-        if not ctx.locations_info:
-            await ctx.send_msgs([{"cmd": "LocationScouts", "locations": sorted(ctx.server_locations),
-                                  "create_as_hint": 0}])
-            return
+        """Say in BizHawk what each new check held and for whom: the game itself shows its original item. Nothing is said
+        of a check made before the answer of scout."""
         for location_id in sorted(location_ids):
             item = ctx.locations_info.get(location_id)
             if item is None:

@@ -5,6 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- Fix: the message in BizHawk after a check ("Sent X to Y") was missing for matches, chapter completions, gifts,
+  challenge wins and friendly matches.
+- Shops: point rewards have a shorter name, so that the player's name fits in the list.
 - Fix: after a reconnection to the server, shops kept their original names and chests their original message until the
   client was restarted.
 - Fix, Goal `premium_route`: Chaos could not be reached, as the game waits for a DS wireless connection before it. The

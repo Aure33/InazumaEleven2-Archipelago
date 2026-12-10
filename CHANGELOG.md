@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- PopTracker pack: readable labels in the Story, Shops and Premium tabs; the Premium branches are numbered as on the
+  game's screen.
 - Fix: the message in BizHawk after a check ("Sent X to Y") was missing for matches, chapter completions, gifts,
   challenge wins and friendly matches.
 - Shops: point rewards have a shorter name, so that the player's name fits in the list.

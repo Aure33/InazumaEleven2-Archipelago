@@ -159,6 +159,11 @@ def map_id(title: str) -> str:
     return title.lower().replace(" ", "_")
 
 
+SLOTS: list[dict] = []
+"""Where each minimap goes on a board (written to images/maps/minimap_slots.json): the tool of the apworld
+(worlds/inazuma_eleven_2/minimap_tool.py) pastes the player's own minimaps there."""
+
+
 def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Image, dict[str, tuple[int, int]]]:
     """Cards of the rooms in columns (each card goes to the shortest column), and the pin spot of every chest."""
     cards = []
@@ -185,6 +190,9 @@ def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Im
         draw.text((x + CARD_W - 10, y + 7), f"Ch. {chapter}", font=font(14), fill=WHITE, anchor="ra")
         left, top = x + (CARD_W - thumb.width) // 2, y + TITLE_H
         canvas.paste(thumb, (left, top))
+        SLOTS.append({"board": map_id(title), "minimap": PINS["maps"][map_code]["minimap"],
+                      "crop": PINS["maps"][map_code]["crop"], "size": list(thumb.size), "at": [left, top],
+                      "nearest": scale >= 1})
         points = {}
         for data in chests:
             px, py = PINS["chests"][str(data.number)][map_code]
@@ -311,6 +319,7 @@ def chest_keys(data: ChestData) -> tuple[str, ...]:
 
 
 def build() -> None:
+    SLOTS.clear()
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "images/maps").mkdir(parents=True)
@@ -331,6 +340,7 @@ def build() -> None:
             for data in room:
                 locations.append(location(data.name, data.chapter, chest_keys(data), map_id(title), spots[data.name]))
 
+    (OUT / "images/maps/minimap_slots.json").write_text(json.dumps({"version": 1, "slots": SLOTS}), encoding="utf-8")
     story_board().save(OUT / "images/maps/story.png")
     maps.append({"name": "story", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/story.png"})
     matches: dict[int, list[str]] = defaultdict(list)

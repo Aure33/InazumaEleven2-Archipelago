@@ -3,11 +3,22 @@ from typing import Any, ClassVar
 
 from BaseClasses import Tutorial
 from worlds.AutoWorld import WebWorld, World
+from worlds.LauncherComponents import Component, Type, components
 
 from . import client as client  # importing the module registers the BizHawk client
 from . import chapters, items, locations, regions, rules
 from .options import InazumaEleven2Options
 from .rom import InazumaEleven2ProcedurePatch, InazumaEleven2Settings
+
+
+def launch_minimap_tool() -> None:
+    from .minimap_tool import launch
+    launch()
+
+
+components.append(Component(
+    "Inazuma Eleven 2 PopTracker maps", func=launch_minimap_tool, component_type=Type.TOOL,
+    description="Adds the game's maps to the PopTracker pack, from your own ROM."))
 
 
 class InazumaEleven2WebWorld(WebWorld):

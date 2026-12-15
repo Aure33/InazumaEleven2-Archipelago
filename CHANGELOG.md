@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- PopTracker: the grey boxes that stand in for the game's maps now read "Map not included (game image)" instead of a build instruction.
+
 ## 0.2.0 - 2026-12-10
 
 New options (progressive chapters, friendly matches, shop checks, experience multiplier, a long goal against Chaos),

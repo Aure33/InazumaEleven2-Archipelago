@@ -5,6 +5,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+- PopTracker: new Launcher tool, **Inazuma Eleven 2 PopTracker maps**, that adds the game's maps to the pack from your own ROM (read only, works with the four ROMs). The pack now lists where each map goes.
+
 ## 0.2.0 - 2026-12-10
 
 New options (progressive chapters, friendly matches, shop checks, experience multiplier, a long goal against Chaos),

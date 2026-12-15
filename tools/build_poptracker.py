@@ -122,7 +122,7 @@ def thumbnail(map_code: str) -> tuple[Image.Image, tuple[int, int], float]:
     else:
         image = Image.new("RGB", size, (60, 60, 70))
         draw = ImageDraw.Draw(image)
-        for i, line in enumerate(("Minimap: build the", "pack from your ROM")):
+        for i, line in enumerate(("Map not included", "(game image)")):
             draw.text((size[0] // 2, size[1] // 2 + (i * 2 - 1) * 9), line, font=font(13), fill=WHITE, anchor="mm")
     return image, (left, top), scale
 

@@ -73,3 +73,5 @@ The repository is private on a free plan, so GitHub cannot enforce these rules. 
   3. Merge.
   4. Run `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z`. The release workflow checks that the tag matches
      `world_version`, runs the tests and publishes the release.
+  5. Run `tools/release_pack.sh vX.Y.Z` on a PC that has the ROM: CI publishes a PopTracker pack with grey boxes, and
+     the script replaces it with the one that shows the game's minimaps. They never go into Git.

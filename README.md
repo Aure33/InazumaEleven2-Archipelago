@@ -25,5 +25,5 @@ This repository contains no ROM and no game data.
 
 ## License
 
-[MIT](LICENSE). The repository holds no game data: the ROM, saves and anything extracted from the game stay on your
-computer.
+[MIT](LICENSE). The repository holds no game data: no ROM, no save, no file extracted from the game. The PopTracker pack
+of the stable releases shows the game's minimaps, which belong to Level-5 and are not under this license.

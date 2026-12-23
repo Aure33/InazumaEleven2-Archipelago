@@ -166,8 +166,8 @@ Méthode : skill `ram-diff`. Toujours sur les états de Claude, jamais sur une p
 - **Noms** : noms officiels de la ROM anglaise (D23, D37).
 - **Pack PopTracker** (D34, D49) :
   - une fiche par pièce, avec la mini-carte et une pastille sur chaque coffre ;
-  - les mini-cartes viennent de la ROM, donc ne sont jamais publiées : le pack de la CI a des cases grises, avec les
-    pixels dans `tools/poptracker_pins.json` ;
+  - les mini-cartes viennent de la ROM, donc ne vont jamais dans Git : le pack de la CI a des cases grises, et
+    `tools/release_pack.sh` met celui des versions stables avec les mini-cartes (IE2 D49, IE1 D65) ; pixels dans `tools/poptracker_pins.json` ;
   - clés en objets « progressive » à une étape qui bouclent, pour qu'un clic gauche allume et éteigne ;
   - le client envoie le chapitre et la carte en cours au data storage.
 - **Outils** à reprendre d'IE1 :

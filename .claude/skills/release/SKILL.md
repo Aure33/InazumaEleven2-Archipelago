@@ -22,5 +22,7 @@ description: Publier une version stable du world Inazuma Eleven 2 (world_version
    permissions, le demander à l'utilisateur.
 6. Attendre le workflow `release.yml` (`gh run watch`), puis vérifier `gh release view vX.Y.Z` : l'apworld, le YAML
    et le pack PopTracker (s'il existe) sont présents, et ce n'est pas une pré-version.
-7. Mettre à jour `CLAUDE.md` (« État actuel »).
-8. Dire à l'utilisateur, en français et en peu de mots, ce que contient la version, avec le lien.
+7. Lancer `tools/release_pack.sh vX.Y.Z` (d'abord avec `--dry-run`) : il remplace le pack PopTracker de la CI (cases
+   grises) par celui qui a les mini-cartes de la ROM (D49). Retélécharger le pack et regarder une image.
+8. Mettre à jour `CLAUDE.md` (« État actuel »).
+9. Dire à l'utilisateur, en français et en peu de mots, ce que contient la version, avec le lien.

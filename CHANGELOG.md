@@ -5,8 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-- PopTracker: new Launcher tool, **Inazuma Eleven 2 PopTracker maps**, that adds the game's maps to the pack from your own ROM (read only, works with the four ROMs). The pack now lists where each map goes.
-- PopTracker: the grey boxes that stand in for the game's maps now read "Map not included (game image)" instead of a build instruction.
+- PopTracker: the pack of a stable release now shows the game's minimaps. The pack of v0.2.0 was replaced too:
+  download it again to get them.
+- PopTracker: new Launcher tool, **Inazuma Eleven 2 PopTracker maps**, that adds the minimaps to the pack of a `dev`
+  build (which keeps grey boxes) from your own ROM. The ROM is only read; the four ROMs work.
+- PopTracker: the grey boxes of a `dev` pack now read "Map not included (game image)" instead of a build instruction.
 
 ## 0.2.0 - 2026-12-10
 

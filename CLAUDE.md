@@ -115,6 +115,10 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
     joueurs à jour (#96), onglets du pack PopTracker rendus lisibles (#98).
   - **v0.2.0 publiée le 2026-12-10** (demande de l'utilisateur) : toutes les nouveautés depuis la v0.1.1. Les 4 versions essayées
     ensuite avec le vrai client (C107). #100 (recruter Nakata) repoussée après la v1.0.0.
+  - 2026-12-15 : outil du Launcher qui ajoute les mini-cartes au pack depuis la ROM du joueur (#104). Idées de
+    testeurs gardées pour après la v1.0.0 : #107 (doc), #108, #109.
+  - #110 fait (2026-12-23) : **le pack PopTracker des versions stables contient les mini-cartes** (D49) :
+    `tools/release_pack.sh vX.Y.Z` après chaque version, jamais dans Git. Pack de la v0.2.0 remplacé.
   - #29 fait (2026-12-06) : **toute l'histoire jouée sur Firestorm EN** avec `research/scripts/play.py` (C56–C72,
     états `fire_ch02_17` à `fire_ch11_01_110200`). Fin = étape 110100 puis 110200, GameClear `0x020DB8C8` = 1 à 110200
     (C71). Level 3 card key donnée après les Robot Guards (C68), Old pin badge par le centre d'entraînement (C62),
@@ -155,7 +159,8 @@ Premier regard sur les ROM : [research/etude_rom.md](research/etude_rom.md). Dé
   `gh api -X PATCH repos/Aure33/InazumaEleven2-Archipelago/pulls/<n> -f body=…`.
 - Releases :
   - pré-version `dev` reconstruite à chaque push sur `main`, dès que `worlds/inazuma_eleven_2` existe ;
-  - stable = tag `vX.Y.Z` égal à `world_version` (procédure : skill `release`).
+  - stable = tag `vX.Y.Z` égal à `world_version` (procédure : skill `release`), puis `tools/release_pack.sh vX.Y.Z`
+    pour le pack avec les mini-cartes (D49).
 - Avant un commit :
   - `tools/check_no_game_files.sh` ;
   - `uvx ruff check research tools` ;

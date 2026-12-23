@@ -1,8 +1,8 @@
 """Add the game's minimaps to the PopTracker pack, from the player's own ROM.
 
-The pack on GitHub shows grey boxes where the maps go: the maps are images of the game, so they cannot be distributed.
-This tool reads them from the player's ROM (Firestorm or Blizzard, English or French) and pastes them on the pack's
-boards. The ROM is only read. Nothing from it is kept anywhere but in the pack the player gets.
+The pack of a stable release already has the maps: this tool is for the packs built without a ROM (the `dev`
+pre-release), which show grey boxes instead. It reads the maps from the player's ROM (Firestorm or Blizzard, English or
+French) and pastes them on the pack's boards. The ROM is only read.
 
 Run it from the Archipelago Launcher ("Inazuma Eleven 2 PopTracker maps") or by hand:
     python minimap_tool.py <ROM .nds> <pack .zip> [<new pack .zip>]

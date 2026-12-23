@@ -1,5 +1,7 @@
 # Push a tag vX.Y.Z (equal to world_version in worlds/inazuma_eleven_2/archipelago.json) to test, build and publish
-# a stable release with the .apworld and the YAML template. The notes are the CHANGELOG.md section of that version.
+# a stable release with the .apworld, the YAML template and the PopTracker pack. CI has no ROM: run
+# tools/release_pack.sh vX.Y.Z afterwards to replace the pack with the one that has the minimaps. The notes are the
+# CHANGELOG.md section of that version.
 name: Release
 
 on:
@@ -34,7 +36,6 @@ jobs:
           1. Download `inazuma_eleven_2.apworld` and install it (Archipelago Launcher > "Install APWorld").
           2. Fill in `Inazuma_Eleven_2.yaml` and generate your multiworld.
           3. Follow the [setup guide](https://github.com/${{ github.repository }}/blob/main/worlds/inazuma_eleven_2/docs/setup_en.md).
-          4. Optional tracker: put `inazuma_eleven_2_poptracker.zip` in the `packs` folder of PopTracker (the room cards
-             show grey boxes; build the pack yourself to get the game's minimaps, see the README).
+          4. Optional tracker: put `inazuma_eleven_2_poptracker.zip` in the `packs` folder of PopTracker.
           NOTES
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "v$VERSION" --notes-file notes.md

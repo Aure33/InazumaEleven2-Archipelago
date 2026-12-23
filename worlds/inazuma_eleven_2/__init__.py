@@ -18,7 +18,7 @@ def launch_minimap_tool() -> None:
 
 components.append(Component(
     "Inazuma Eleven 2 PopTracker maps", func=launch_minimap_tool, component_type=Type.TOOL,
-    description="Adds the game's maps to the PopTracker pack, from your own ROM."))
+    description="Adds the game's maps to the PopTracker pack of a dev build, from your own ROM."))
 
 
 class InazumaEleven2WebWorld(WebWorld):

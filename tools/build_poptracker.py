@@ -2,13 +2,14 @@
 
 The pack shows every map that holds a chest as a card: its minimap from the game (top screen) with a pin on each chest,
 where it stands (tools/poptracker_pins.json, made from the ROM by `research/scripts/minimap.py pins`), and a Story tab
-with the matches and the end of each chapter. The minimaps come from the player's own ROM: extract them first (they
-never go into the repository):
+with the matches and the end of each chapter. The minimaps come from the ROM: extract them first (they never go
+into the repository):
     IE2_ROM=fire_en research/.venv/bin/python research/scripts/minimap.py render build/tracker_assets/minimaps
 Then run with the Python of the Archipelago clone (it imports the world):
     ~/Coding/ArchipelagoRom/Archipelago/.venv/bin/python tools/build_poptracker.py [--deploy <PopTracker packs folder>]
 Output: build/poptracker/inazuma_eleven_2/ and build/poptracker/inazuma_eleven_2.zip. Without the minimaps the cards
-get a grey box of the same size instead, with the pins at the same places (the pack still works).
+get a grey box of the same size instead, with the pins at the same places (the pack still works); with
+--require-minimaps, a missing minimap is an error (tools/release_pack.sh, for the pack of a stable release).
 
 Logic: the same as rules.py, location by location (door keys and security cards), plus the story chapter the player has
 reached (with progressive_chapters, the client never reports a chapter beyond the Progressive Chapter items received).
@@ -318,14 +319,19 @@ def chest_keys(data: ChestData) -> tuple[str, ...]:
     return tuple(dict.fromkeys(data.keys + (CARD_KEYS if data.chapter > INSTITUTE_CHAPTER else ())))
 
 
-def build() -> None:
+def build(require_minimaps: bool = False) -> None:
+    missing = sorted({info["minimap"] for info in PINS["maps"].values()
+                      if not (MINIMAPS / f"{info['minimap']}.png").is_file()})
+    if missing:
+        message = f"{len(missing)} minimaps are not in {MINIMAPS} (run research/scripts/minimap.py render first)"
+        if require_minimaps:
+            sys.exit(f"{message}: {', '.join(missing)}")
+        print(f"{message}: their cards get a grey box.")
     SLOTS.clear()
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "images/maps").mkdir(parents=True)
     (OUT / "images/items").mkdir(parents=True)
-    if not MINIMAPS.is_dir():
-        print(f"{MINIMAPS} is missing: the cards get a grey box (run research/scripts/minimap.py render first).")
 
     rooms_by_board: dict[str, dict[str, list[ChestData]]] = defaultdict(lambda: defaultdict(list))
     for data in included_chests(LAST_CHAPTER):
@@ -557,7 +563,7 @@ Archipelago:AddRetrievedHandler("storage retrieved handler", onStorage)
 
 
 if __name__ == "__main__":
-    build()
+    build(require_minimaps="--require-minimaps" in sys.argv[1:])
     if "--deploy" in sys.argv[1:]:
         target = Path(sys.argv[sys.argv.index("--deploy") + 1]) / "inazuma_eleven_2"
         if target.exists():
